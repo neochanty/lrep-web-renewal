@@ -1,21 +1,88 @@
-# lrep-web-renewal
+# CLAUDE.md — lrep-web-renewal
 
-A new project.
+> This is the **always-on context file for Claude Code**. Do not copy rule text into it.
+> The **정본 (canonical source)** for rules and criteria is the vendor-neutral coach plugin — follow the locations below.
+> (Codex reads `AGENTS.md`, Cursor reads `.cursorrules`; both hold the same 포인터. Basis: HARNESS-PROCESS-STANDARD §5.8)
+> This repo uses the **coach plugin**: harness assets live under `${CLAUDE_PLUGIN_ROOT}` and are **not copied** into this repo (STANDARD §5.3.1 rule 4).
 
-## What we're building
+## 1. 하네스 정본 위치 (규칙 본문은 여기)
+| 자산 | 위치 |
+|------|------|
+| 프로세스 표준 (master) | `${CLAUDE_PLUGIN_ROOT}/HARNESS-PROCESS-STANDARD.md` |
+| 스킬 절차 (01~08) | `${CLAUDE_PLUGIN_ROOT}/skills/*/SKILL.md` |
+| 에이전트 정의 | `${CLAUDE_PLUGIN_ROOT}/agents/*.md` |
+| 보안 훅 (L1/L2/L3) | `${CLAUDE_PLUGIN_ROOT}/hooks/` |
+| 적용 강도 프로파일 | `${CLAUDE_PLUGIN_ROOT}/catalog/profiles/{lightweight,standard,controlled}.yaml` |
+| 보안 체크리스트 | `${CLAUDE_PLUGIN_ROOT}/catalog/security/checklist.yaml` |
+| 산출물 템플릿 | `${CLAUDE_PLUGIN_ROOT}/templates/` |
+| 변환·유틸 도구 | `${CLAUDE_PLUGIN_ROOT}/tools/` |
+| 하네스 자산 경계 | 해당 없음 — `HARNESS-MANIFEST.md` was retired in v1.20.0 (the plugin owns all harness assets) |
 
-Not decided yet: the first task sets this out.
+## 2. 프로젝트 특이사항 (이 파일에서 프로젝트별로 채우는 유일한 부분)
+- 도메인 / 목적: Bring LREP's renewal workflow in line with the company coach harness standard (G1–G3, the skills 01–06 order), keeping lrep-web's own folder structure as an approved exception.
+- 기술 스택: [보류] — left for 03 (decided by ADR-001 at step 03; do not fill in earlier)
+- 활성 프로파일: [보류] — left for 08 (08 writes the state file `profile` value; do not fill in earlier)
+- 규제·민감데이터: 상태파일 `docs/.harness-state.yaml` 의 `regulated` · `security.sensitive_data` 참조
+- 보안수준: 상태파일 `docs/.harness-state.yaml` 의 `security` 블록 참조 (정본: `${CLAUDE_PLUGIN_ROOT}/catalog/security/checklist.yaml`)
+- 규모 (scale): 상태파일 `docs/.harness-state.yaml` 의 `scale` 참조
+- 프로파일 (profile): 상태파일 `docs/.harness-state.yaml` 의 `profile` 참조
+- 현재 단계: 상태파일 `docs/.harness-state.yaml` 의 `current_step` · `steps` 참조
+- 게이트 (G1~G3): 상태파일 `docs/.harness-state.yaml` 의 `gates` 참조 (approved + approver are recorded by a person only)
+- 레거시/마이그레이션 원본 위치 (해당 시): lrep-web — `D:\Real Projects COOCON\irep-web\lrep-web` (read-only; never edit)
 
-## How to work here
+> Unknown values are written as `[보류]`, non-applicable ones as `해당 없음` — never leave a row blank.
+> The `규제·민감데이터` · `보안수준` · scale / profile / 현재 단계 / 게이트 rows are **포인터**. Do not write values here (정본 is the state file — STANDARD §5.12.1).
+> `기술 스택` is filled by `03` after ADR-001 is confirmed; `활성 프로파일` is filled by `08` from the state file `profile` (`lightweight` / `standard` / `controlled`).
+> §2 must stay **identical** in `CLAUDE.md` and `AGENTS.md` (STANDARD §5.12.2).
 
-- Keep this file current: when you add a way to build, test or run the project, write it under Commands.
-- Put design notes and specs under docs/ and link them from Docs below.
+## 3. coach 진행 리포트 (STANDARD §5.9 — 모든 응답에 남기는 단일 박스)
+- Print the report box at the **very end of every response** — small talk and Q&A are no exception.
+  Always fill all four lines (write "없음" when there is no value):
+  ```
+  ─────────────────────────────────────────────
+  📌 coach 진행 리포트
+  ─────────────────────────────────────────────
+  🛡 적용: <스킬/STANDARD § — 판정·근거> 또는 "없음 — <턴 성격>"
+  ✅ 완료: <수행한 작업>   ⏸ 대기: <사람 결재 — 없으면 "없음">   ➡ 다음: <다음 행동 1개>
+  ─────────────────────────────────────────────
+  ```
+- Fill the 🛡 line with a citation only when ① a skill was run, or ② a qualifying rule changed the result.
+  Test for ②: **"Would the result have been different without this rule?"** — mere awareness does not qualify.
+- **Cite only skills/hooks that actually ran** (no false attribution). When in doubt, "없음" is correct.
+- The evidence footer inside deliverable **files** is a separate format (§5.9).
+- Qualifying rule list and details: 정본 `${CLAUDE_PLUGIN_ROOT}/HARNESS-PROCESS-STANDARD.md` §5.9.
+
+## 4. AI 핵심 자원 유지 (STANDARD §5.8)
+- Keep `CLAUDE.md` (this file) · `AGENTS.md` · `README.md` · VCS history (git log) current — they are the context an AI needs to understand the project.
+- When a rule changes, change the **정본** (the coach plugin) and only update the 포인터 here (no copied rule text).
+
+## 5. 금지·주의 (정본 요약 — 상세는 STANDARD)
+- No plaintext secrets/PII in commits or logs (L1 gitleaks, §5.6).
+- Destructive operations — production, DB, deletion, force-push (§5.11) — require a human approval gate (07 §3 immediate FAIL).
+- DB access only through shared modules/contracts — no ad-hoc scripts; read-only by default; writes/DDL need approval (STANDARD §5.10).
+- Money, interest rates and FX use exact decimal arithmetic (no `double`, §5.6).
+
+## 6. 프로젝트 운영 (project section)
+
+### How to work here
+- Keep this file current (and `AGENTS.md` in step): when you add a way to build, test or run the project, write it under Commands.
+- Put design notes and specs under `docs/` and link them from Docs below.
 - Make small, reviewable changes, and say what changed and why in your summary.
 
-## Docs
+### 구조 예외 (option D)
+- PM decision **option D**: an **approved exception** to HARNESS-PROCESS-STANDARD §5.3.1 (요건 단위 배치).
+- This repo uses **lrep-web's folder structure**: `docs/planning`, `docs/design`, `docs/renewal`, `docs/reports`, `docs/security`, `mapping/trace`, `reviews`.
+- `docs/requirements/` is the **only addition**. There is **no** `docs/features/` and **no** `docs/SETUP.md`.
+- The state file is repo-level at `docs/.harness-state.yaml` (not under `docs/features/{요건}/`).
 
-- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md): project proposal (skill 01). §1–§7 are filled; §8 onward comes in pass 2.
+### Commands
+None yet — code comes after G2; this phase is docs only.
 
-## Commands
-
-_None yet._
+### Docs
+- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); header and §1–§7 filled (NFR/security is §7 in this template), §8 onward comes in pass 2
+- [docs/planning/BUSINESS-REQUIREMENTS.md](docs/planning/BUSINESS-REQUIREMENTS.md) — 업무 요구사항 (skill 01)
+- [docs/planning/start.json](docs/planning/start.json) — 12문항 start answers
+- [docs/requirements/questions-log.md](docs/requirements/questions-log.md) — open questions log
+- [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)
+- [README.md](README.md)
+- [ONBOARDING.md](ONBOARDING.md)
