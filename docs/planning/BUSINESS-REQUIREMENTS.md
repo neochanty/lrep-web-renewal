@@ -5,7 +5,7 @@
 > **작성자**: 짠티 (Neo Chanthy, neochanty) / PM
 > **결재자**: 짠티 (Neo Chanthy) / PM (PM self-approval)
 > **선행 문서**: [PROJECT-PROPOSAL.md](PROJECT-PROPOSAL.md)
-> **상태**: DRAFT (step D review pending)
+> **상태**: APPROVED v1.0 (2026-12-14, 짠티 PM — together with PROJECT-PROPOSAL v1.0; questions-log AMB-003)
 > **개발 규모**: L (12 questions), confirmed by PM
 
 Sources and how this file was made:
@@ -212,6 +212,7 @@ There is no outside network service, DB, MQ or SFTP (BR-019). SLA: 해당 없음
 | 일자 | 결재자 | 의견 | 상태 |
 |------|--------|------|------|
 | 2026-12-14 | 짠티 (Neo Chanthy) / PM | step D review | PENDING |
+| 2026-12-14 | 짠티 (Neo Chanthy) / PM | Approved with PROJECT-PROPOSAL v1.0 (PM "ok all", 2026-12-14, AMB-003) | APPROVED |
 
 ---
 

@@ -139,19 +139,23 @@
 - **PM 선택: A** ("ok all", 2026-12-14). `protect` 는 AI egress 승인이 의존하는 마스킹 사본을 만든다 (`lrep/lib/sensitive.mjs:8`).
 - **영향**: 라우트 65 MVP + 12 later (기존 64 / 11 / 2).
 
-#### AMB-002 — G1 Epic 의 기준이 되는 메뉴 그룹 `[AMBIGUOUS]` — PM 회신 대기
+#### AMB-002 — G1 Epic 의 기준이 되는 메뉴 그룹 `[AMBIGUOUS→RESOLVED]`
 
 | 후보 | 내용 |
 |------|------|
 | **A (추천)** | **lrep-web 왼쪽 메뉴 파트 기준 8개 Epic (REQUIREMENTS-SPEC §5.1)** — 사용자가 보는 lrep-web 구조와 같고 바로 쓸 수 있다 |
 | B | 마스킹 사본에 `lrep analyze` 를 돌려 제안된 메뉴 그룹을 Tech Lead 확인 후 채택 — lrep-web 메커니즘에 가장 가깝지만 한 단계 추가 |
 
-#### AMB-003 — BUSINESS-REQUIREMENTS.md 상태 (DRAFT / PENDING) `[AMBIGUOUS]` — PM 회신 대기
+- **PM 선택: A** (PM "ok all", 2026-12-14). G1 Epic = REQUIREMENTS-SPEC §5.1 의 E-01…E-08.
+
+#### AMB-003 — BUSINESS-REQUIREMENTS.md 상태 (DRAFT / PENDING) `[AMBIGUOUS→RESOLVED]`
 
 | 후보 | 내용 |
 |------|------|
 | **A (추천)** | **PROPOSAL v1.0 과 함께 BR v1.0 승인으로 기록** (PROPOSAL 부속서, 내용 동일) |
 | B | BR 을 따로 PM 검토 |
+
+- **PM 선택: A** (PM "ok all", 2026-12-14). BUSINESS-REQUIREMENTS v1.0 을 PROPOSAL v1.0 과 함께 승인으로 기록.
 
 ### 규모 재확인 결과 (skill 02 §5.9)
 

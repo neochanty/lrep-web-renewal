@@ -52,14 +52,14 @@ budget:
 
 steps:
   "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM 짠티; G1 still needs PM signature + InfoSec AI egress approval" }
-  "02": { status: in_progress, note: "REQUIREMENTS-SPEC v1.0 drafted 2026-12-14; open AMB-002, AMB-003" }
+  "02": { status: in_progress, note: "REQUIREMENTS-SPEC v1.0 reviewed 2026-12-14; all AMB resolved; waiting for G1 (Epic acceptance + egress approval + PM signature)" }
   "03": { status: not_started }
   "04": { status: not_started }
   "05": { status: not_started }
   "06": { status: not_started }
 
 gates:
-  G1: { status: not_reached }   # approved 시 approver/at 은 사람이 기록
+  G1: { status: pending }   # approved 시 approver/at 은 사람이 기록
   G2: { status: not_reached }
   G3: { status: not_reached }
 

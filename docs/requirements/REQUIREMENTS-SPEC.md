@@ -6,7 +6,7 @@
 > **추적 매트릭스**: [requirements-matrix.csv](requirements-matrix.csv)
 > **질의 로그**: [questions-log.md](questions-log.md)
 > **Use cases**: [use-cases/](use-cases/)
-> **상태**: DRAFT — 2 open `[AMBIGUOUS]` items (§6) for the PM; G1 not reached
+> **상태**: REVIEWED — all `[AMBIGUOUS]` items resolved (§6, PM 2026-12-14); G1 pending
 
 How this file was made:
 
@@ -224,7 +224,7 @@ Every Must / Should REQ maps to UC-001 or UC-002; every Won't REQ maps to UC-003
 
 ### 5.1 Epics for G1 (one per in-scope menu group)
 
-G1 signs the scope and these Epics, each carrying its REQ-IDs (`lrep/lib/signoff.mjs:29`, `lrep/lib/harness.mjs:108`). The menu groups are lrep-web's own left-menu parts (`src/lib/server/workspace-adapter.ts:166-204`), restricted to the 21 MVP screens — **provisional until AMB-002 is answered**. Epic job files in `docs/renewal/jobs/` are created after this spec is reviewed, not here.
+G1 signs the scope and these Epics, each carrying its REQ-IDs (`lrep/lib/signoff.mjs:29`, `lrep/lib/harness.mjs:108`). The menu groups are lrep-web's own left-menu parts (`src/lib/server/workspace-adapter.ts:166-204`), restricted to the 21 MVP screens — **confirmed by the PM (AMB-002 = A, 2026-12-14)**. Epic job files in `docs/renewal/jobs/` are created after this spec is reviewed, not here.
 
 | Epic | Menu group (lrep-web) | MVP screens | Routes (부록 C groups) | REQ-IDs |
 |------|----------------------|-------------|------------------------|---------|
@@ -246,8 +246,8 @@ Screens: 3 + 3 + 4 + 3 + 5 + 1 + 2 = **21**. Routes: 6 + 15 + 12 + 12 + 11 + 9 =
 | ID | 항목 | 후보안 | PM 회신 | 상태 |
 |----|------|--------|---------|------|
 | AMB-001 | Classify the 2 unclassified routes `autopilot`, `protect` (BR-018) | A: `protect` MVP, `autopilot` later / B: both MVP / C: both later | **A** — PM "ok all", 2026-12-14. `protect` builds the masked copy the egress approval depends on (`lrep/lib/sensitive.mjs:8`) | RESOLVED |
-| AMB-002 | Which "menu groups" define the G1 Epics? lrep-web's G1 expects Epics per menu group found by `lrep analyze` and confirmed by a person (`README.md:30`, `signoff.mjs:29`); here the legacy is lrep-web itself. | **A (recommended): the left-menu parts in §5.1 (8 Epics)** — matches how users see lrep-web; ready now / B: run `lrep analyze` on the masked copy and adopt the menu groups it proposes, after Tech Lead confirmation — closest to lrep-web's mechanism, adds one step | — | PENDING |
-| AMB-003 | `BUSINESS-REQUIREMENTS.md` header still says DRAFT / PENDING though PROPOSAL v1.0 is approved | **A (recommended): record BR v1.0 as approved together with PROPOSAL v1.0** (it is PROPOSAL's annex, same content) / B: separate PM review of BR | — | PENDING |
+| AMB-002 | Which "menu groups" define the G1 Epics? lrep-web's G1 expects Epics per menu group found by `lrep analyze` and confirmed by a person (`README.md:30`, `signoff.mjs:29`); here the legacy is lrep-web itself. | **A (recommended): the left-menu parts in §5.1 (8 Epics)** — matches how users see lrep-web; ready now / B: run `lrep analyze` on the masked copy and adopt the menu groups it proposes, after Tech Lead confirmation — closest to lrep-web's mechanism, adds one step | **A** — PM "ok all", 2026-12-14 | RESOLVED |
+| AMB-003 | `BUSINESS-REQUIREMENTS.md` header still says DRAFT / PENDING though PROPOSAL v1.0 is approved | **A (recommended): record BR v1.0 as approved together with PROPOSAL v1.0** (it is PROPOSAL's annex, same content) / B: separate PM review of BR | **A** — PM "ok all", 2026-12-14 | RESOLVED |
 
 ## 6.1 규모 재확인 (skill 02 §5.9)
 
@@ -277,4 +277,4 @@ No requirement involves 실명번호, 계좌, 카드, 신용정보 or 전자금�
 **G1 결재 (분석 게이트)**
 | 일자 | 결재자 | 의견 | 상태 |
 |------|--------|------|------|
-| | 짠티 (Neo Chanthy) / PM | Precondition: EGRESS-20261214-01 signed; AMB-002/003 answered; Epic specs accepted by the Tech Lead | PENDING |
+| | 짠티 (Neo Chanthy) / PM | Precondition: EGRESS-20261214-01 signed; Epic specs (E-01…E-08) accepted by the Tech Lead | PENDING |
