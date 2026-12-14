@@ -81,7 +81,7 @@
 None yet — code comes after G2; this phase is docs only.
 
 ### Docs
-- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01)
+- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); header and §1–§7 filled (NFR/security is §7 in this template), §8 onward comes in pass 2
 - [docs/planning/BUSINESS-REQUIREMENTS.md](docs/planning/BUSINESS-REQUIREMENTS.md) — 업무 요구사항 (skill 01)
 - [docs/planning/start.json](docs/planning/start.json) — 12문항 start answers
 - [docs/requirements/questions-log.md](docs/requirements/questions-log.md) — open questions log
