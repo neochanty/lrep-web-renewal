@@ -4,7 +4,7 @@
 > **작성일**: 2026-12-14
 > **작성자**: 짠티 (Neo Chanthy, neochanty) / PM
 > **결재자**: 짠티 (Neo Chanthy) / PM (PM self-approval)
-> **상태**: DRAFT (step D review pending)
+> **상태**: APPROVED v1.0 (2026-12-14, 짠티 PM)
 > **개발 규모**: L (12 questions), confirmed by PM
 > **프로젝트명**: lrep-web-renewal
 
