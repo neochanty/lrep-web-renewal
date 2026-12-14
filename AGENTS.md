@@ -77,11 +77,16 @@
 - `docs/requirements/` is the **only addition**. There is **no** `docs/features/` and **no** `docs/SETUP.md`.
 - The state file is repo-level at `docs/.harness-state.yaml` (not under `docs/features/{요건}/`).
 
+### Branches
+- `dev` is the default branch (GitHub: neochanty/lrep-web-renewal). All Worklyn goal/task branches merge into `dev`.
+- `main` only receives a `--no-ff` merge from `dev` after PM 짠티 (Neo Chanthy) confirms: skill 07 has no FAIL, tests are green and the stage gate is signed.
+- Never commit directly to `main`.
+
 ### Commands
 None yet — code comes after G2; this phase is docs only.
 
 ### Docs
-- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); §1–§12, appendices A–C (C = API inventory, 77 routes) and 결재 이력 filled; PM approval PENDING (step D)
+- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); §1–§12, appendices A–C (C = API inventory, 77 routes) and 결재 이력 filled; PM approved v1.0 on 2026-12-14 (step D)
 - [docs/planning/BUSINESS-REQUIREMENTS.md](docs/planning/BUSINESS-REQUIREMENTS.md) — 업무 요구사항 (skill 01)
 - [docs/planning/start.json](docs/planning/start.json) — 12문항 start answers
 - [docs/requirements/questions-log.md](docs/requirements/questions-log.md) — open questions log

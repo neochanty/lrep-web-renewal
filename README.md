@@ -56,6 +56,12 @@ cp "D:/Real Projects COOCON/harness-standards-lastest/hooks/pre-commit-gitleaks.
 chmod +x .git/hooks/pre-commit
 ```
 
+## Branches
+
+- `dev` is the default branch. All work (Worklyn goals and tasks) merges into `dev`.
+- `main` only gets a `--no-ff` merge from `dev` after the PM (짠티) confirms that skill 07 has no FAIL, tests are green and the stage gate is signed.
+- Never commit directly to `main`.
+
 ## Repository layout
 
 ```

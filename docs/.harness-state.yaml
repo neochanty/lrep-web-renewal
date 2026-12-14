@@ -51,7 +51,7 @@ budget:
   escalate_at_pct: 80
 
 steps:
-  "01": { status: in_progress, note: "step D PM review pending" }
+  "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM 짠티; G1 still needs PM signature + InfoSec AI egress approval" }
   "02": { status: not_started }
   "03": { status: not_started }
   "04": { status: not_started }

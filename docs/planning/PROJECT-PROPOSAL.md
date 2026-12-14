@@ -447,3 +447,4 @@ Counted in the reference repository on 2026-12-14: **77** files match `src/app/a
 | 일자 | 결재자 | 의견 | 상태 |
 |------|--------|------|------|
 | 2026-12-14 | 짠티 (Neo Chanthy) / PM | step D review | PENDING |
+| 2026-12-14 | 짠티 (Neo Chanthy) / PM | Approved in Worklyn chat: "I approve PROJECT-PROPOSAL v1.0" | APPROVED |
