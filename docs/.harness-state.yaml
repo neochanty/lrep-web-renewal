@@ -25,7 +25,7 @@ updated: "2026-12-14"
 scale: L                        # 01 [A0] 에서 사람이 확정 · 02 사전 재확인(§5.9) 상향 신호 없음
 scale_note: null                # 하향 조정 아님
 
-current_step: "02"
+current_step: "03"
 
 profile: standard
 regulated: false                # 금융·PII·신용정보 미취급
@@ -52,19 +52,18 @@ budget:
 
 steps:
   "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM 짠티; G1 still needs PM signature + InfoSec AI egress approval" }
-  "02": { status: in_progress, note: "REQUIREMENTS-SPEC v1.0 reviewed 2026-12-14; all AMB resolved; waiting for G1 (Epic acceptance + egress approval + PM signature)" }
+  "02": { status: done, outputs_verified: true, at: 2026-12-14 }
   "03": { status: not_started }
   "04": { status: not_started }
   "05": { status: not_started }
   "06": { status: not_started }
 
 gates:
-  G1: { status: pending }   # approved 시 approver/at 은 사람이 기록
+  G1: { status: approved, approver: "짠티 (Neo Chanthy)", at: 2026-12-14, record: docs/gates/G1-2026-12-14.md, warn: samePerson }   # approved 시 approver/at 은 사람이 기록
   G2: { status: not_reached }
   G3: { status: not_reached }
 
 backlog:
-  - "InfoSec AI egress approval before G1"
 
 # 산출물 위치 매핑 — option D 의 lrep-web 구조 정본 위치 선언 (영구; migrate 대상 아님)
 sources:

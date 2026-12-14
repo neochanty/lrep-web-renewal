@@ -6,7 +6,7 @@
 > **추적 매트릭스**: [requirements-matrix.csv](requirements-matrix.csv)
 > **질의 로그**: [questions-log.md](questions-log.md)
 > **Use cases**: [use-cases/](use-cases/)
-> **상태**: REVIEWED — all `[AMBIGUOUS]` items resolved (§6, PM 2026-12-14); G1 pending
+> **상태**: **APPROVED (G1)** — 2026-12-14, 짠티 PM ([G1 record](../gates/G1-2026-12-14.md))
 
 How this file was made:
 
@@ -224,7 +224,7 @@ Every Must / Should REQ maps to UC-001 or UC-002; every Won't REQ maps to UC-003
 
 ### 5.1 Epics for G1 (one per in-scope menu group)
 
-G1 signs the scope and these Epics, each carrying its REQ-IDs (`lrep/lib/signoff.mjs:29`, `lrep/lib/harness.mjs:108`). The menu groups are lrep-web's own left-menu parts (`src/lib/server/workspace-adapter.ts:166-204`), restricted to the 21 MVP screens — **confirmed by the PM (AMB-002 = A, 2026-12-14)**. Epic job files in `docs/renewal/jobs/` are created after this spec is reviewed, not here.
+G1 signs the scope and these Epics, each carrying its REQ-IDs (`lrep/lib/signoff.mjs:29`, `lrep/lib/harness.mjs:108`). The menu groups are lrep-web's own left-menu parts (`src/lib/server/workspace-adapter.ts:166-204`), restricted to the 21 MVP screens — **confirmed by the PM (AMB-002 = A, 2026-12-14)**. Epic job files: `docs/renewal/jobs/JOB-001…JOB-008` (E-01 = JOB-001 … E-08 = JOB-008, lrep-web job format `lrep/lib/epic.mjs:114-133`); each lists its REQ-IDs in "Acceptance criteria". Non-functional REQs are listed in the Epic where they apply.
 
 | Epic | Menu group (lrep-web) | MVP screens | Routes (부록 C groups) | REQ-IDs |
 |------|----------------------|-------------|------------------------|---------|
@@ -277,4 +277,4 @@ No requirement involves 실명번호, 계좌, 카드, 신용정보 or 전자금�
 **G1 결재 (분석 게이트)**
 | 일자 | 결재자 | 의견 | 상태 |
 |------|--------|------|------|
-| | 짠티 (Neo Chanthy) / PM | Precondition: EGRESS-20261214-01 signed; Epic specs (E-01…E-08) accepted by the Tech Lead | PENDING |
+| 2026-12-14 | 짠티 (Neo Chanthy) / PM | Epics JOB-001…008 accepted (Tech Lead = PM, samePerson WARN); EGRESS-20261214-01 approved; [G1 record](../gates/G1-2026-12-14.md) | APPROVED |
