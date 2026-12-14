@@ -12,6 +12,10 @@ Not decided yet: the first task sets this out.
 - Put design notes and specs under docs/ and link them from Docs below.
 - Make small, reviewable changes, and say what changed and why in your summary.
 
+## Docs
+
+- [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md): project proposal (skill 01). §1–§7 are filled; §8 onward comes in pass 2.
+
 ## Commands
 
 _None yet._
