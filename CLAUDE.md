@@ -86,6 +86,7 @@ None yet — code comes after G2; this phase is docs only.
 ### Docs
 - [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); §1–§12, appendices A–C (C = API inventory, 77 routes) and 결재 이력 filled; PM approved v1.0 on 2026-12-14 (step D)
 - [docs/planning/BUSINESS-REQUIREMENTS.md](docs/planning/BUSINESS-REQUIREMENTS.md) — 업무 요구사항 (skill 01)
+- [docs/requirements/REQUIREMENTS-SPEC.md](docs/requirements/REQUIREMENTS-SPEC.md) — 요구사항 정의서 (skill 02): REQ-F/NF/C, use cases, matrix, Epics for G1
 - [docs/planning/start.json](docs/planning/start.json) — 12문항 start answers
 - [docs/requirements/questions-log.md](docs/requirements/questions-log.md) — open questions log
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)

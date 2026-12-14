@@ -52,7 +52,7 @@ budget:
 
 steps:
   "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM 짠티; G1 still needs PM signature + InfoSec AI egress approval" }
-  "02": { status: not_started }
+  "02": { status: in_progress, note: "REQUIREMENTS-SPEC v1.0 drafted 2026-12-14; open AMB-002, AMB-003" }
   "03": { status: not_started }
   "04": { status: not_started }
   "05": { status: not_started }
@@ -65,7 +65,6 @@ gates:
 
 backlog:
   - "InfoSec AI egress approval before G1"
-  - "PM review of 01 drafts (step D)"
 
 # 산출물 위치 매핑 — option D 의 lrep-web 구조 정본 위치 선언 (영구; migrate 대상 아님)
 sources:

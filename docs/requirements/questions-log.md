@@ -2,7 +2,7 @@
 
 > **용도**: coach v1.20 skill 02 §1 [C] 의 질의 로그 (`[UNKNOWN]` / `[AMBIGUOUS]` 항목 + PM 회신 이력 — HARNESS-PROCESS-STANDARD §5, CQ 기준 §4.8).
 > **위치**: option D 구조 예외 — `docs/features/{feature}/requirements/` 대신 `docs/requirements/` (상태파일 `sources.requirements` 로 선언).
-> **상태**: skill 02 는 아직 실행하지 않았다. 아래 항목은 02 실행 시 되묻지 않도록 PM 이 미리 답한 것이다. REQUIREMENTS-SPEC.md 와 requirements-matrix.csv 는 02 에서 만든다.
+> **상태**: skill 02 실행됨 (2026-12-14) — [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/). 아래 사전 답변은 그대로 반영했고, 02 에서 새로 나온 항목은 맨 아래 "Skill 02 질의" 에 있다.
 
 ## Pre-answered by PM before skill 02 (2026-12-14)
 
@@ -124,3 +124,35 @@
 
 - **scale L 을 재확인했다.** 상향 신호는 없다. L 이 최상위 등급이고, `regulated: false` 인데 PII, 금융, 신용정보 요구는 나오지 않았다.
 - 02 종료 시 §5.9 표로 다시 확인한다.
+---
+
+## Skill 02 질의 (2026-12-14)
+
+#### AMB-001 — 미분류 라우트 `autopilot`, `protect` (BR-018) `[AMBIGUOUS→RESOLVED]`
+
+| 후보 | 내용 |
+|------|------|
+| **A** | **`protect` MVP, `autopilot` later** |
+| B | 둘 다 MVP |
+| C | 둘 다 later |
+
+- **PM 선택: A** ("ok all", 2026-12-14). `protect` 는 AI egress 승인이 의존하는 마스킹 사본을 만든다 (`lrep/lib/sensitive.mjs:8`).
+- **영향**: 라우트 65 MVP + 12 later (기존 64 / 11 / 2).
+
+#### AMB-002 — G1 Epic 의 기준이 되는 메뉴 그룹 `[AMBIGUOUS]` — PM 회신 대기
+
+| 후보 | 내용 |
+|------|------|
+| **A (추천)** | **lrep-web 왼쪽 메뉴 파트 기준 8개 Epic (REQUIREMENTS-SPEC §5.1)** — 사용자가 보는 lrep-web 구조와 같고 바로 쓸 수 있다 |
+| B | 마스킹 사본에 `lrep analyze` 를 돌려 제안된 메뉴 그룹을 Tech Lead 확인 후 채택 — lrep-web 메커니즘에 가장 가깝지만 한 단계 추가 |
+
+#### AMB-003 — BUSINESS-REQUIREMENTS.md 상태 (DRAFT / PENDING) `[AMBIGUOUS]` — PM 회신 대기
+
+| 후보 | 내용 |
+|------|------|
+| **A (추천)** | **PROPOSAL v1.0 과 함께 BR v1.0 승인으로 기록** (PROPOSAL 부속서, 내용 동일) |
+| B | BR 을 따로 PM 검토 |
+
+### 규모 재확인 결과 (skill 02 §5.9)
+
+- REQ 66건 (F 41 · NF 13 · C 12), 외부 서비스 없음, DB 없음, 규제 요구 없음 → **scale L 유지**.
