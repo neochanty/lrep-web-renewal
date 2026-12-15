@@ -20,7 +20,7 @@
 
 ## 2. 프로젝트 특이사항 (이 파일에서 프로젝트별로 채우는 유일한 부분)
 - 도메인 / 목적: Bring LREP's renewal workflow in line with the company coach harness standard (G1–G3, the skills 01–06 order), keeping lrep-web's own folder structure as an approved exception.
-- 기술 스택: [보류] — left for 03 (decided by ADR-001 at step 03; do not fill in earlier)
+- 기술 스택: Java 21 + Spring Boot 3.5 (Gradle Kotlin DSL, `com.kosign.lrep`) backend · React 19 + Vite + TypeScript + Tailwind 3.4 frontend · `lrep` Node CLI (Node ≥ 20.9) · no DB (files + git) · 127.0.0.1 only · GitHub Actions L2 — [ADR-001](docs/design/adr/ADR-001-tech-stack.md) (PM decision D; binding at G2)
 - 활성 프로파일: [보류] — left for 08 (08 writes the state file `profile` value; do not fill in earlier)
 - 규제·민감데이터: 상태파일 `docs/.harness-state.yaml` 의 `regulated` · `security.sensitive_data` 참조
 - 보안수준: 상태파일 `docs/.harness-state.yaml` 의 `security` 블록 참조 (정본: `${CLAUDE_PLUGIN_ROOT}/catalog/security/checklist.yaml`)
@@ -89,6 +89,14 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/requirements/REQUIREMENTS-SPEC.md](docs/requirements/REQUIREMENTS-SPEC.md) — 요구사항 정의서 (skill 02): REQ-F/NF/C, use cases, matrix, Epics for G1
 - [docs/planning/start.json](docs/planning/start.json) — 12문항 start answers
 - [docs/requirements/questions-log.md](docs/requirements/questions-log.md) — open questions log
+- [docs/gates/G1-2026-12-14.md](docs/gates/G1-2026-12-14.md) — G1 record (signed 2026-12-14)
+- [docs/design/adr/ADR-001-tech-stack.md](docs/design/adr/ADR-001-tech-stack.md) — ADR-001 target stack (skill 03; G2)
+- [docs/design/DEV-PLAN.md](docs/design/DEV-PLAN.md) — 개발계획서 (skill 03; G2)
+- [docs/design/TEST-PLAN.md](docs/design/TEST-PLAN.md) — 테스트계획서 (skill 03; G2)
+- [docs/design/architecture-overview.md](docs/design/architecture-overview.md) — architecture overview (living)
+- [docs/design/threat-model.md](docs/design/threat-model.md) — threat model, STRIDE + attack surface
+- [docs/design/risk-register.md](docs/design/risk-register.md) — risk register RISK-001..018 (living)
+- [docs/design/sprint-1-tasks.md](docs/design/sprint-1-tasks.md) — sprint 1 task list (after G2)
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)
 - [README.md](README.md)
 - [ONBOARDING.md](ONBOARDING.md)
