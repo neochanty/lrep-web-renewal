@@ -30,7 +30,7 @@ tests: [TC-002-01]
 
 ## Design
 
-- Page: Standard check. Contract: shared with E-05 "Gates and standard" routes.
+- Page: Standard check. Contract: [`design/contracts/standard-check.json`](../../features/lrep-web-renewal/design/contracts/standard-check.json) (W3). It covers 1 route file (`harness`) and 2 operations (1 GET, 1 POST). Checked against the legacy baseline with 0 missing and 0 extra ([parity W3](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md)); draft for G2 (skill 03). `gates` is in the `design` contract (JOB-005, DEV-PLAN §5).
 
 ## Not carried over
 

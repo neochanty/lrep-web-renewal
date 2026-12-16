@@ -100,8 +100,10 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/design/threat-model.md](docs/design/threat-model.md) — threat model, STRIDE + attack surface
 - [docs/design/risk-register.md](docs/design/risk-register.md) — risk register RISK-001..018 (living)
 - [docs/features/lrep-web-renewal/mapping/legacy-analysis.md](docs/features/lrep-web-renewal/mapping/legacy-analysis.md) — full legacy analysis at the CR-001 baseline: 77 routes (86 MVP operations), 37 pages, lrep/lib, kit, CLI, Next.js behaviour, cross-check, CR-001; detail parts in `mapping/legacy-analysis/`
-- [docs/features/lrep-web-renewal/design/contracts/](docs/features/lrep-web-renewal/design/contracts/) — OpenAPI 3.1 contracts, one per menu group; W2 done: `platform.json` (8 ops), `starting.json` (13), `understand.json` (14), draft for G2
+- [docs/features/lrep-web-renewal/design/contracts/](docs/features/lrep-web-renewal/design/contracts/) — OpenAPI 3.1 contracts, one per menu group, all 8 done (draft for G2): W2 `platform.json` (8 ops), `starting.json` (13), `understand.json` (14); W3 `overview.json` (7), `decide-specify.json` (12), `design.json` (17), `agents-runs.json` (13), `standard-check.json` (2)
+- [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-summary.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-summary.md) — combined contract ↔ legacy parity: 65/65 MVP route files, 86/86 operations, 0 differences
 - [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md) — W2 contract ↔ legacy parity: 28 route files, 35 operations, 0 missing, 0 extra
+- [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md) — W3 contract ↔ legacy parity: 37 route files, 51 operations, 0 missing, 0 extra
 - [docs/design/sprint-1-tasks.md](docs/design/sprint-1-tasks.md) — sprint 1 task list (after G2)
 - [docs/design/screens/README.md](docs/design/screens/README.md) — index of the 21 MVP screen designs (status, acceptance pending PM)
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)

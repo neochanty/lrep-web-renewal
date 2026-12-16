@@ -1,0 +1,1569 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — design (JOB-005)",
+    "version": "0.1.0-draft",
+    "summary": "Stack & plans, API contracts, Screens (designs, flows, style, preview, prototype) and Gates routes of lrep-web, contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W3 contract, menu group `design` (JOB-005): 10 route files, 17 operations. Made from the legacy baseline route files (x-source = reference file:line), not from what lrep/lib/contract.mjs declares. Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept. Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w3.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-005",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/5-routes-decide-design.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (Next.js default 3000 or PORT; legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:9 (whoAmI)",
+      "src/lib/server/who.ts:14-17 (person)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter (OncePerRequestFilter on /api/**). Every method: Host header with :port and [ ] stripped must be localhost, 127.0.0.1 or ::1, else 403 {error:'LREP only accepts requests on localhost.'}. POST (every POST handler here calls checkRequest(req,true)): Origin must be present and URL(origin).host must equal the raw Host header, else 403 {error:'Cross-origin request refused.'}; Content-Type must contain 'application/json', else 415 {error:'JSON body required.'}; then WorkspaceViews.changed() (view-generation bump, guard.ts:23). GET: Host check only. Guard errors are JSON even on routes whose own responses are HTML, PNG or plain text.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on handlers annotated @RequiresWorkspace (every operation in this file): no open workspace (LREP_WORKSPACE env, else settings.workspace, valid only when <ws>/.lrep/project.json exists; config.ts:15,22-27) → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}.",
+      "body": "com.kosign.lrep.web.JsonBodyReader: the body is read as a JSON object; missing, unparsable, null or array → {} (never a 400 from the JSON parser); reading it bumps the view generation again (guard.ts:38). Field coercion (String(x ?? ''), === true, Number(), slice(0,n)) is done in the controller exactly as the route does.",
+      "person": "Two legacy helpers, kept apart. com.kosign.lrep.service.Who#person (contracts/[group] POST, design POST): LREP_USER, else settings userName, else git -C <ws> config user.name, else 'unknown' → 400 {error:'Set your name in Settings first: LREP records who made each change.'}. Who#whoAmI (screens, screens/flows, screens/style, prototype, gates POST): same lookup, returns 'unknown' and the route itself decides — screens, prototype and gates return 400 with their own text; screens/flows and screens/style pass 'unknown' on to the library, which refuses with its own message (400).",
+      "order": "filter → interceptor → (route-specific order, stated per operation: name check before or after the body, action switch) → route logic, as in each route file.",
+      "cache": "No route in this file is cached on the server: every file has export const dynamic = 'force-dynamic' (legacy-analysis 7c C.3.1) → computed per request. Only headers the route sets explicitly are part of the contract (render, shot, reference, prototype set cache-control: no-store)."
+    }
+  },
+  "paths": {
+    "/api/design": {
+      "get": {
+        "operationId": "designGet",
+        "tags": ["Stack and plans"],
+        "summary": "The stack decision (candidates, assessments, choice), risks, the five design documents and the G2 state.",
+        "description": "Side effect on GET (kept): when menu groups are confirmed, ensureHarnessCandidates(ws) adds the Harness Standard candidates once and writeDesignDocs(ws) refreshes the measured blocks of the design documents (writes files) before the view is built (design.ts:21).",
+        "x-source": [
+          "src/app/api/design/route.ts:13-17",
+          "src/app/api/design/route.ts:11 (dynamic = 'force-dynamic')",
+          "src/lib/server/design.ts:14 (DOC_TITLES)",
+          "src/lib/server/design.ts:17-42 (designView)",
+          "lrep/lib/design.mjs:30-48 (DESIGN_DOCS, G2_DOCS, LAYERS, FITS, PERSON_SECTIONS)",
+          "lrep/lib/design.mjs:51-59 (Candidate, Assessment, DesignState, readDesign)",
+          "lrep/lib/design.mjs:66-68 (stackFacts)",
+          "lrep/lib/design.mjs:180-183 (readStackProposal)",
+          "lrep/lib/design.mjs:279-286 (choiceProblems)",
+          "lrep/lib/design.mjs:493-495,542-558 (measuredRisks, LEVELS, RISK_STATUSES, readRegister)",
+          "lrep/lib/stackbrief.mjs:152-154 (stackBriefs)",
+          "lrep/lib/designdrafts.mjs:20,144 (Draft, openDrafts)",
+          "lrep/lib/sections.mjs:6 (Section)",
+          "lrep/lib/signoff.mjs:343-367 (gateState)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.DesignController#get",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no server-side cache",
+          "notes": "GET writes files (design docs refresh) exactly as the legacy; the service call order ensureHarnessCandidates → writeDesignDocs → read is kept."
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/design/page.tsx:19 designView(p.ws) → DesignWorkbench initial)"],
+        "responses": {
+          "200": { "description": "design.ts:30-41", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DesignView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "designUpdate",
+        "tags": ["Stack and plans"],
+        "summary": "Every change a person makes to the stack decision, the risk register, the group order and the G2 document sections.",
+        "description": "Order: guard → workspace → body (route.ts:25) → person (400) → action switch. Each action calls one lrep/lib function, then (unless action is 'choose' with a non-null candidate) appends history {type:'edit', what:'design <action>[ <doc>]', target: (id ?? candidate ?? fact ?? 'proposed #<index+1>') sliced to 200 or null, detail: 'stack choice cleared' for choose else null, by} (route.ts:60). Response = designView after the change.",
+        "x-source": [
+          "src/app/api/design/route.ts:22-63",
+          "src/app/api/design/route.ts:19 (str helper: String(v ?? '').slice(0, max=600))",
+          "src/app/api/design/route.ts:26 (person → 400)",
+          "src/app/api/design/route.ts:28 (candidate fields)",
+          "src/app/api/design/route.ts:30-58 (action switch)",
+          "src/app/api/design/route.ts:60 (history)",
+          "src/app/api/design/route.ts:62 (StaleEditError → 409, else 400)",
+          "src/lib/server/design.ts:46-52 (saveDesignSection, stale check :49)",
+          "lrep/lib/design.mjs:109,167,217,242,253,263,289,304,583 (addCandidate, addHarnessCandidates, takeProposedCandidate, updateCandidate, removeCandidate, assess, chooseCandidate, setOrder, saveRisk)",
+          "lrep/lib/stackbrief.mjs:207 (takeBriefs)",
+          "lrep/lib/designdrafts.mjs:161-163 (fillDrafts)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.DesignController#update",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). Who#person → 400 (after the body is read).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "StaleEditError maps to 409; every other thrown error to 400 with its message. 'section' checks doc ∈ DOC_KEYS before op; 'use-drafts' throws 'unknown document' inside the try (→ 400)."
+        },
+        "x-screen": ["src/app/(app)/design/page.tsx:19 → DesignWorkbench.tsx:121"],
+        "x-open-question": ["Q-W3-DESIGNWRITES (legacy-analysis §5 part C open item 6): the per-action file writes inside lrep/lib/design.mjs, designdrafts.mjs and stackbrief.mjs are not traced line by line; the HTTP contract (request fields, response = designView, status codes) does not depend on them."],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DesignAction" } } } },
+        "responses": {
+          "200": { "description": "designView after the change (route.ts:61).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DesignView" } } } },
+          "400": {
+            "description": "No name, unknown action/document/op, or any thrown error other than StaleEditError (route.ts:26,49,54,58,62).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "who.ts:16" },
+              "doc": { "value": { "error": "unknown document" }, "x-source": "design/route.ts:39,49" },
+              "op": { "value": { "error": "op must be update, add or delete" }, "x-source": "design/route.ts:54" },
+              "action": { "value": { "error": "unknown action" }, "x-source": "design/route.ts:58" },
+              "library": { "summary": "Template", "value": { "error": "<message thrown by lrep/lib/design.mjs, stackbrief.mjs, designdrafts.mjs or sections.mjs>" }, "x-source": "design/route.ts:62" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "Workspace guard, or StaleEditError on 'section' when mtimeMs is not finite or differs from the file's by > 1 ms (design.ts:49, route.ts:62).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "stale": { "value": { "error": "This document changed on disk since you opened it (an agent run or another editor). Reload to see the latest version; your text is still in the editor." }, "x-source": "src/lib/server/design.ts:49" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/contracts/{group}": {
+      "get": {
+        "operationId": "contractGet",
+        "tags": ["API contracts"],
+        "summary": "One menu group's contract: operations, trace problems, requirement coverage, candidate routes and the OpenAPI text.",
+        "description": "The route does not validate `group`; contractFor does (GROUP_ID ^[a-z][a-z0-9-]{0,40}$, groups confirmed, group confirmed and in scope). Any thrown error → 404 with its message. `json` is the file on disk or the generated draft; `mtimeMs` = 0 when not drafted.",
+        "x-source": [
+          "src/app/api/contracts/[group]/route.ts:12-17",
+          "src/app/api/contracts/[group]/route.ts:10 (dynamic = 'force-dynamic')",
+          "src/lib/server/contracts.ts:7-35 (contractView)",
+          "lrep/lib/contract.mjs:21 (GROUP_ID)",
+          "lrep/lib/contract.mjs:54-56 (readContractState)",
+          "lrep/lib/contract.mjs:112-128 (reqProblems)",
+          "lrep/lib/contract.mjs:130-135 (contractFor checks)",
+          "lrep/lib/contract.mjs:154 (candidates)",
+          "lrep/lib/contract.mjs:253-254 (contractFor result)",
+          "lrep/lib/contract.mjs:359-377 (traceProblems)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.ContractsController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "[group] → @PathVariable(\"group\") String group, passed unvalidated to the service (the service applies GROUP_ID and throws → 404).",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/contracts/[group]/page.tsx:25 contractView(p.ws, group) → ContractEditor initial)"],
+        "parameters": [ { "$ref": "#/components/parameters/Group" } ],
+        "responses": {
+          "200": { "description": "contracts.ts:26-34", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ContractView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "Any thrown error (contracts/[group]/route.ts:16).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "id": { "value": { "error": "invalid group id" }, "x-source": "contract.mjs:131" },
+              "notConfirmed": { "value": { "error": "Menu groups are not confirmed yet." }, "x-source": "contract.mjs:133" },
+              "noGroup": { "summary": "Template (or the workspace out-of-scope message)", "value": { "error": "No confirmed group \"<group>\"." }, "x-source": "contract.mjs:135" }
+            } } }
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "contractUpdate",
+        "tags": ["API contracts"],
+        "summary": "Draft, include/exclude a legacy route, review (Architect), save the whole text, or set one operation's responses.",
+        "description": "Order: guard → workspace → person (400, before the body) → group → body → action. 'save' and 'responses' first stat contracts/<group>.openapi.json built from the unvalidated group (0 when absent) and refuse with 409 when Number(mtimeMs) is not finite or differs by > 1 ms. After every action except 'review', history {type:'edit', what:'contract <action>', target: group, detail: route ?? ('<method> <path>' when method) ?? null, by}. Caught errors → {error, edited} with 409 for ContractEditedError, else 400.",
+        "x-source": [
+          "src/app/api/contracts/[group]/route.ts:20-41",
+          "src/app/api/contracts/[group]/route.ts:23 (person → 400)",
+          "src/app/api/contracts/[group]/route.ts:27 (draft)",
+          "src/app/api/contracts/[group]/route.ts:28 (include/exclude)",
+          "src/app/api/contracts/[group]/route.ts:29 (review)",
+          "src/app/api/contracts/[group]/route.ts:30-36 (save/responses, mtime check :31-33)",
+          "src/app/api/contracts/[group]/route.ts:37 (unknown action)",
+          "src/app/api/contracts/[group]/route.ts:38 (history)",
+          "src/app/api/contracts/[group]/route.ts:40 (error mapping)",
+          "lrep/lib/contract.mjs:273 (ContractEditedError)",
+          "lrep/lib/contract.mjs:288-296 (writeContract)",
+          "lrep/lib/contract.mjs:299-309 (setIncluded)",
+          "lrep/lib/contract.mjs:312-351 (reviewContract)",
+          "lrep/lib/contract.mjs:444-452 (saveContractText)",
+          "lrep/lib/contract.mjs:459-481 (setResponses)",
+          "lrep/lib/team.mjs:53 (requireRole message)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.ContractsController#update",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400 before the body is read.",
+          "pathVariables": "[group] → @PathVariable(\"group\") String group (unvalidated, as the legacy; the mtime probe uses it before the service validates it — read-only).",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "Error body for caught errors is {error, edited:boolean}, not the plain Error shape; the 400s before the try (person, unknown action) and the 409 mtime check are plain {error}."
+        },
+        "x-screen": ["src/app/(app)/contracts/[group]/page.tsx:31 → ContractEditor.tsx:59 (every action), :62 (draft again with force:true after the person confirms)"],
+        "x-open-question": ["Q-W3-GROUPPROBE: save/responses stat a path built from the unvalidated group before contractFor validates it (route.ts:31-32 vs contract.mjs:131); the contract keeps the order (read-only probe) unless the PM/skill 05 asks Spring to validate first."],
+        "parameters": [ { "$ref": "#/components/parameters/Group" } ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ContractAction" } } } },
+        "responses": {
+          "200": { "description": "contractView after the change (route.ts:39).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ContractView" } } } },
+          "400": {
+            "description": "No name, unknown action, or a thrown error other than ContractEditedError (route.ts:23,37,40).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/Error" }, { "$ref": "#/components/schemas/ErrorEdited" } ] }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "who.ts:16" },
+              "action": { "value": { "error": "action must be draft, include, exclude, review, save or responses" }, "x-source": "contracts/[group]/route.ts:37" },
+              "notCandidate": { "summary": "Template", "value": { "error": "<routeId> is not a legacy route touching this group's data.", "edited": false }, "x-source": "contract.mjs:302" },
+              "role": { "summary": "Template", "value": { "error": "Reviewing an API contract needs the role Architect in the team roster; <name> does not have it.", "edited": false }, "x-source": "contract.mjs:313; team.mjs:53" },
+              "notDrafted": { "value": { "error": "Draft the contract first.", "edited": false }, "x-source": "contract.mjs:315,461" },
+              "noEndpoints": { "value": { "error": "The contract has no endpoints yet; there is nothing to review.", "edited": false }, "x-source": "contract.mjs:322" },
+              "notOpenApi": { "value": { "error": "An OpenAPI document needs \"openapi\" and \"paths\".", "edited": false }, "x-source": "contract.mjs:448" },
+              "noRows": { "value": { "error": "Write at least one response.", "edited": false }, "x-source": "contract.mjs:465" },
+              "group": { "value": { "error": "invalid group id", "edited": false }, "x-source": "contract.mjs:131" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "Workspace guard, the mtime check (route.ts:33), or ContractEditedError (route.ts:40).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/Error" }, { "$ref": "#/components/schemas/ErrorEdited" } ] }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "changed": { "value": { "error": "The contract changed on disk since you opened it (an agent run or another editor). Reload; your text is still in the editor." }, "x-source": "contracts/[group]/route.ts:33" },
+              "edited": { "summary": "Template", "value": { "error": "contracts/<group>.openapi.json was edited by a person since LREP drafted it; regenerating would replace those edits.", "edited": true }, "x-source": "contract.mjs:290" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/screens": {
+      "get": {
+        "operationId": "screensGet",
+        "tags": ["Screens"],
+        "summary": "With ?path= one screen's workbench data; without it, every screen in the renewal scope with its design state.",
+        "x-source": [
+          "src/app/api/screens/route.ts:19-26",
+          "src/app/api/screens/route.ts:16 (dynamic = 'force-dynamic')",
+          "src/lib/server/screens.ts:26-58 (ScreensList, screensList)",
+          "src/lib/server/screens.ts:60-100 (ScreenWork, screenWork; 404 messages :81)",
+          "lrep/lib/screens.d.mts:2-8,16 (DesignStateName, ScreenElement, Acceptance, DesignCheck)",
+          "lrep/lib/screenmap.d.mts:1-6 (ScreenMapping)",
+          "lrep/lib/screencompare.mjs:66 (Finding), :185-187 (detectApp), :220-222 (detectRoute), :268-278 (comparisonState)",
+          "src/lib/server/runs.ts:48,50-93 (RunStatus, RunMeta)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.ScreensController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter path)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": [
+          "with path: src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:45 (reload)",
+          "without path: none in baseline (server-rendered: src/app/(app)/screens/page.tsx:31 screensList(p.ws); src/app/(app)/screens/view/page.tsx:27 nav)"
+        ],
+        "parameters": [
+          { "name": "path", "in": "query", "required": false, "description": "Legacy screen path. Missing or empty → the list (route.ts:22,24).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "List (screens.ts:57) or one screen plus agentsEnabled (route.ts:24).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/ScreensList" }, { "$ref": "#/components/schemas/ScreenWorkView" } ] } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "Any thrown error (screens/route.ts:25).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "outOfScope": { "summary": "Template", "value": { "error": "<path> belongs to \"<title>\", which is outside the renewal scope: it stays on the legacy and gets no design." }, "x-source": "src/lib/server/screens.ts:81" },
+              "notScreen": { "summary": "Template", "value": { "error": "<path> is not a screen of a confirmed menu group." }, "x-source": "src/lib/server/screens.ts:81" }
+            } } }
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "screensAction",
+        "tags": ["Screens"],
+        "summary": "Group-level actions (design-group, clear-queue, redraw-all, pump, clear-all, accept-all, use-modern-style) and screen-level actions (ask, compare, skip, keep, signin, accept, map-review, restore).",
+        "description": "Dispatch order is part of the contract (route.ts:39-104): (1) design-group / clear-queue: design-group 403 when agents are off, 409 with styleProblems joined by '\\n' when the style is not settled; then designGroup → 200 {started, queued, running, skipped} or clearGroupQueue → 200 {removed}; thrown → 400. (2) redraw-all: 403 agents off, 409 style problems, redrawAll(groups?) → 200 {started, queued, skipped}; thrown → 400. (3) pump → 200 resumeScreenQueue (never throws). (4) clear-all → 200 {removed}. (5) accept-all → 200 acceptAllPassing(whoAmI) or 400. (6) use-modern-style → 200 {kept, acceptancesToRenew} or 400. (7) Screen-level: path must be a screen of a scoped group, else 400; a running run for the screen or its group → 409; then ask (403 agents off; 400 empty instruction when a design exists; 201 {runId, kept}); then whoAmI === 'unknown' → 400; then compare (optional base/route saved to the Preview settings, awaits the browser comparison → 200 {ok:true, result}), skip, keep, signin (fire-and-forget, 202 {ok:true}), accept, map-review, restore; else 400 'Unknown action.'. Screen-level catch: RunConflictError → 409, else 400.",
+        "x-source": [
+          "src/app/api/screens/route.ts:34-108",
+          "src/app/api/screens/route.ts:39-47 (design-group, clear-queue)",
+          "src/app/api/screens/route.ts:49-54 (redraw-all)",
+          "src/app/api/screens/route.ts:55 (pump)",
+          "src/app/api/screens/route.ts:56 (clear-all)",
+          "src/app/api/screens/route.ts:57-60 (accept-all)",
+          "src/app/api/screens/route.ts:62-65 (use-modern-style)",
+          "src/app/api/screens/route.ts:66-71 (screen check, busy 409)",
+          "src/app/api/screens/route.ts:73-79 (ask → 201)",
+          "src/app/api/screens/route.ts:80-81 (name → 400)",
+          "src/app/api/screens/route.ts:84-89 (compare)",
+          "src/app/api/screens/route.ts:90-91 (skip, keep)",
+          "src/app/api/screens/route.ts:93-96 (signin → 202)",
+          "src/app/api/screens/route.ts:97 (accept)",
+          "src/app/api/screens/route.ts:98-102 (map-review)",
+          "src/app/api/screens/route.ts:103 (restore)",
+          "src/app/api/screens/route.ts:104 (unknown action)",
+          "src/app/api/screens/route.ts:105-107 (RunConflictError → 409)",
+          "src/lib/server/screen-queue.ts:24-36,65-93,102-106,122-137",
+          "src/lib/server/screens.ts:103-110 (runningFor, groupOfScreen)",
+          "src/lib/server/preview.ts:20-43 (cleanUrl, writePreview)",
+          "lrep/lib/stylekit.mjs:66-70 (styleProblems)",
+          "lrep/lib/screens.d.mts:17,18,24,29 (acceptScreen, acceptAllPassing, restoreVersion, switchToModernScreenStyle)",
+          "lrep/lib/screenmap.d.mts:11 (reviewMapping)",
+          "lrep/lib/screencompare.mjs:332-347 (keepDifferences), :354 (skipComparison), :567-651 (compareScreen), :691 (signIn)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.ScreensController#action",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI only for accept-all, use-modern-style and screen-level actions after 'ask' (route text, 400).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "compare holds the request open for the whole headless Chromium comparison (the Spring handler stays synchronous, no request timeout shorter than the legacy's). signin starts a headed browser in the background and answers 202 at once; its errors are swallowed. ask/design-group/redraw-all start Claude CLI runs through the process gateway (runs.ts:360)."
+        },
+        "x-screen": [
+          "src/app/(app)/screens/page.tsx:50 → BulkScreenActions.tsx:16 (redraw-all, accept-all, clear-all)",
+          "src/app/(app)/screens/page.tsx:79 → DesignGroupButton.tsx:20 (design-group, clear-queue)",
+          "src/app/(app)/screens/page.tsx:56 → ModernStyleButton.tsx:19 (use-modern-style)",
+          "src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:96 (screen-level actions, path added)",
+          "pump: none in baseline (the Screens page calls resumeScreenQueue on the server: src/app/(app)/screens/page.tsx:30)"
+        ],
+        "x-open-question": ["Q-BASELINE-FILTER (existing): compare/signin need playwright-core and a Chromium on the machine; their failure texts (screencompare.mjs:500,524) are part of the contract, the browser behaviour is not reproducible in a contract test."],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ScreensAction" } } } },
+        "responses": {
+          "200": {
+            "description": "Shape depends on the action (route.ts:45,52,55,56,58,63,88,90,91,97,101,103).",
+            "content": { "application/json": { "schema": { "oneOf": [
+              { "$ref": "#/components/schemas/DesignGroupResult" },
+              { "$ref": "#/components/schemas/RedrawAllResult" },
+              { "$ref": "#/components/schemas/QueueResume" },
+              { "$ref": "#/components/schemas/Removed" },
+              { "$ref": "#/components/schemas/AcceptAllResult" },
+              { "$ref": "#/components/schemas/ModernStyleResult" },
+              { "$ref": "#/components/schemas/CompareResponse" },
+              { "$ref": "#/components/schemas/ComparisonState" },
+              { "$ref": "#/components/schemas/OkDesignState" },
+              { "$ref": "#/components/schemas/ScreenMapping" }
+            ] } } }
+          },
+          "201": { "description": "ask: the agent run started (route.ts:78).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AskStarted" } } } },
+          "202": { "description": "signin: the browser window is opening; nothing is awaited (route.ts:94-95).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } },
+          "400": {
+            "description": "Validation and thrown errors (route.ts:46,53,59,64,68,76,81,104,106).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "notScreen": { "value": { "error": "Not a screen of a menu group in the renewal scope." }, "x-source": "screens/route.ts:68" },
+              "instruction": { "value": { "error": "Write what should change on this screen." }, "x-source": "screens/route.ts:76" },
+              "name": { "value": { "error": "Set your name in Settings first: LREP records who accepted or restored a design." }, "x-source": "screens/route.ts:81" },
+              "unknown": { "value": { "error": "Unknown action." }, "x-source": "screens/route.ts:104" },
+              "groupScope": { "value": { "error": "Not a menu group in the renewal scope." }, "x-source": "screen-queue.ts:69" },
+              "groupDone": { "value": { "error": "Every screen of this group has a design. Change one on its own page." }, "x-source": "screen-queue.ts:72" },
+              "redrawBusy": { "value": { "error": "Every screen with a design is being drawn or waiting already." }, "x-source": "screen-queue.ts:132" },
+              "redrawNone": { "value": { "error": "No screen has a design yet: use Design with agent on each group." }, "x-source": "screen-queue.ts:132" },
+              "notAccepted": { "summary": "Template", "value": { "error": "The design of <path> is not accepted: there is nothing to build to yet." }, "x-source": "screencompare.mjs:570" },
+              "url": { "value": { "error": "Only http and https addresses can be previewed." }, "x-source": "preview.ts:25" },
+              "routePath": { "value": { "error": "Screen paths start with /." }, "x-source": "preview.ts:37" },
+              "keepReason": { "value": { "error": "Say why the differences are kept (at least 10 characters)." }, "x-source": "screencompare.mjs:337" }
+            } } }
+          },
+          "403": {
+            "description": "Guard, or agent runs are off (design-group, redraw-all, ask; route.ts:40,50,74).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "guard.ts:15" },
+              "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "guard.ts:20" },
+              "agentsOff": { "value": { "error": "Agent runs are off. Turn them on in Settings (AI agents)." }, "x-source": "screens/route.ts:40,50,74" }
+            } } }
+          },
+          "409": {
+            "description": "Workspace guard; style not settled (design-group, redraw-all; the styleProblems lines joined by \\n); the screen is being changed by a run; RunConflictError (route.ts:42,51,71,106).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "noStyle": { "value": { "error": "There is no shared style yet: choose one on Screens → Style & samples." }, "x-source": "stylekit.mjs:68" },
+              "busy": { "summary": "Template", "value": { "error": "The agent is changing this screen now (run <id>). Wait until it finishes." }, "x-source": "screens/route.ts:71" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/screens/flows": {
+      "get": {
+        "operationId": "flowsGet",
+        "tags": ["Screens"],
+        "summary": "The Flow map: every screen of the renewal, its clickable elements, the links people drew, and the as-is links of the legacy.",
+        "x-source": [
+          "src/app/api/screens/flows/route.ts:9-13",
+          "src/app/api/screens/flows/route.ts:6 (dynamic = 'force-dynamic')",
+          "lrep/lib/flows.d.mts:2-4,7 (FlowLink, FlowNode, FlowView, flowView)",
+          "lrep/lib/flows.d.mts:12-13 (AsIsFlow, asIsFlows)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.FlowsController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/screens/flow/page.tsx:14 { ...flowView(p.ws), asis: asIsFlows(p.ws) } → FlowMap initial)"],
+        "responses": {
+          "200": { "description": "flows/route.ts:12", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FlowsView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "flowsAction",
+        "tags": ["Screens"],
+        "summary": "layout (no name needed) · link · unlink · asis.",
+        "description": "Order: guard → workspace → body → 'layout' (before whoAmI: needs no name) → whoAmI → link / unlink / asis (the library checks the name and refuses with 400) → else 400. Every thrown error → 400.",
+        "x-source": [
+          "src/app/api/screens/flows/route.ts:16-29",
+          "src/app/api/screens/flows/route.ts:21 (layout)",
+          "src/app/api/screens/flows/route.ts:23 (link)",
+          "src/app/api/screens/flows/route.ts:24 (unlink)",
+          "src/app/api/screens/flows/route.ts:26 (asis)",
+          "src/app/api/screens/flows/route.ts:27 (unknown action)",
+          "src/app/api/screens/flows/route.ts:28 (thrown → 400)",
+          "lrep/lib/flows.d.mts:8-10,14 (addFlowLink, removeFlowLink, saveFlowLayout, applyAsIs)",
+          "lrep/lib/flows.mjs:120-145 (link/unlink checks), :150-152 (layout), :350 (applyAsIs)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.FlowsController#action",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI (after 'layout'); the service refuses unknown names.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/screens/flow/page.tsx:14 → FlowMap.tsx:103 (link, unlink, asis)",
+          "src/app/(app)/screens/flow/page.tsx:14 → FlowMap.tsx:119 (layout, fire-and-forget)"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FlowsAction" } } } },
+        "responses": {
+          "200": {
+            "description": "layout → {layout}; link/unlink → FlowsView; asis → FlowsView + result (flows/route.ts:21,23,24,26).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/FlowLayoutResult" }, { "$ref": "#/components/schemas/FlowsView" }, { "$ref": "#/components/schemas/FlowsAsIsResult" } ] } } }
+          },
+          "400": {
+            "description": "Unknown action or any thrown error (flows/route.ts:27,28).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "action": { "value": { "error": "action is link, unlink, asis or layout" }, "x-source": "flows/route.ts:27" },
+              "both": { "value": { "error": "Both screens must be screens of the renewal." }, "x-source": "flows.mjs:124" },
+              "self": { "value": { "error": "A screen cannot open itself." }, "x-source": "flows.mjs:125" },
+              "noLink": { "value": { "error": "No such link." }, "x-source": "flows.mjs:142" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/screens/reference/{name}/{path}": {
+      "get": {
+        "operationId": "styleReferenceFile",
+        "tags": ["Screens"],
+        "summary": "One file of a style reference, shown in a sandboxed frame on the Style page (no script of it runs).",
+        "description": "Legacy route src/app/api/screens/reference/[name]/[...path]: `path` is a catch-all of one or more segments (e.g. /api/screens/reference/brand-site/css/main.css). name must match ^[a-z0-9-]+$ and path must be non-empty, else 404. Each segment is decodeURIComponent-ed again by the route (on top of the framework's decoding). File = <ws>/docs/design/screens/_reference/<name>/<segments…>; refused (404) unless it resolves (realpath), the root exists, the real path stays inside the real root, it is a regular file and it is not reference.lrep.json. Whole file read into memory.",
+        "x-source": [
+          "src/app/api/screens/reference/[name]/[...path]/route.ts:17-29",
+          "src/app/api/screens/reference/[name]/[...path]/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/app/api/screens/reference/[name]/[...path]/route.ts:8-11 (TYPES by extension)",
+          "src/app/api/screens/reference/[name]/[...path]/route.ts:21 (param validation → 404)",
+          "src/app/api/screens/reference/[name]/[...path]/route.ts:22-26 (resolution and checks)",
+          "src/app/api/screens/reference/[name]/[...path]/route.ts:27-28 (content type, headers)",
+          "lrep/lib/stylekit.mjs:171 (referenceDir)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.StyleReferenceController#file",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409, JSON).",
+          "pathVariables": "[name] → @PathVariable(\"name\") String name; [...path] → catch-all mapping @GetMapping(\"/api/screens/reference/{name}/**\") with the remaining path taken from the request (e.g. AntPathMatcher#extractPathWithinPattern on the raw, undecoded request URI), split on '/', each segment URL-decoded once by the framework step and once more as the route does; validation ^[a-z0-9-]+$ on name and non-empty segment list kept; realpath containment checks kept.",
+          "contentType": "Binary/text body = raw file bytes (ResponseEntity<byte[]>), Content-Type by extension exactly as route.ts:8-11,27-28 (text/* gets '; charset=utf-8'); headers content-security-policy, x-content-type-options, cache-control as route.ts:28. 404 bodies are text 'Not found' with no content type set by the route.",
+          "cache": "force-dynamic → no cache; cache-control: no-store sent explicitly"
+        },
+        "x-screen": ["src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:68 → StyleReferences.tsx:12 (fileUrl) used at :25 (fetch text), :28 (iframe), :33 (img)"],
+        "x-open-question": [
+          "Q-W3-REFDECODE: segments are URL-decoded twice (route.ts:23), so '%2525' becomes '%' and a malformed escape after the first decoding throws outside any try/catch (framework 500). Mirror the double decoding exactly, or decode once — a deliberate difference the parity table would list.",
+          "Q-W2-500: the malformed-escape case is an unhandled Next.js 500 whose body the legacy does not fix."
+        ],
+        "parameters": [
+          { "name": "name", "in": "path", "required": true, "description": "Reference folder name; must match ^[a-z0-9-]+$ else 404 (route.ts:21).", "schema": { "type": "string" } },
+          { "name": "path", "in": "path", "required": true, "description": "Catch-all ([...path]): one or more '/'-separated segments of the file inside the reference folder. Multi-segment; each segment decoded again by the route (route.ts:23).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw file bytes (route.ts:28).",
+            "headers": {
+              "content-security-policy": { "description": "script-src 'none'; connect-src 'none'; form-action 'none'", "schema": { "type": "string" } },
+              "x-content-type-options": { "description": "nosniff", "schema": { "type": "string", "const": "nosniff" } },
+              "cache-control": { "description": "no-store", "schema": { "type": "string", "const": "no-store" } }
+            },
+            "content": {
+              "text/html; charset=utf-8": { "schema": { "type": "string", "format": "binary" } },
+              "text/css; charset=utf-8": { "schema": { "type": "string", "format": "binary" } },
+              "text/plain; charset=utf-8": { "schema": { "type": "string", "format": "binary" } },
+              "image/svg+xml": { "schema": { "type": "string", "format": "binary" } },
+              "image/png": { "schema": { "type": "string", "format": "binary" } },
+              "image/jpeg": { "schema": { "type": "string", "format": "binary" } },
+              "image/gif": { "schema": { "type": "string", "format": "binary" } },
+              "image/webp": { "schema": { "type": "string", "format": "binary" } },
+              "application/json": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "Invalid params, unresolvable path, outside the root, not a file, or the metadata file (route.ts:21,25,26). Plain text body, no content type set by the route.",
+            "content": { "text/plain": { "schema": { "type": "string", "const": "Not found" } } }
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Malformed escape after the first decoding (see x-open-question Q-W3-REFDECODE, Q-W2-500)." }
+        }
+      }
+    },
+    "/api/screens/render": {
+      "get": {
+        "operationId": "screenRender",
+        "tags": ["Screens"],
+        "summary": "The design as an HTML page for the sandboxed preview frame (?path=, optional &version=).",
+        "description": "renderDesign: null (→ 404 page) unless path is a screen of a scoped group, version (when given) matches the screen's kept-version name, and the file exists. The page gets <meta charset>, viewport and <style data-lrep-base> (the shared base CSS, '</style' escaped) inserted after <head> (or prepended), and the inline helper script before </body> (or appended). The helper posts {lrep:'picked', id, text} to the parent and listens for {lrep:'highlight'|'notes'} — part of the iframe contract.",
+        "x-source": [
+          "src/app/api/screens/render/route.ts:7-15",
+          "src/app/api/screens/render/route.ts:4 (dynamic = 'force-dynamic')",
+          "src/app/api/screens/render/route.ts:12 (headers)",
+          "src/app/api/screens/render/route.ts:13 (404 page)",
+          "src/lib/server/screens.ts:115-120 (HELPER script)",
+          "src/lib/server/screens.ts:122 (PREVIEW_CSP)",
+          "src/lib/server/screens.ts:125-140 (renderDesign)",
+          "lrep/lib/screens.d.mts:23 (isVersionOf)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.ScreenRenderController#render",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409, JSON).",
+          "pathVariables": "none (query parameters path, version)",
+          "contentType": "text/html; charset=utf-8 on 200 and 404 (ResponseEntity<String>), with content-security-policy = PREVIEW_CSP, x-content-type-options: nosniff, cache-control: no-store, referrer-policy: no-referrer on both; the helper script text and the CSP string are copied byte-for-byte into com.kosign.lrep.service.design.ScreenRender.",
+          "cache": "force-dynamic → no cache; cache-control: no-store sent explicitly"
+        },
+        "x-screen": [
+          "src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:113 (iframe src, with version and a cache-busting n)",
+          "src/app/(app)/screens/flow/page.tsx:14 → FlowMap.tsx:233 (iframe thumbnails, n = node version)"
+        ],
+        "parameters": [
+          { "name": "path", "in": "query", "required": false, "description": "Screen path; missing → '' → 404 page (route.ts:11).", "schema": { "type": "string" } },
+          { "name": "version", "in": "query", "required": false, "description": "A kept version file name of this screen (<screenId>.YYYY-MM-DDTHH-MM-SS-mmmZ.html); anything else → 404 page (screens.ts:130).", "schema": { "type": "string" } },
+          { "name": "n", "in": "query", "required": false, "description": "Cache-busting value sent by the pages (ScreenWorkbench.tsx:113, FlowMap.tsx:233); the route ignores it.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The design page (route.ts:14).",
+            "headers": {
+              "content-security-policy": { "$ref": "#/components/headers/PreviewCsp" },
+              "x-content-type-options": { "$ref": "#/components/headers/NoSniff" },
+              "cache-control": { "$ref": "#/components/headers/NoStore" },
+              "referrer-policy": { "$ref": "#/components/headers/NoReferrer" }
+            },
+            "content": { "text/html; charset=utf-8": { "schema": { "type": "string" } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "No design (route.ts:13). HTML body, same security headers as 200.",
+            "content": { "text/html; charset=utf-8": { "schema": { "type": "string" }, "example": "<!doctype html><p style=\"font:14px system-ui;color:#6b7280;padding:24px\">No design yet.</p>" } }
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/screens/shot": {
+      "get": {
+        "operationId": "screenShot",
+        "tags": ["Screens"],
+        "summary": "A PNG screenshot of the last comparison (?path= and &which=design|built), kept on this machine.",
+        "x-source": [
+          "src/app/api/screens/shot/route.ts:9-19",
+          "src/app/api/screens/shot/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/app/api/screens/shot/route.ts:15,17 (404 checks)",
+          "src/app/api/screens/shot/route.ts:18 (headers)",
+          "src/lib/server/screens.ts:108-110 (groupOfScreen)",
+          "lrep/lib/screencompare.mjs:260 (shotFiles → .lrep/screen-compare/<group>/<screenId>.<which>.png)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.ScreenShotController#shot",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409, JSON).",
+          "pathVariables": "none (query parameters path, which)",
+          "contentType": "image/png binary body (ResponseEntity<byte[]>), whole file; cache-control: no-store, x-content-type-options: nosniff. 404 body is text 'not found' with no content type set by the route.",
+          "cache": "force-dynamic → no cache; cache-control: no-store sent explicitly"
+        },
+        "x-screen": ["src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:152 (img src and full-size link, which = design | built)"],
+        "parameters": [
+          { "name": "path", "in": "query", "required": false, "description": "Screen path; missing → '' (route.ts:13).", "schema": { "type": "string" } },
+          { "name": "which", "in": "query", "required": false, "description": "design or built; anything else → 404 (route.ts:15).", "schema": { "type": "string", "enum": ["design", "built"] } },
+          { "name": "n", "in": "query", "required": false, "description": "Cache-busting value sent by the page (ScreenWorkbench.tsx:152); ignored.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG bytes (route.ts:18).",
+            "headers": {
+              "cache-control": { "description": "no-store", "schema": { "type": "string", "const": "no-store" } },
+              "x-content-type-options": { "description": "nosniff", "schema": { "type": "string", "const": "nosniff" } }
+            },
+            "content": { "image/png": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "Not a scoped screen, invalid which, or no such file (route.ts:15,17). Plain text body, no content type set by the route.",
+            "content": { "text/plain": { "schema": { "type": "string", "const": "not found" } } }
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/screens/style": {
+      "get": {
+        "operationId": "styleGet",
+        "tags": ["Screens"],
+        "summary": "The screen style: theme, base CSS (theme block removed), presets, page types with their screens, the six sample pages, redesign runs, versions and references.",
+        "x-source": [
+          "src/app/api/screens/style/route.ts:12-16",
+          "src/app/api/screens/style/route.ts:9 (dynamic = 'force-dynamic')",
+          "src/lib/server/stylekit.ts:9,12-32 (kitTemplates, styleView)",
+          "src/lib/server/style-run.ts:6 (styleRuns)",
+          "lrep/lib/stylekit.mjs:16-24 (PAGE_TYPES)",
+          "lrep/lib/stylekit.mjs:57-63 (styleState)",
+          "lrep/lib/stylekit.mjs:147-152 (screensByType)",
+          "lrep/lib/stylekit.mjs:186-190 (listStyleVersions)",
+          "lrep/lib/stylekit.mjs:266-270 (listReferences)",
+          "lrep/lib/theme.mjs:7,9 (Theme, PRESETS)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.StyleController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "Reads <app>/kit/templates (screens-base.css, samples/<type>.html) as fallbacks: the Spring app ships the same kit templates as classpath resources (kitTemplates = process.cwd()/kit/templates in the legacy)."
+        },
+        "x-screen": [
+          "src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:67 → StyleAssistant.tsx:26 (polls every 3 s while a redesign runs)",
+          "initial load: server-rendered (src/app/(app)/screens/style/page.tsx:19 styleView(p.ws))"
+        ],
+        "responses": {
+          "200": { "description": "stylekit.ts:21-31", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StyleView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "styleAction",
+        "tags": ["Screens"],
+        "summary": "apply · accept · type · redesign (Claude run, 201) · restore · reference-add · reference-remove.",
+        "description": "Order: guard → workspace → whoAmI (no route-level name check; the library refuses unknown names) → body → action. Every thrown error → 400 — there is no 409 mapping here, also for 'Claude is redesigning the style now…' and RunConflictError (kept). reference-add: 'from' (trimmed) must pass allowedPath (inside the browse roots) else 400; 'files' (≤ 300) are {path, base64} or {path, text}; neither → 400.",
+        "x-source": [
+          "src/app/api/screens/style/route.ts:22-46",
+          "src/app/api/screens/style/route.ts:25 (whoAmI)",
+          "src/app/api/screens/style/route.ts:28 (apply)",
+          "src/app/api/screens/style/route.ts:29 (accept)",
+          "src/app/api/screens/style/route.ts:30 (type)",
+          "src/app/api/screens/style/route.ts:31 (redesign → 201)",
+          "src/app/api/screens/style/route.ts:32 (restore)",
+          "src/app/api/screens/style/route.ts:33-41 (reference-add, 400s :36,:38)",
+          "src/app/api/screens/style/route.ts:42 (reference-remove)",
+          "src/app/api/screens/style/route.ts:43 (unknown action)",
+          "src/app/api/screens/style/route.ts:45 (thrown → 400)",
+          "src/lib/server/style-run.ts:12-23 (startStyleRun)",
+          "src/lib/server/fsbrowse.ts:19-24 (allowedPath)",
+          "lrep/lib/stylekit.mjs:80,100,135,195,219-263,274 (applyStyle, acceptSamples, setPageType, restoreStyleVersion, importReference, removeReference)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.StyleController#action",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI before the body; no route-level 400 for the name.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "reference-add reads local files under the allowed browse roots and accepts base64 files in the JSON body; the secret scan inside importReference (stylekit.mjs:231) is kept. Request size: the legacy sets no body limit beyond Next.js defaults (see Q-W3-BODYSIZE)."
+        },
+        "x-screen": [
+          "src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:46 (apply, accept, type, restore)",
+          "src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:67 → StyleAssistant.tsx:32 (redesign)",
+          "src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:68 → StyleReferences.tsx:65 (reference-add, reference-remove)"
+        ],
+        "x-open-question": [
+          "Q-W3-BODYSIZE: reference-add carries up to 300 files as base64/text inside one JSON body (importReference caps 2 MB per file and 15 MB in total, stylekit.mjs:229-230). The Next.js route handler applies no explicit body limit; Spring's default request size limits must be set so that the same bodies are accepted."
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StyleAction" } } } },
+        "responses": {
+          "200": {
+            "description": "styleView after the change; reference-add adds `added` (route.ts:40,44).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/StyleView" }, { "$ref": "#/components/schemas/StyleViewAdded" } ] } } }
+          },
+          "201": { "description": "redesign: the Claude run started (route.ts:31).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StyleViewRun" } } } },
+          "400": {
+            "description": "Validation and every thrown error (route.ts:36,38,43,45).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "path": { "value": { "error": "That path is not found, or it is outside the folders LREP may read (your home folder)." }, "x-source": "style/route.ts:36" },
+              "nothing": { "value": { "error": "Choose a folder or file, or add files from your computer." }, "x-source": "style/route.ts:38" },
+              "action": { "value": { "error": "action is apply, accept, type, redesign, restore, reference-add or reference-remove" }, "x-source": "style/route.ts:43" },
+              "agentsOff": { "value": { "error": "Agent runs are off. Turn them on in Settings (AI agents)." }, "x-source": "style-run.ts:13" },
+              "name": { "value": { "error": "Set your name in Settings first: LREP records who asked for the redesign." }, "x-source": "style-run.ts:14" },
+              "request": { "value": { "error": "Write what should change (or choose a reference to follow)." }, "x-source": "style-run.ts:16" },
+              "reference": { "value": { "error": "That reference is not in the workspace any more." }, "x-source": "style-run.ts:17" },
+              "running": { "summary": "Template (400, not 409)", "value": { "error": "Claude is redesigning the style now (run <id>). Wait until it finishes." }, "x-source": "style-run.ts:19" },
+              "refName": { "value": { "error": "Set your name first: a reference records who brought it." }, "x-source": "stylekit.mjs:221" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/prototype": {
+      "get": {
+        "operationId": "prototypeGet",
+        "tags": ["Screens"],
+        "summary": "?view=html the prototype page (in LREP); ?view=download the same page to send; otherwise the menu links, the common design and the screens a link may point to.",
+        "x-source": [
+          "src/app/api/prototype/route.ts:16-29",
+          "src/app/api/prototype/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/app/api/prototype/route.ts:10 (CSP)",
+          "src/app/api/prototype/route.ts:20-25 (html / download)",
+          "src/app/api/prototype/route.ts:27-28 (JSON, _foundation left out)",
+          "lrep/lib/prototype.mjs:33-68 (menuLinks)",
+          "lrep/lib/prototype.mjs:100 (prototypeHtml)",
+          "lrep/lib/pieces.mjs:215 (menu entry fields)",
+          "lrep/lib/screens.d.mts:31,34,37-38 (FOUNDATION_GROUP, designGroups, CommonDesign, commonDesign)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.PrototypeController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409, JSON).",
+          "pathVariables": "none (query parameter view)",
+          "contentType": "view=html|download: text/html; charset=utf-8 (ResponseEntity<String>) with cache-control: no-store, x-content-type-options: nosniff, referrer-policy: no-referrer, plus content-security-policy (html) or content-disposition: attachment; filename=\"mockup-prototype.html\" (download), as route.ts:22-24. Otherwise application/json.",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/screens/prototype/page.tsx:19 → PrototypeWorkbench.tsx:43 (JSON reload)",
+          "src/app/(app)/screens/prototype/page.tsx:19 → PrototypeWorkbench.tsx:85 (Open full screen, view=html), :87 (download), :91 (iframe, view=html)",
+          "initial JSON: server-rendered (src/app/(app)/screens/prototype/page.tsx:16)"
+        ],
+        "parameters": [
+          { "name": "view", "in": "query", "required": false, "description": "html | download → HTML page; anything else or missing → JSON (route.ts:19-20).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "HTML page (route.ts:25) or JSON (route.ts:28).",
+            "headers": {
+              "cache-control": { "description": "no-store (HTML only)", "schema": { "type": "string" } },
+              "x-content-type-options": { "description": "nosniff (HTML only)", "schema": { "type": "string" } },
+              "referrer-policy": { "description": "no-referrer (HTML only)", "schema": { "type": "string" } },
+              "content-security-policy": { "description": "view=html only: default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'unsafe-inline'; frame-src 'self' about: blob: data:; form-action 'none'; base-uri 'none'; sandbox allow-scripts (route.ts:10)", "schema": { "type": "string" } },
+              "content-disposition": { "description": "view=download only: attachment; filename=\"mockup-prototype.html\" (route.ts:24)", "schema": { "type": "string" } }
+            },
+            "content": {
+              "text/html; charset=utf-8": { "schema": { "type": "string" } },
+              "application/json": { "schema": { "$ref": "#/components/schemas/PrototypeData" } }
+            }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "prototypeAction",
+        "tags": ["Screens"],
+        "summary": "confirm (a developer confirms which screen a menu entry opens) · accept-common (a lead accepts the common design).",
+        "description": "Order: guard → workspace → body → whoAmI === 'unknown' → 400 (route text) → action. Thrown errors → 400.",
+        "x-source": [
+          "src/app/api/prototype/route.ts:32-43",
+          "src/app/api/prototype/route.ts:37 (name → 400)",
+          "src/app/api/prototype/route.ts:39 (confirm)",
+          "src/app/api/prototype/route.ts:40 (accept-common)",
+          "src/app/api/prototype/route.ts:41 (unknown action)",
+          "src/app/api/prototype/route.ts:42 (thrown → 400)",
+          "lrep/lib/prototype.mjs:74-88 (confirmMenuLink)",
+          "lrep/lib/screens.d.mts:37,39 (CommonDesign, acceptCommonDesign)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.PrototypeController#action",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI → 400 with the route text.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["src/app/(app)/screens/prototype/page.tsx:19 → PrototypeWorkbench.tsx:51"],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PrototypeAction" } } } },
+        "responses": {
+          "200": {
+            "description": "confirm → the confirmed MenuLink; accept-common → CommonDesign (route.ts:39,40).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/MenuLink" }, { "$ref": "#/components/schemas/CommonDesign" } ] } } }
+          },
+          "400": {
+            "description": "No name, unknown action, or any thrown error (route.ts:37,41,42).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "name": { "value": { "error": "Set your name in Settings first: LREP records who confirmed or accepted." }, "x-source": "prototype/route.ts:37" },
+              "action": { "value": { "error": "Unknown action." }, "x-source": "prototype/route.ts:41" },
+              "entry": { "summary": "Template", "value": { "error": "No menu entry \"<id>\" in docs/design/menu.json." }, "x-source": "prototype.mjs:79" },
+              "legacy": { "summary": "Template", "value": { "error": "\"<entry>\" stays on the legacy: it opens no renewed screen." }, "x-source": "prototype.mjs:80" },
+              "scope": { "summary": "Template", "value": { "error": "<screen> is not a screen of the renewal scope." }, "x-source": "prototype.mjs:81" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/gates": {
+      "get": {
+        "operationId": "gatesGet",
+        "tags": ["Gates"],
+        "summary": "G1–G3 with who signed, whether each signature still matches the documents, what is missing, and who can sign.",
+        "description": "Side effect on GET (kept): writeDesignDocs(ws) when menu groups are confirmed (gates.ts:18).",
+        "x-source": [
+          "src/app/api/gates/route.ts:10-14",
+          "src/app/api/gates/route.ts:8 (dynamic = 'force-dynamic')",
+          "src/lib/server/gates.ts:10-14 (LINKS)",
+          "src/lib/server/gates.ts:17-29 (gatesView)",
+          "lrep/lib/signoff.mjs:28-34 (GATES, Signature)",
+          "lrep/lib/signoff.mjs:343-367 (gateState)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.GatesController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "GET writes files (design docs refresh) exactly as the legacy."
+        },
+        "x-screen": [
+          "src/app/(app)/gates/page.tsx:21 → GatesBoard.tsx:38 (reload)",
+          "initial load: server-rendered (src/app/(app)/gates/page.tsx:21 gatesView(p.ws))"
+        ],
+        "responses": {
+          "200": { "description": "gates.ts:28", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GatesView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "gatesSign",
+        "tags": ["Gates"],
+        "summary": "A person signs one role of G1, G2 or G3 (or every open role they hold, role '*').",
+        "description": "Order: guard → workspace → body → gate check (400) → whoAmI === 'unknown' → 400 → sign. hash (string, optional) is the gate hash the person saw; a mismatch throws ConflictError → 409. note trimmed to 300 chars. Writes docs/gates/approvals.json, history gate-sign, and after G2 is approved stack.target in .lrep/project.json (signoff.mjs:394-400,421-427).",
+        "x-source": [
+          "src/app/api/gates/route.ts:17-29",
+          "src/app/api/gates/route.ts:21 (gate check)",
+          "src/app/api/gates/route.ts:23 (name → 400)",
+          "src/app/api/gates/route.ts:24 (hash)",
+          "src/app/api/gates/route.ts:26 (role '*' → signGateAsAll)",
+          "src/app/api/gates/route.ts:27 (signGate)",
+          "src/app/api/gates/route.ts:28 (ConflictError → 409, else 400)",
+          "lrep/lib/signoff.mjs:381-402 (signGate)",
+          "lrep/lib/signoff.mjs:409-417 (signGateAsAll)",
+          "lrep/lib/signoff.mjs:421-427 (onDesignApproved)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.design.GatesController#sign",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI → 400 with the route text (after the gate check).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "gate must be an own key of GATES (Object.hasOwn): only the exact strings G1, G2, G3."
+        },
+        "x-screen": ["src/app/(app)/gates/page.tsx:21 → GatesBoard.tsx:43 (body {gate, role, note, hash})"],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GateSign" } } } },
+        "responses": {
+          "200": { "description": "gatesView after signing (route.ts:26,27).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GatesView" } } } },
+          "400": {
+            "description": "Bad gate, no name, or a thrown error other than ConflictError (route.ts:21,23,28).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "gate": { "value": { "error": "gate must be G1, G2 or G3" }, "x-source": "gates/route.ts:21" },
+              "name": { "value": { "error": "Set your name in Settings first: a signature records who signed." }, "x-source": "gates/route.ts:23" },
+              "role": { "summary": "Template", "value": { "error": "<gate> is signed by <roles joined by ' + '>." }, "x-source": "signoff.mjs:383" },
+              "pieces": { "value": { "error": "Every piece is accepted: there is no piece to sign G1 or G2 for." }, "x-source": "signoff.mjs:390" },
+              "notReady": { "summary": "Template", "value": { "error": "<gate> is not ready to sign:\n- <precondition>" }, "x-source": "signoff.mjs:393" },
+              "noRole": { "summary": "Template", "value": { "error": "<gate> still needs <roles>; <by> holds none of these roles." }, "x-source": "signoff.mjs:414" },
+              "signed": { "summary": "Template", "value": { "error": "<gate> is already signed." }, "x-source": "signoff.mjs:414" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "Workspace guard, or the documents changed since the person opened the page (signoff.mjs:391, route.ts:28).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "changed": { "summary": "Template", "value": { "error": "The documents of <gate> changed since you opened the page. Reload and look at what changed before signing." }, "x-source": "signoff.mjs:391" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Group": { "name": "group", "in": "path", "required": true, "description": "Menu group id ([group]); validated by the service: ^[a-z][a-z0-9-]{0,40}$ (contract.mjs:21,131).", "schema": { "type": "string" } }
+    },
+    "headers": {
+      "PreviewCsp": { "description": "PREVIEW_CSP: default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; sandbox allow-scripts (screens.ts:122)", "schema": { "type": "string" } },
+      "NoSniff": { "description": "nosniff", "schema": { "type": "string", "const": "nosniff" } },
+      "NoStore": { "description": "no-store", "schema": { "type": "string", "const": "no-store" } },
+      "NoReferrer": { "description": "no-referrer", "schema": { "type": "string", "const": "no-referrer" } }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "x-source": "every NextResponse.json({ error }) in the routes"
+      },
+      "ErrorEdited": {
+        "type": "object",
+        "required": ["error", "edited"],
+        "properties": { "error": { "type": "string" }, "edited": { "type": "boolean", "description": "true when the error is ContractEditedError (then status 409)." } },
+        "x-source": "src/app/api/contracts/[group]/route.ts:40"
+      },
+      "Ok": { "type": "object", "required": ["ok"], "properties": { "ok": { "type": "boolean", "const": true } }, "x-source": "src/app/api/screens/route.ts:95" },
+      "StringList": { "type": "array", "items": { "type": "string" } },
+      "Section": {
+        "type": "object",
+        "required": ["id", "kind", "heading", "text", "locked"],
+        "properties": { "id": { "type": "string" }, "kind": { "type": "string", "enum": ["preamble", "measured", "section"] }, "heading": { "type": ["string", "null"] }, "text": { "type": "string" }, "locked": { "type": "boolean" } },
+        "x-source": "lrep/lib/sections.mjs:6"
+      },
+      "Signature": {
+        "type": "object",
+        "required": ["gate", "role", "by", "at", "hash", "note"],
+        "properties": {
+          "gate": { "type": "string", "enum": ["G1", "G2", "G3"] }, "role": { "type": "string" }, "by": { "type": "string" }, "at": { "type": "string" }, "hash": { "type": "string" }, "note": { "type": "string" },
+          "content": { "type": "string", "description": "Reference to the kept signed content (keepSigned)." },
+          "piece": { "type": "string" }
+        },
+        "x-source": "lrep/lib/signoff.mjs:34,397"
+      },
+      "GateRole": {
+        "type": "object",
+        "required": ["role", "signature", "valid"],
+        "properties": { "role": { "type": "string" }, "signature": { "oneOf": [ { "$ref": "#/components/schemas/Signature" }, { "type": "null" } ] }, "valid": { "type": "boolean" } },
+        "x-source": "lrep/lib/signoff.mjs:352-355"
+      },
+      "GateState": {
+        "type": "object",
+        "required": ["gate", "title", "approves", "hash", "roles", "state", "samePerson", "piece"],
+        "properties": {
+          "gate": { "type": "string", "enum": ["G1", "G2", "G3"] },
+          "title": { "type": "string" },
+          "approves": { "type": "string" },
+          "hash": { "type": "string" },
+          "roles": { "type": "array", "items": { "$ref": "#/components/schemas/GateRole" }, "description": "Replaces GATES[gate].roles (string[]) in the spread (signoff.mjs:366)." },
+          "state": { "type": "string", "enum": ["approved", "changed", "partial", "unsigned"] },
+          "samePerson": { "type": "boolean" },
+          "piece": { "oneOf": [ { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } }, { "type": "null" } ] }
+        },
+        "x-source": "lrep/lib/signoff.mjs:28-32,343-367"
+      },
+      "Candidate": {
+        "type": "object",
+        "required": ["id", "name", "frontend", "backend", "database", "hosting", "notes", "addedBy", "addedAt"],
+        "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "frontend": { "type": "string" }, "backend": { "type": "string" }, "database": { "type": "string" }, "hosting": { "type": "string" }, "notes": { "type": "string" }, "addedBy": { "type": "string" }, "addedAt": { "type": "string" } },
+        "x-source": "lrep/lib/design.mjs:51"
+      },
+      "DesignCandidate": {
+        "allOf": [ { "$ref": "#/components/schemas/Candidate" }, { "type": "object", "required": ["problems", "assessed"], "properties": { "problems": { "$ref": "#/components/schemas/StringList" }, "assessed": { "type": "integer" } } } ],
+        "x-source": "src/lib/server/design.ts:36; lrep/lib/design.mjs:279-286"
+      },
+      "Assessment": {
+        "type": "object",
+        "required": ["fit", "note", "by", "at"],
+        "properties": { "fit": { "type": "string", "enum": ["fits", "risk", "gap"] }, "note": { "type": "string" }, "by": { "type": "string" }, "at": { "type": "string" } },
+        "x-source": "lrep/lib/design.mjs:52"
+      },
+      "StackFact": {
+        "type": "object",
+        "required": ["id", "area", "fact", "evidence"],
+        "properties": { "id": { "type": "string" }, "area": { "type": "string" }, "fact": { "type": "string" }, "evidence": { "type": ["string", "null"] } },
+        "x-source": "lrep/lib/design.mjs:66"
+      },
+      "StackSuggestion": {
+        "type": "object",
+        "required": ["fit", "note", "why"],
+        "properties": { "fit": { "type": "string", "enum": ["fits", "risk", "gap"] }, "note": { "type": "string" }, "why": { "type": "string" } },
+        "x-source": "lrep/lib/stackbrief.mjs:8-9"
+      },
+      "StackBriefs": {
+        "type": "object",
+        "required": ["cells", "facts", "candidates", "note"],
+        "properties": {
+          "cells": { "type": "object", "description": "fact id → candidate id → suggestion.", "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/StackSuggestion" } } },
+          "facts": { "type": "object", "additionalProperties": { "type": "string" } },
+          "candidates": { "type": "array", "items": { "type": "object", "required": ["id", "name", "language", "counts", "dimensions", "differs"], "properties": {
+            "id": { "type": "string" }, "name": { "type": "string" }, "language": { "type": ["string", "null"] },
+            "counts": { "type": "object", "required": ["fits", "risk", "gap", "open"], "properties": { "fits": { "type": "integer" }, "risk": { "type": "integer" }, "gap": { "type": "integer" }, "open": { "type": "integer" } } },
+            "dimensions": { "type": "array", "items": { "type": "object", "required": ["key", "label", "weight", "brief"], "properties": { "key": { "type": "string" }, "label": { "type": "string" }, "weight": { "type": "number" }, "brief": { "type": "string" } } } },
+            "differs": { "type": "integer" }
+          } } },
+          "note": { "type": "string" }
+        },
+        "x-source": "lrep/lib/stackbrief.mjs:152"
+      },
+      "Draft": { "type": "object", "required": ["text", "why"], "properties": { "text": { "type": ["string", "null"] }, "why": { "type": "string" } }, "x-source": "lrep/lib/designdrafts.mjs:20" },
+      "StackProposal": {
+        "type": "object",
+        "required": ["file", "candidates", "problems"],
+        "properties": {
+          "file": { "type": "string" },
+          "candidates": { "type": "array", "items": { "type": "object", "required": ["index", "name", "frontend", "backend", "database", "hosting", "notes", "assessments", "taken"], "properties": {
+            "index": { "type": "integer" }, "name": { "type": "string" }, "frontend": { "type": "string" }, "backend": { "type": "string" }, "database": { "type": "string" }, "hosting": { "type": "string" }, "notes": { "type": "string" },
+            "assessments": { "type": "object", "additionalProperties": { "type": "object", "required": ["fit", "note"], "properties": { "fit": { "type": "string" }, "note": { "type": "string" } } } },
+            "taken": { "type": "boolean" }
+          } } },
+          "problems": { "$ref": "#/components/schemas/StringList" }
+        },
+        "x-source": "lrep/lib/design.mjs:180-181"
+      },
+      "RiskRow": {
+        "type": "object",
+        "required": ["id", "risk", "source", "likelihood", "impact", "owner", "mitigation", "status"],
+        "properties": { "id": { "type": "string" }, "risk": { "type": "string" }, "source": { "type": "string" }, "likelihood": { "type": "string" }, "impact": { "type": "string" }, "owner": { "type": "string" }, "mitigation": { "type": "string" }, "status": { "type": "string" } },
+        "x-source": "lrep/lib/design.mjs:547-558"
+      },
+      "DesignDoc": {
+        "type": "object",
+        "required": ["key", "g2", "title", "rel", "mtimeMs", "required", "sections", "problems"],
+        "properties": {
+          "key": { "type": "string", "enum": ["adr", "devPlan", "testPlan", "archOverview", "riskRegister"] },
+          "g2": { "type": "boolean", "description": "true for adr, devPlan, testPlan (G2_DOCS)." },
+          "title": { "type": "string", "description": "ADR-001 Tech stack | DEV-PLAN | TEST-PLAN | Architecture overview | Risk register (design.ts:14)." },
+          "rel": { "type": "string" },
+          "mtimeMs": { "type": "number" },
+          "required": { "$ref": "#/components/schemas/StringList", "description": "PERSON_SECTIONS[key] (design.mjs:42-48)." },
+          "sections": { "type": "array", "items": { "$ref": "#/components/schemas/Section" } },
+          "problems": { "$ref": "#/components/schemas/StringList" }
+        },
+        "x-source": "src/lib/server/design.ts:25-29"
+      },
+      "DesignView": {
+        "type": "object",
+        "required": ["briefs", "drafts", "ready", "facts", "layers", "fits", "proposal", "harnessMissing", "candidates", "assessments", "chosen", "chosenBy", "chosenAt", "groups", "risks", "docs", "g2"],
+        "properties": {
+          "briefs": { "oneOf": [ { "$ref": "#/components/schemas/StackBriefs" }, { "type": "null" } ], "description": "null until menu groups are confirmed." },
+          "drafts": { "type": "object", "description": "doc key → required heading → Draft ({} until ready).", "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Draft" } } },
+          "ready": { "type": "boolean" },
+          "facts": { "type": "array", "items": { "$ref": "#/components/schemas/StackFact" } },
+          "layers": { "type": "array", "items": { "type": "string" }, "const": ["frontend", "backend", "database", "hosting"] },
+          "fits": { "type": "array", "items": { "type": "string" }, "const": ["fits", "risk", "gap"] },
+          "proposal": { "oneOf": [ { "$ref": "#/components/schemas/StackProposal" }, { "type": "null" } ] },
+          "harnessMissing": { "type": "integer" },
+          "candidates": { "type": "array", "items": { "$ref": "#/components/schemas/DesignCandidate" } },
+          "assessments": { "type": "object", "description": "fact id → candidate id → Assessment.", "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/Assessment" } } },
+          "chosen": { "type": ["string", "null"] },
+          "chosenBy": { "type": ["string", "null"] },
+          "chosenAt": { "type": ["string", "null"] },
+          "groups": { "type": "array", "items": { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } }, "description": "Confirmed groups sorted by DesignState.order (unknown last)." },
+          "risks": { "oneOf": [ { "type": "object", "required": ["measured", "register", "levels", "statuses"], "properties": {
+            "measured": { "type": "array", "items": { "type": "object", "required": ["key", "risk", "source"], "properties": { "key": { "type": "string" }, "risk": { "type": "string" }, "source": { "type": "string" } } } },
+            "register": { "type": "array", "items": { "$ref": "#/components/schemas/RiskRow" } },
+            "levels": { "type": "array", "items": { "type": "string" }, "const": ["low", "medium", "high"] },
+            "statuses": { "type": "array", "items": { "type": "string" }, "const": ["open", "mitigating", "accepted", "closed"] }
+          } }, { "type": "null" } ] },
+          "docs": { "type": "array", "items": { "$ref": "#/components/schemas/DesignDoc" } },
+          "g2": { "allOf": [ { "$ref": "#/components/schemas/GateState" }, { "type": "object", "required": ["preconditions"], "properties": { "preconditions": { "$ref": "#/components/schemas/StringList" } } } ] }
+        },
+        "x-source": "src/lib/server/design.ts:30-41"
+      },
+      "DesignAction": {
+        "type": "object",
+        "description": "Strings are coerced with String(v ?? '') and cut to the length shown (route.ts:19).",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["add-candidate", "take-proposed", "add-harness", "update-candidate", "remove-candidate", "assess", "use-briefs", "use-drafts", "choose", "risk", "order", "section"] },
+          "name": { "type": "string", "description": "≤ 80 (add-candidate, update-candidate)." },
+          "frontend": { "type": "string", "description": "≤ 600" },
+          "backend": { "type": "string", "description": "≤ 600" },
+          "database": { "type": "string", "description": "≤ 600" },
+          "hosting": { "type": "string", "description": "≤ 600" },
+          "notes": { "type": "string", "description": "≤ 600" },
+          "index": { "type": ["number", "string"], "description": "take-proposed: Number(index)." },
+          "id": { "type": "string", "description": "update-candidate/remove-candidate: ≤ 4; risk: ≤ 400; section: ≤ 120." },
+          "fact": { "type": "string", "description": "assess: ≤ 200." },
+          "candidate": { "type": ["string", "null"], "description": "assess/use-briefs: ≤ 4; choose: ≤ 4 or null to clear." },
+          "fit": { "type": ["string", "null"], "description": "assess: ≤ 10, or null to clear the assessment." },
+          "note": { "type": "string", "description": "assess: ≤ 300." },
+          "facts": { "type": ["array", "null"], "items": { "type": "string" }, "description": "use-briefs: each ≤ 200; not an array → null (all facts)." },
+          "doc": { "type": "string", "enum": ["adr", "devPlan", "testPlan", "archOverview", "riskRegister"], "description": "use-drafts (optional), section (required)." },
+          "key": { "type": "string", "description": "risk: ≤ 400" },
+          "risk": { "type": "string", "description": "risk: ≤ 400" },
+          "likelihood": { "type": "string", "description": "risk: ≤ 400" },
+          "impact": { "type": "string", "description": "risk: ≤ 400" },
+          "owner": { "type": "string", "description": "risk: ≤ 400" },
+          "mitigation": { "type": "string", "description": "risk: ≤ 400" },
+          "status": { "type": "string", "description": "risk: ≤ 400" },
+          "order": { "type": "array", "items": { "type": "string" }, "description": "order: group ids, each ≤ 60; not an array → []." },
+          "op": { "type": "string", "enum": ["update", "add", "delete"], "description": "section." },
+          "text": { "type": "string", "description": "section: ≤ 200000." },
+          "heading": { "type": ["string", "null"], "description": "section: ≤ 120." },
+          "after": { "type": ["string", "null"], "description": "section add: ≤ 120 or null." },
+          "mtimeMs": { "type": ["number", "string"], "description": "section: Number(mtimeMs), compared with the file (±1 ms)." }
+        },
+        "x-source": "src/app/api/design/route.ts:19,28-55"
+      },
+      "ContractOp": {
+        "type": "object",
+        "required": ["method", "path", "summary", "source", "decision", "guards", "tables", "body", "responses", "unmeasured"],
+        "properties": {
+          "method": { "type": "string" }, "path": { "type": "string" }, "summary": { "type": "string" },
+          "source": { "oneOf": [ { "type": "object", "properties": { "route": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "number" }, "why": { "type": "string" } } }, { "type": "null" } ] },
+          "decision": { "type": ["string", "null"] },
+          "guards": { "$ref": "#/components/schemas/StringList" },
+          "tables": { "$ref": "#/components/schemas/StringList" },
+          "body": { "type": "array", "items": { "type": "object", "required": ["name", "type", "required"], "properties": { "name": { "type": "string" }, "type": { "type": "string" }, "required": { "type": "boolean" } } } },
+          "responses": { "type": "array", "items": { "type": "object", "required": ["status", "description", "schema"], "properties": { "status": { "type": "string" }, "description": { "type": "string" }, "schema": { "type": "string", "description": "JSON text of the application/json schema, or ''." } } } },
+          "unmeasured": { "type": "boolean" }
+        },
+        "x-source": "src/lib/server/contracts.ts:10-23"
+      },
+      "ContractState": {
+        "type": "object",
+        "required": ["included", "generatedHash", "reviewedBy", "reviewedAt", "reviewHash"],
+        "properties": {
+          "included": { "$ref": "#/components/schemas/StringList" },
+          "generatedHash": { "type": ["string", "null"] }, "reviewedBy": { "type": ["string", "null"] }, "reviewedAt": { "type": ["string", "null"] }, "reviewHash": { "type": ["string", "null"] },
+          "version": { "type": "string" }, "versionWhy": { "type": "string" }, "reviewContent": { "type": "string" }
+        },
+        "x-source": "lrep/lib/contract.mjs:54-56"
+      },
+      "ContractView": {
+        "type": "object",
+        "required": ["group", "file", "exists", "editedByPerson", "reviewValid", "state", "invalidJson", "ops", "problems", "reqs", "candidates", "dataDecisions", "json", "mtimeMs"],
+        "properties": {
+          "group": { "type": "object", "required": ["id", "title", "screens"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "screens": { "type": "integer", "description": "Number of screens." } } },
+          "file": { "type": "string", "description": "contracts/<group>.openapi.json" },
+          "exists": { "type": "boolean" },
+          "editedByPerson": { "type": "boolean" },
+          "reviewValid": { "type": "boolean" },
+          "state": { "$ref": "#/components/schemas/ContractState" },
+          "invalidJson": { "type": "boolean" },
+          "ops": { "type": "array", "items": { "$ref": "#/components/schemas/ContractOp" } },
+          "problems": { "$ref": "#/components/schemas/StringList" },
+          "reqs": { "type": "object", "required": ["recorded", "problems", "uncovered"], "properties": { "recorded": { "type": "boolean" }, "problems": { "$ref": "#/components/schemas/StringList" }, "uncovered": { "$ref": "#/components/schemas/StringList" } } },
+          "candidates": { "type": "array", "items": { "type": "object", "required": ["id", "file", "line", "tables", "included", "includable", "waitingOn"], "properties": {
+            "id": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "number" }, "tables": { "$ref": "#/components/schemas/StringList" }, "included": { "type": "boolean" }, "includable": { "type": "boolean" },
+            "waitingOn": { "type": "array", "items": { "type": "object", "required": ["id", "status"], "properties": { "id": { "type": "string" }, "status": { "type": "string" } } } }
+          } } },
+          "dataDecisions": { "type": "array", "items": { "type": "object", "required": ["id", "status", "title"], "properties": { "id": { "type": "string" }, "status": { "type": "string" }, "title": { "type": "string" } } } },
+          "json": { "type": "string", "description": "The file on disk, or the generated draft text." },
+          "mtimeMs": { "type": "number", "description": "0 when not drafted." }
+        },
+        "x-source": "src/lib/server/contracts.ts:26-34; lrep/lib/contract.mjs:154,253-254"
+      },
+      "ContractAction": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["draft", "include", "exclude", "review", "save", "responses"] },
+          "force": { "description": "draft: regenerate over a person's edits when === true.", "type": ["boolean", "string", "number", "null"] },
+          "route": { "type": "string", "description": "include/exclude: legacy route id (String(route ?? ''))." },
+          "mtimeMs": { "type": ["number", "string"], "description": "save/responses: the file mtime the editor loaded; Number() must be finite and within 1 ms." },
+          "text": { "type": "string", "description": "save: the whole OpenAPI text, cut to 2 000 000 chars." },
+          "method": { "type": "string", "description": "responses." },
+          "path": { "type": "string", "description": "responses." },
+          "rows": { "type": "array", "maxItems": 20, "description": "responses: first 20 kept; not an array → [].", "items": { "type": "object", "properties": { "status": { "type": "string" }, "description": { "type": "string", "description": "≤ 500" }, "schema": { "type": "string", "description": "JSON Schema text, ≤ 100000" } } } }
+        },
+        "x-source": "src/app/api/contracts/[group]/route.ts:27-35"
+      },
+      "ScreenElement": {
+        "type": "object",
+        "required": ["id", "kind", "name", "text", "file", "line", "required"],
+        "properties": { "id": { "type": "string" }, "kind": { "type": "string", "enum": ["title", "field", "action", "column", "message"] }, "name": { "type": "string" }, "text": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "integer" }, "required": { "type": "boolean" }, "options": { "$ref": "#/components/schemas/StringList" }, "runtime": { "type": "string" } },
+        "x-source": "lrep/lib/screens.d.mts:3"
+      },
+      "Acceptance": {
+        "type": "object",
+        "required": ["acceptedBy", "acceptedAt", "hash", "note"],
+        "properties": { "acceptedBy": { "type": "string" }, "acceptedAt": { "type": "string" }, "hash": { "type": "string" }, "note": { "type": "string" } },
+        "x-source": "lrep/lib/screens.d.mts:4"
+      },
+      "DesignCheck": {
+        "type": "object",
+        "required": ["path", "group", "file", "exists", "errors", "warnings", "covered", "required", "dropped", "added", "elements"],
+        "properties": {
+          "path": { "type": "string" }, "group": { "type": "string" }, "file": { "type": "string" }, "exists": { "type": "boolean" },
+          "errors": { "$ref": "#/components/schemas/StringList" }, "warnings": { "$ref": "#/components/schemas/StringList" },
+          "covered": { "type": "integer" }, "required": { "type": "integer" },
+          "dropped": { "type": "array", "items": { "type": "object", "required": ["id", "reason"], "properties": { "id": { "type": "string" }, "reason": { "type": "string" } } } },
+          "added": { "$ref": "#/components/schemas/StringList" },
+          "elements": { "type": "array", "items": { "$ref": "#/components/schemas/ScreenElement" } }
+        },
+        "x-source": "lrep/lib/screens.d.mts:5-8"
+      },
+      "MappingRow": {
+        "type": "object",
+        "required": ["id", "kind", "legacy", "source", "status", "design", "reason", "sig", "review"],
+        "properties": {
+          "id": { "type": "string" }, "kind": { "type": "string" }, "legacy": { "type": "string" }, "source": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["shown", "dropped", "missing", "not-shown", "new"] },
+          "design": { "type": "string" }, "reason": { "type": "string" }, "options": { "$ref": "#/components/schemas/StringList" }, "sig": { "type": "string" },
+          "review": { "oneOf": [ { "type": "object", "required": ["verdict", "note", "by", "at", "stale"], "properties": { "verdict": { "type": "string", "enum": ["ok", "flag"] }, "note": { "type": "string" }, "by": { "type": "string" }, "at": { "type": "string" }, "stale": { "type": "boolean" } } }, { "type": "null" } ] }
+        },
+        "x-source": "lrep/lib/screenmap.d.mts:1-5"
+      },
+      "ScreenMapping": {
+        "type": "object",
+        "required": ["path", "exists", "rows", "counts"],
+        "properties": {
+          "path": { "type": "string" }, "exists": { "type": "boolean" },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/MappingRow" } },
+          "counts": { "type": "object", "required": ["rows", "ok", "flagged", "todo"], "properties": { "rows": { "type": "integer" }, "ok": { "type": "integer" }, "flagged": { "type": "integer" }, "todo": { "type": "integer" } } }
+        },
+        "x-source": "lrep/lib/screenmap.d.mts:6"
+      },
+      "Finding": {
+        "type": "object",
+        "required": ["id", "level", "what", "detail"],
+        "properties": { "id": { "type": "string" }, "level": { "type": "string", "enum": ["FAIL", "WARN"] }, "what": { "type": "string", "description": "missing | hidden | wording | order | place | width | type | colour | state (typedef), plus 'redirected' added by compareScreen (screencompare.mjs:627)." }, "detail": { "type": "string" } },
+        "x-source": "lrep/lib/screencompare.mjs:66,627"
+      },
+      "KeptOrSkipped": { "type": "object", "required": ["by", "reason", "at"], "properties": { "by": { "type": "string" }, "reason": { "type": "string" }, "at": { "type": "string" } }, "x-source": "src/lib/server/screens.ts:71" },
+      "ComparisonResult": {
+        "type": "object",
+        "description": "The comparison file as written by compareScreen (screencompare.mjs:639); the fields below are the ones ScreenWork declares (screens.ts:71). The file also holds path, group, design, designHash, codeFingerprint, viewport, account and result, which are passed through unchanged.",
+        "required": ["url", "at", "by", "agent", "compared", "designMarks", "findings"],
+        "properties": {
+          "url": { "type": "string" }, "at": { "type": "string" }, "by": { "type": ["string", "null"] }, "agent": { "type": "boolean" },
+          "compared": { "type": "integer" }, "designMarks": { "type": "integer" },
+          "findings": { "type": "array", "items": { "$ref": "#/components/schemas/Finding" } },
+          "kept": { "$ref": "#/components/schemas/KeptOrSkipped" },
+          "skipped": { "$ref": "#/components/schemas/KeptOrSkipped" }
+        },
+        "additionalProperties": true,
+        "x-source": "src/lib/server/screens.ts:71; lrep/lib/screencompare.mjs:639"
+      },
+      "ComparisonState": {
+        "type": "object",
+        "required": ["state", "ok", "result"],
+        "properties": {
+          "state": { "type": "string", "enum": ["none", "stale", "pass", "warn", "fail", "kept", "skipped", "edited"] },
+          "ok": { "type": "boolean" },
+          "result": { "oneOf": [ { "$ref": "#/components/schemas/ComparisonResult" }, { "type": "null" } ] }
+        },
+        "x-source": "lrep/lib/screencompare.mjs:268-278 (returned by skip and keep, screens/route.ts:90-91)"
+      },
+      "RunSummary": {
+        "type": "object",
+        "required": ["id", "prompt", "status", "startedAt", "endedAt", "filesChanged"],
+        "properties": {
+          "id": { "type": "string" }, "prompt": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["running", "succeeded", "failed", "cancelled", "interrupted", "idle", "ended"] },
+          "startedAt": { "type": "string" }, "endedAt": { "type": ["string", "null"] },
+          "filesChanged": { "$ref": "#/components/schemas/StringList" }
+        },
+        "x-source": "src/lib/server/screens.ts:65,85; src/lib/server/runs.ts:48,50-74"
+      },
+      "ScreenWorkView": {
+        "type": "object",
+        "required": ["mapping", "path", "group", "check", "state", "acceptance", "versions", "runs", "legacyUrl", "running", "built", "agentsEnabled"],
+        "properties": {
+          "mapping": { "$ref": "#/components/schemas/ScreenMapping" },
+          "path": { "type": "string" },
+          "group": { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } },
+          "check": { "$ref": "#/components/schemas/DesignCheck" },
+          "state": { "type": "string", "enum": ["none", "draft", "accepted", "changed"] },
+          "acceptance": { "oneOf": [ { "type": "object", "required": ["acceptedBy", "acceptedAt", "note"], "properties": { "acceptedBy": { "type": "string" }, "acceptedAt": { "type": "string" }, "note": { "type": "string" } } }, { "type": "null" } ] },
+          "versions": { "type": "array", "items": { "type": "object", "required": ["name", "at"], "properties": { "name": { "type": "string" }, "at": { "type": "string" } } } },
+          "runs": { "type": "array", "maxItems": 30, "items": { "$ref": "#/components/schemas/RunSummary" } },
+          "legacyUrl": { "type": ["string", "null"] },
+          "running": { "type": ["string", "null"] },
+          "built": { "oneOf": [ { "type": "object", "required": ["marked", "route", "app", "shots", "state", "result"], "properties": {
+            "marked": { "type": "boolean" },
+            "route": { "type": "object", "required": ["route", "how"], "properties": { "route": { "type": ["string", "null"] }, "how": { "type": "string" } } },
+            "app": { "type": "object", "required": ["url", "how"], "properties": { "url": { "type": ["string", "null"] }, "how": { "type": "string" } } },
+            "shots": { "type": "boolean" },
+            "state": { "type": "string", "enum": ["none", "stale", "pass", "warn", "fail", "kept", "skipped", "edited"] },
+            "result": { "oneOf": [ { "$ref": "#/components/schemas/ComparisonResult" }, { "type": "null" } ] }
+          } }, { "type": "null" } ], "description": "null unless the design is accepted (screens.ts:93)." },
+          "agentsEnabled": { "type": "boolean", "description": "Added by the route (screens/route.ts:24)." }
+        },
+        "x-source": "src/lib/server/screens.ts:60-73,88-99; src/app/api/screens/route.ts:24"
+      },
+      "ScreensList": {
+        "type": "object",
+        "required": ["drawing", "waiting", "groups", "counts", "total", "scoped", "confirmed", "signedBefore"],
+        "properties": {
+          "drawing": { "type": "integer" }, "waiting": { "type": "integer" },
+          "groups": { "type": "array", "items": { "type": "object", "required": ["id", "title", "epic", "screens"], "properties": {
+            "id": { "type": "string" }, "title": { "type": "string" }, "epic": { "type": ["string", "null"] },
+            "screens": { "type": "array", "items": { "type": "object", "required": ["path", "file", "state", "acceptedBy", "acceptedAt", "run", "work"], "properties": {
+              "path": { "type": "string" }, "file": { "type": "string" }, "state": { "type": "string", "enum": ["none", "draft", "accepted", "changed"] },
+              "acceptedBy": { "type": ["string", "null"] }, "acceptedAt": { "type": ["string", "null"] }, "run": { "type": ["string", "null"] },
+              "work": { "type": ["string", "null"], "enum": ["drawing", "waiting", null] }
+            } } }
+          } } },
+          "counts": { "type": "object", "required": ["none", "draft", "accepted", "changed"], "properties": { "none": { "type": "integer" }, "draft": { "type": "integer" }, "accepted": { "type": "integer" }, "changed": { "type": "integer" } } },
+          "total": { "type": "integer" }, "scoped": { "type": "boolean" }, "confirmed": { "type": "boolean" }, "signedBefore": { "type": "boolean" }
+        },
+        "x-source": "src/lib/server/screens.ts:26-31,47-57"
+      },
+      "ScreensAction": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["design-group", "clear-queue", "redraw-all", "pump", "clear-all", "accept-all", "use-modern-style", "ask", "compare", "skip", "keep", "signin", "accept", "map-review", "restore"] },
+          "group": { "type": "string", "description": "design-group, clear-queue (String(group ?? ''))." },
+          "groups": { "type": "array", "items": { "type": "string" }, "description": "redraw-all: optional; each String()." },
+          "path": { "type": "string", "description": "Every screen-level action." },
+          "instruction": { "type": "string", "description": "ask: whitespace collapsed, trimmed, ≤ 2000." },
+          "base": { "type": "string", "description": "compare: app URL saved as the Preview newUrl when non-blank; signin: URL to open (else appUrl(ws), else about:blank)." },
+          "route": { "type": "string", "description": "compare: the screen's route in the new app, saved to the Preview paths when non-blank." },
+          "reason": { "type": "string", "description": "skip, keep (≥ 10 chars after collapsing, checked by the library)." },
+          "note": { "type": "string", "description": "accept, map-review." },
+          "ids": { "description": "map-review: '*' or an array of row ids.", "oneOf": [ { "type": "string", "const": "*" }, { "type": "array", "items": { "type": "string" } } ] },
+          "id": { "type": "string", "description": "map-review: one row id when ids is not given." },
+          "verdict": { "type": ["string", "null"], "description": "map-review: ok | flag; anything else → null (clears)." },
+          "version": { "type": "string", "description": "restore." }
+        },
+        "x-source": "src/app/api/screens/route.ts:39-104"
+      },
+      "DesignGroupResult": { "type": "object", "required": ["started", "queued", "running", "skipped"], "properties": { "started": { "$ref": "#/components/schemas/StringList" }, "queued": { "type": "integer" }, "running": { "type": "integer" }, "skipped": { "type": "integer" } }, "x-source": "src/lib/server/screen-queue.ts:65,85" },
+      "RedrawAllResult": { "type": "object", "required": ["started", "queued", "skipped"], "properties": { "started": { "$ref": "#/components/schemas/StringList" }, "queued": { "type": "integer" }, "skipped": { "type": "integer" } }, "x-source": "src/lib/server/screen-queue.ts:122,136" },
+      "QueueResume": { "type": "object", "required": ["started", "error", "waiting"], "properties": { "started": { "$ref": "#/components/schemas/StringList" }, "error": { "type": ["string", "null"] }, "waiting": { "type": "integer" } }, "x-source": "src/lib/server/screen-queue.ts:102-106" },
+      "Removed": { "type": "object", "required": ["removed"], "properties": { "removed": { "type": "integer" } }, "x-source": "src/app/api/screens/route.ts:45,56" },
+      "AcceptAllResult": { "type": "object", "required": ["accepted", "failed"], "properties": { "accepted": { "$ref": "#/components/schemas/StringList" }, "failed": { "type": "array", "items": { "type": "object", "required": ["path", "why"], "properties": { "path": { "type": "string" }, "why": { "type": "string" } } } } }, "x-source": "lrep/lib/screens.d.mts:18" },
+      "ModernStyleResult": { "type": "object", "required": ["kept", "acceptancesToRenew"], "properties": { "kept": { "type": ["string", "null"] }, "acceptancesToRenew": { "type": "integer" } }, "x-source": "lrep/lib/screens.d.mts:29" },
+      "CompareResponse": { "type": "object", "required": ["ok", "result"], "properties": { "ok": { "type": "boolean", "const": true }, "result": { "type": "string", "description": "The comparison verdict r.result: pass | warn | fail (compareSnapshots, possibly forced to fail by compareScreen). Not the result object.", "enum": ["pass", "warn", "fail"] } }, "x-source": "src/app/api/screens/route.ts:88; lrep/lib/screencompare.mjs:101,622-639" },
+      "OkDesignState": {
+        "type": "object",
+        "required": ["ok", "state", "acceptance"],
+        "properties": { "ok": { "type": "boolean", "const": true }, "state": { "type": "string", "enum": ["none", "draft", "accepted", "changed"] }, "acceptance": { "oneOf": [ { "$ref": "#/components/schemas/Acceptance" }, { "type": "null" } ] } },
+        "x-source": "src/app/api/screens/route.ts:97,103; lrep/lib/screens.d.mts:17,24"
+      },
+      "AskStarted": { "type": "object", "required": ["runId", "kept"], "properties": { "runId": { "type": "string" }, "kept": { "type": ["string", "null"], "description": "The version file the current design was kept as, or null." } }, "x-source": "src/app/api/screens/route.ts:78; src/lib/server/screen-queue.ts:24" },
+      "FlowLinkView": {
+        "type": "object",
+        "required": ["id", "from", "el", "to", "kind", "by", "at", "broken"],
+        "properties": {
+          "id": { "type": "string" }, "from": { "type": "string" }, "el": { "type": ["string", "null"] }, "to": { "type": "string" },
+          "kind": { "type": "string", "enum": ["open", "popup"] }, "by": { "type": "string" }, "at": { "type": "string" },
+          "source": { "type": "string", "const": "as-is" }, "evidence": { "type": "string" },
+          "broken": { "type": ["string", "null"] }
+        },
+        "x-source": "lrep/lib/flows.d.mts:2,4"
+      },
+      "FlowNode": {
+        "type": "object",
+        "required": ["path", "group", "groupTitle", "title", "state", "type", "hotspots", "v"],
+        "properties": {
+          "path": { "type": "string" }, "group": { "type": "string" }, "groupTitle": { "type": "string" }, "title": { "type": "string" }, "state": { "type": "string" }, "type": { "type": "string" },
+          "hotspots": { "type": "array", "items": { "type": "object", "required": ["id", "text", "kind"], "properties": { "id": { "type": "string" }, "text": { "type": "string" }, "kind": { "type": "string" } } } },
+          "v": { "type": "string" }
+        },
+        "x-source": "lrep/lib/flows.d.mts:3"
+      },
+      "FlowLayout": { "type": "object", "description": "screen path → position.", "additionalProperties": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }, "x-source": "lrep/lib/flows.d.mts:4" },
+      "AsIsFlow": {
+        "type": "object",
+        "required": ["from", "el", "elText", "to", "kind", "evidence", "status", "why"],
+        "properties": {
+          "from": { "type": "string" }, "el": { "type": ["string", "null"] }, "elText": { "type": "string" }, "to": { "type": "string" },
+          "kind": { "type": "string", "enum": ["open", "popup"] }, "evidence": { "type": "string" },
+          "status": { "type": "string", "enum": ["linked", "ready", "waiting", "changed"] }, "why": { "type": "string" }
+        },
+        "x-source": "lrep/lib/flows.d.mts:12"
+      },
+      "FlowsView": {
+        "type": "object",
+        "required": ["groups", "nodes", "links", "layout", "asis"],
+        "properties": {
+          "groups": { "type": "array", "items": { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } } },
+          "nodes": { "type": "array", "items": { "$ref": "#/components/schemas/FlowNode" } },
+          "links": { "type": "array", "items": { "$ref": "#/components/schemas/FlowLinkView" } },
+          "layout": { "$ref": "#/components/schemas/FlowLayout" },
+          "asis": { "type": "array", "items": { "$ref": "#/components/schemas/AsIsFlow" } }
+        },
+        "x-source": "lrep/lib/flows.d.mts:4,12; src/app/api/screens/flows/route.ts:12"
+      },
+      "FlowsAsIsResult": {
+        "allOf": [ { "$ref": "#/components/schemas/FlowsView" }, { "type": "object", "required": ["result"], "properties": { "result": { "type": "object", "required": ["added", "waiting", "kept"], "properties": { "added": { "type": "integer" }, "waiting": { "type": "integer" }, "kept": { "type": "integer" } } } } } ],
+        "x-source": "src/app/api/screens/flows/route.ts:26; lrep/lib/flows.d.mts:14"
+      },
+      "FlowLayoutResult": { "type": "object", "required": ["layout"], "properties": { "layout": { "$ref": "#/components/schemas/FlowLayout" } }, "x-source": "src/app/api/screens/flows/route.ts:21; lrep/lib/flows.d.mts:10" },
+      "FlowsAction": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["layout", "link", "unlink", "asis"] },
+          "layout": { "$ref": "#/components/schemas/FlowLayout", "description": "layout: positions to save (non-finite entries ignored, values rounded; flows.mjs:150-152); missing → {}." },
+          "from": { "type": "string", "description": "link." },
+          "el": { "type": ["string", "null"], "description": "link: marked element of from, or empty/null for the whole screen." },
+          "to": { "type": "string", "description": "link." },
+          "id": { "type": "string", "description": "unlink." }
+        },
+        "x-source": "src/app/api/screens/flows/route.ts:21-26"
+      },
+      "Theme": {
+        "type": "object",
+        "required": ["preset", "brand", "radius", "density", "font", "menu"],
+        "properties": {
+          "preset": { "type": "string" }, "brand": { "type": "string" },
+          "radius": { "type": "string", "enum": ["sharp", "soft", "round"] },
+          "density": { "type": "string", "enum": ["compact", "comfortable"] },
+          "font": { "type": "string", "enum": ["system", "pretendard", "noto", "malgun"] },
+          "menu": { "type": "string", "enum": ["dark", "light"] }
+        },
+        "x-source": "lrep/lib/theme.mjs:7"
+      },
+      "StyleView": {
+        "type": "object",
+        "required": ["state", "accepted", "base", "theme", "chosen", "presets", "types", "samples", "agentsOn", "runs", "versions", "references"],
+        "properties": {
+          "state": { "type": "string", "enum": ["none", "accepted", "changed"] },
+          "accepted": { "oneOf": [ { "type": "object", "required": ["by", "at", "hash"], "properties": { "by": { "type": "string" }, "at": { "type": "string" }, "hash": { "type": "string" } } }, { "type": "null" } ] },
+          "base": { "type": "string", "description": "Base CSS without the theme block." },
+          "theme": { "$ref": "#/components/schemas/Theme" },
+          "chosen": { "type": "boolean" },
+          "presets": { "type": "array", "items": { "type": "object", "required": ["id", "label", "note", "theme"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "note": { "type": "string" }, "theme": { "type": "object", "description": "Partial theme of the preset (brand, radius, density, font, menu; theme.mjs:10-12)." } } } },
+          "types": { "type": "array", "items": { "type": "object", "required": ["id", "label", "what", "screens"], "properties": {
+            "id": { "type": "string", "enum": ["public", "system", "common", "popup", "general", "list"] }, "label": { "type": "string" }, "what": { "type": "string" },
+            "screens": { "type": "array", "items": { "type": "object", "required": ["path", "group", "set"], "properties": { "path": { "type": "string" }, "group": { "type": "string" }, "set": { "type": "boolean" } } } }
+          } } },
+          "samples": { "type": "object", "description": "page type → sample HTML (workspace file, else kit template, else '').", "additionalProperties": { "type": "string" } },
+          "agentsOn": { "type": "boolean" },
+          "runs": { "type": "array", "maxItems": 5, "items": { "type": "object", "required": ["id", "status", "startedAt", "endedAt", "by", "request", "reference", "error", "answer"], "properties": {
+            "id": { "type": "string" }, "status": { "type": "string" }, "startedAt": { "type": "string" }, "endedAt": { "type": ["string", "null"] }, "by": { "type": ["string", "null"] },
+            "request": { "type": "string" }, "reference": { "type": ["string", "null"] }, "error": { "type": ["string", "null"] }, "answer": { "type": ["string", "null"], "description": "≤ 1500 chars." }
+          } } },
+          "versions": { "type": "array", "maxItems": 15, "items": { "type": "object", "required": ["name", "at", "why", "hash"], "properties": { "name": { "type": "string" }, "at": { "type": "string" }, "why": { "type": "string" }, "hash": { "type": "string" } } } },
+          "references": { "type": "array", "items": { "$ref": "#/components/schemas/StyleReference" } }
+        },
+        "x-source": "src/lib/server/stylekit.ts:21-31; lrep/lib/stylekit.mjs:16-24,57-63,147-152,186-190,266-270"
+      },
+      "StyleReference": {
+        "type": "object",
+        "required": ["name", "source", "note", "by", "at", "files", "skipped"],
+        "properties": { "name": { "type": "string" }, "source": { "type": "string" }, "note": { "type": "string" }, "by": { "type": "string" }, "at": { "type": "string" }, "files": { "$ref": "#/components/schemas/StringList" }, "skipped": { "$ref": "#/components/schemas/StringList" } },
+        "x-source": "lrep/lib/stylekit.mjs:269"
+      },
+      "StyleViewRun": { "allOf": [ { "$ref": "#/components/schemas/StyleView" }, { "type": "object", "required": ["runId"], "properties": { "runId": { "type": "string" } } } ], "x-source": "src/app/api/screens/style/route.ts:31" },
+      "StyleViewAdded": {
+        "allOf": [ { "$ref": "#/components/schemas/StyleView" }, { "type": "object", "required": ["added"], "properties": { "added": { "type": "object", "required": ["name", "files", "skipped"], "properties": { "name": { "type": "string" }, "files": { "$ref": "#/components/schemas/StringList" }, "skipped": { "$ref": "#/components/schemas/StringList" } } } } } ],
+        "x-source": "src/app/api/screens/style/route.ts:40; lrep/lib/stylekit.mjs:262"
+      },
+      "StyleAction": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["apply", "accept", "type", "redesign", "restore", "reference-add", "reference-remove"] },
+          "theme": { "description": "apply: passed as is; cleaned by the library (cleanTheme, theme.mjs:28).", "type": ["object", "null"] },
+          "path": { "type": "string", "description": "type: screen path." },
+          "type": { "type": ["string", "null"], "description": "type: page type id, or null to reset." },
+          "request": { "type": "string", "description": "redesign: collapsed, ≤ 2000 (style-run.ts:15)." },
+          "reference": { "type": "string", "description": "redesign: optional reference name." },
+          "version": { "type": "string", "description": "restore." },
+          "from": { "type": "string", "description": "reference-add: local folder or file (must pass allowedPath)." },
+          "files": { "type": "array", "maxItems": 300, "description": "reference-add: first 300 kept.", "items": { "type": "object", "properties": { "path": { "type": "string" }, "base64": { "type": "string" }, "text": { "type": "string" } } } },
+          "name": { "type": "string", "description": "reference-add (optional), reference-remove." },
+          "note": { "type": "string", "description": "reference-add (optional; ≤ 1000 stored)." }
+        },
+        "x-source": "src/app/api/screens/style/route.ts:28-42"
+      },
+      "MenuLink": {
+        "type": "object",
+        "required": ["id", "entry", "group", "groupTitle", "legacyPath", "state", "piece", "screen", "how", "auto", "confirmed", "design", "screenGroup", "title"],
+        "properties": {
+          "id": { "type": "string" }, "entry": { "type": "string" }, "group": { "type": "string" }, "groupTitle": { "type": "string" }, "legacyPath": { "type": "string" },
+          "state": { "type": "string", "description": "legacy | built | placeholder for entries read from the confirmed groups (pieces.mjs:215)." },
+          "piece": { "type": ["string", "null"] },
+          "screen": { "type": ["string", "null"] },
+          "how": { "type": "string", "enum": ["path", "name", "none", "legacy", "chosen"] },
+          "auto": { "type": ["string", "null"] },
+          "confirmed": { "oneOf": [ { "type": "object", "required": ["by", "at"], "properties": { "by": { "type": "string" }, "at": { "type": "string" } } }, { "type": "null" } ] },
+          "design": { "type": ["string", "null"], "enum": ["none", "draft", "accepted", "changed", null] },
+          "screenGroup": { "type": ["string", "null"] },
+          "title": { "type": "string" }
+        },
+        "x-source": "lrep/lib/prototype.mjs:61-66; lrep/lib/pieces.mjs:215"
+      },
+      "CommonDesign": {
+        "type": "object",
+        "required": ["parts", "hash", "state", "acceptance"],
+        "properties": {
+          "parts": { "type": "array", "items": { "type": "object", "required": ["file", "what", "exists"], "properties": { "file": { "type": "string" }, "what": { "type": "string" }, "exists": { "type": "boolean" } } } },
+          "hash": { "type": "string" },
+          "state": { "type": "string", "enum": ["none", "accepted", "changed"] },
+          "acceptance": { "oneOf": [ { "$ref": "#/components/schemas/Acceptance" }, { "type": "null" } ] }
+        },
+        "x-source": "lrep/lib/screens.d.mts:37"
+      },
+      "PrototypeData": {
+        "type": "object",
+        "required": ["links", "common", "screens"],
+        "properties": {
+          "links": { "type": "array", "items": { "$ref": "#/components/schemas/MenuLink" } },
+          "common": { "$ref": "#/components/schemas/CommonDesign" },
+          "screens": { "type": "array", "description": "Design groups without _foundation.", "items": { "type": "object", "required": ["id", "title", "screens"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "screens": { "$ref": "#/components/schemas/StringList" } } } }
+        },
+        "x-source": "src/app/api/prototype/route.ts:27-28"
+      },
+      "PrototypeAction": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": { "type": "string", "enum": ["confirm", "accept-common"] },
+          "entry": { "type": "string", "description": "confirm: menu entry id." },
+          "screen": { "type": "string", "description": "confirm: screen path." },
+          "note": { "type": "string", "description": "accept-common." }
+        },
+        "x-source": "src/app/api/prototype/route.ts:39-40"
+      },
+      "GateView": {
+        "allOf": [
+          { "$ref": "#/components/schemas/GateState" },
+          { "type": "object", "required": ["mine", "preconditions", "artifacts", "links", "todo", "holders"], "properties": {
+            "approves": { "type": "string", "description": "Overridden for G1/G2 when gates are signed once for the whole renewal (gates.ts:21)." },
+            "mine": { "$ref": "#/components/schemas/StringList" },
+            "preconditions": { "$ref": "#/components/schemas/StringList" },
+            "artifacts": { "$ref": "#/components/schemas/StringList" },
+            "links": { "type": "array", "items": { "type": "object", "required": ["label", "href"], "properties": { "label": { "type": "string" }, "href": { "type": "string" } } } },
+            "todo": { "type": "array", "items": { "type": "object", "required": ["text", "title", "href", "action"], "properties": { "text": { "type": "string" }, "title": { "type": ["string", "null"] }, "href": { "type": ["string", "null"] }, "action": { "type": ["string", "null"] } } } },
+            "holders": { "type": "object", "description": "role → names in the team roster holding it.", "additionalProperties": { "$ref": "#/components/schemas/StringList" } }
+          } }
+        ],
+        "x-source": "src/lib/server/gates.ts:21-25"
+      },
+      "GatesView": {
+        "type": "object",
+        "required": ["me", "next", "gates"],
+        "properties": {
+          "me": { "type": "string", "description": "whoAmI (may be 'unknown')." },
+          "next": { "type": ["string", "null"], "enum": ["G1", "G2", "G3", null] },
+          "gates": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/components/schemas/GateView" } }
+        },
+        "x-source": "src/lib/server/gates.ts:27-28"
+      },
+      "GateSign": {
+        "type": "object",
+        "required": ["gate"],
+        "properties": {
+          "gate": { "type": "string", "enum": ["G1", "G2", "G3"] },
+          "role": { "type": "string", "description": "A role of the gate, or '*' = every open role the person holds." },
+          "note": { "type": "string", "description": "String(note ?? '') cut to 300." },
+          "hash": { "type": "string", "description": "Gate hash the person saw; non-string → not checked." }
+        },
+        "x-source": "src/app/api/gates/route.ts:21-27"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

@@ -288,6 +288,78 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Options**: (A) keep the legacy rule exactly (parity first) and record the Windows limits; (B) fix both for Windows in the renewal (`;` or the OS path separator for `LREP_FS_ROOTS`; separator-neutral comparison in `files`) — a deliberate difference that the parity table would then list.
 - **Until answered**: the contracts keep the legacy rule (A) with an `x-open-question` on `fs` and `files`.
 
+> **W3 contracts (2026-12-16)**: Q-W2-500 also covers these W3 operations: `start`, `next`, `activity`, `my-work`, `decisions/upcoming`, `jobs/check`, `runs`, `runs/{id}`, `runs/{id}/diff`, `runs/by-group` and `reviews` GET; `harness` GET and POST (raw message); `screens/reference` (bad escape). The ten questions below come from the W3 contracts ([parity W3 §6](../features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md)). None of them changes a path, method, field, status or error text that the legacy fixes.
+
+#### Q-W3-NEXTSTEP — the NextStep component is missing from the baseline `[OPEN — Architect / PM, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (legacy-analysis D5).
+- **Finding**: `src/app/(app)/renewal-start/page.tsx:6,21` imports `src/components/build/NextStep`, which is not in the baseline. The only citable caller of `POST /api/next` is `GatesBoard.tsx:49`, which posts the kinds accept-review, accept-contract, accept-screens, compare, gate, status, fill-drafts and sign. The kinds `pick`, `parity`, `save-pieces` and `accept-piece` have no baseline caller, and neither does a browser `GET /api/next`. The route and `nextstep.mjs` still fix the full shape, so no field is guessed.
+- **Proposal (not decided)**: keep all 12 kinds in the contract, since the route accepts them. The "12 start questions" screen spec uses `GET /api/next` as its load call and carries a Rebuild note. Re-check on the CR-001 refresh.
+- **Until answered**: `x-screen` names NextStep as missing, and `next` GET and POST carry an `x-open-question`.
+
+#### Q-W3-UPCOMING-CALLER — no baseline screen uses `GET /api/decisions/upcoming` `[OPEN — PM / Architect, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16.
+- **Finding**: the route (`src/app/api/decisions/upcoming/route.ts:8`) is MVP, but nothing in `src/` calls it or `upcomingDecisions`; the only user is `lrep/test/upcoming-decisions.test.mjs:29`. legacy-analysis §9.5 said the Workflow page renders it on the server, and that is not the case. The missing NextStep (D5) may be the caller.
+- **Options**: (A) keep the operation with no screen until D5 is resolved; (B) give it to a named MVP screen (e.g. Owner decisions) in that screen's spec.
+- **Until answered**: `x-screen` reads "none in baseline", and the contract is unchanged.
+
+#### Q-W3-MANIFEST — `jobs/{id}/status` writes a menu manifest to a file that is not traced `[OPEN — Architect, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (legacy-analysis part 5, open item 6).
+- **Finding**: when a piece plan exists, `src/app/api/jobs/[id]/status/route.ts:15` calls `writeMenuManifest` (`lrep/lib/pieces.mjs:247`). The file it writes has not been traced line by line. This is a side effect only: the response is the job doc.
+- **Proposal**: trace it before S4 and record the path in the controller notes.
+- **Until answered**: the operation carries an `x-open-question`.
+
+#### Q-W3-CANCELTREE — cancelling a run kills only the direct child process `[OPEN — PM]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (legacy-analysis part 6, open items).
+- **Finding**: `cancelRun` sends SIGTERM, then SIGKILL after 5 s, to the direct `claude`/`node` PID only. The spawn is not `detached`, so the process group is not killed (`src/lib/server/runs.ts:360,560-561`). Claude's tool sub-processes may outlive the cancel. On Windows only the single PID ends.
+- **Options**: (A) keep the legacy behaviour: `Process#destroy`, then `destroyForcibly`, on the direct child; (B) kill the process tree (`ProcessHandle.descendants()`), a deliberate difference that the parity table would then list.
+- **Until answered**: the contract keeps (A), and `runCancel` carries an `x-open-question`.
+
+#### Q-W3-CMDNAME — `startCommandRun` accepts inherited JS property names `[OPEN — Architect / QA, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16.
+- **Finding**: the command name is checked with the JS `in` operator (`src/lib/server/runs.ts:438`). Names like `constructor` pass the check and then fail with a TypeError, giving 400 with the engine's message instead of `unknown command`.
+- **Proposal (not decided)**: Spring accepts exactly `gate|scan|analyze|check|status` and returns 400 for everything else. The parity test compares only the status for these inputs.
+- **Until answered**: `runsStart` lists 400 with an `x-open-question`.
+
+#### Q-W3-COSTSUM — per-group `costUsd` is summed as a JS double `[OPEN — PM]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (STANDARD §5.6).
+- **Finding**: `runs/by-group` adds each run's `costUsd` as an IEEE-754 double (`src/lib/server/run-summary.ts:34`). This is Claude spend in USD, a budget figure, not money movement. A BigDecimal sum can change the last digit in the JSON.
+- **Options**: (A) keep the double for byte parity and record that §5.6 does not apply to spend figures (as with `runBudgetUsd`, OI-16); (B) sum in BigDecimal and compare `costUsd` within a tolerance.
+- **Until answered**: the contract keeps the JSON number, with an `x-open-question` on `runsByGroup`.
+
+#### Q-W3-REFDECODE — `screens/reference` decodes path segments twice `[OPEN — PM / skill 05]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (legacy-analysis part 5, open item 3).
+- **Finding**: `src/app/api/screens/reference/[name]/[...path]/route.ts:23` calls `decodeURIComponent` on segments the framework has already decoded. `%2525` therefore ends up as `%`, and a bad escape after the first decoding throws outside any try/catch, giving a framework 500.
+- **Options**: (A) copy the double decoding exactly; (B) decode once, a deliberate difference that the parity table would then list.
+- **Until answered**: the contract keeps (A) and lists a 500 (Q-W2-500).
+
+#### Q-W3-GROUPPROBE — `contracts/{group}` POST stats a path before the group id is checked `[OPEN — Architect / skill 05, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (legacy-analysis part 5, open item 2).
+- **Finding**: for save and responses, `src/app/api/contracts/[group]/route.ts:31-32` runs `statSync` on `contracts/<group>.openapi.json`, built from the unchecked `group`, before `lrep/lib/contract.mjs:131` validates the id. The probe only reads an mtime.
+- **Proposal (not decided)**: keep the order, and let skill 05 decide whether Spring checks `^[a-z][a-z0-9-]{0,40}$` first. The response is the same either way.
+- **Until answered**: the contract keeps the legacy order.
+
+#### Q-W3-BODYSIZE — request size for `screens/style` reference-add `[OPEN — Architect, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16.
+- **Finding**: reference-add carries up to 300 files, as base64 or text, in one JSON body (`src/app/api/screens/style/route.ts:37`). `importReference` caps each file at 2 MB and the total at 15 MB (`lrep/lib/stylekit.mjs:229-230`). The route sets no explicit body limit.
+- **Proposal (not decided)**: set Spring's request size limits so the same bodies are accepted (about 15 MB of files after base64), and test this in the parity run.
+- **Until answered**: recorded on the operation; the fields are unchanged.
+
+#### Q-W3-DESIGNWRITES — which files each `design` POST action writes `[OPEN — Architect, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W3", 2026-12-16 (legacy-analysis part 5, open item 6).
+- **Finding**: the files written inside `lrep/lib/design.mjs`, `designdrafts.mjs` and `stackbrief.mjs` per action have not been traced line by line. The HTTP contract (request fields, response `designView`, status codes) does not depend on them.
+- **Proposal**: trace them in S5 when the service layer is designed.
+- **Until answered**: noted in the operation's `x-open-question`.
+
 ## Closed — contract and screen access (2026-12-16)
 
 > **2026-12-16 — AMB-009 (S1 exception, PM Neo Chanthy, signed as PM and InfoSec; samePerson WARN)**: agents may read the original `lrep-web` through the Worklyn reference project, citing file:line only and never copying flagged or secret-looking values; gitleaks (L1) stays on. Per the PM, this **closes Q-CONTRACT-ACCESS and Q-SCREEN-ACCESS** below. **CR-001** makes the Worklyn copy the baseline, which closes **Q-REFERENCE-STALE**.
