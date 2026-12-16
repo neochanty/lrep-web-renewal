@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risks & security · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="security-compliance-audit" data-states="loaded,protection-off,empty,loading,error,no-workspace">
+<main id="main">
+
+<!-- Sample data only. No secret or personal value appears: the screen shows kinds, files and lines, never values (DataProtection.tsx:19-22). -->
+<div data-state="loaded protection-off empty" class="p-margin">
+  <!-- Header: src/app/(app)/security-compliance-audit/page.tsx:55-57 -->
+  <p class="text-label-sm uppercase text-text-muted">Understand</p>
+  <h1 class="mt-xs text-headline-xl text-text">Risks &amp; security</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">The same pattern rules run twice: on the legacy code (what the renewal must fix) and, in the quality gate, on the new code (so old mistakes can't come back). Each hit is evidence to verify, not a verdict.</p>
+
+  <!-- Shared leads: page.tsx:59-63, src/components/security/SecurityLeads.tsx:33-77 -->
+  <section data-state="loaded protection-off" aria-labelledby="shared-h" class="mt-lg max-w-5xl">
+    <div class="mt-lg rounded-lg border border-border bg-surface">
+      <div class="flex flex-wrap items-center gap-sm border-b border-border px-md py-sm">
+        <h2 id="shared-h" class="text-headline-sm text-text">Security leads in shared code (no menu group owns it)</h2>
+        <span class="inline-flex whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">2 of 3 open</span>
+        <span class="ml-auto"><button type="button" title="/security-audit _shared" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Audit with the agent</button></span>
+      </div>
+      <p class="px-md pt-sm text-body-sm text-text-secondary">Places LREP measured that may be holes (patterns, SQL a request chooses, writes without a login). Each is checked, not assumed: the security-auditor records a finding for a real one; the Security person dismisses the rest with the reason the new code is safe. G3 waits for every lead of a released group.</p>
+      <div class="divide-y divide-border">
+        <details open class="px-md py-2">
+          <summary class="cursor-pointer text-body-md text-text"><span class="font-semibold">SQL built by concatenating values</span> <span class="font-mono text-mono-sm text-text-muted">SQL_CONCAT</span> · 2 · <span class="text-warning-text">2 open</span></summary>
+          <label class="mt-xs flex items-center gap-xs text-body-sm"><input type="checkbox"> Select the 2 open</label>
+          <ul class="mt-xs space-y-0.5 text-body-sm">
+            <li class="flex flex-wrap items-baseline gap-xs"><input type="checkbox" checked aria-label="Select L-0001"><span class="break-all font-mono text-mono-sm text-text">src/main/java/shop/CommonDao.java:44</span><span class="text-text-secondary">SQL string joined with a request value</span></li>
+            <li class="flex flex-wrap items-baseline gap-xs"><input type="checkbox" aria-label="Select L-0002"><span class="break-all font-mono text-mono-sm text-text">src/main/java/shop/CommonDao.java:71</span><span class="text-text-secondary">SQL string joined with a request value</span></li>
+          </ul>
+        </details>
+        <details class="px-md py-2">
+          <summary class="cursor-pointer text-body-md text-text"><span class="font-semibold">Weak hash</span> <span class="font-mono text-mono-sm text-text-muted">WEAK_HASH</span> · 1 · <span class="text-success-text">addressed</span></summary>
+          <ul class="mt-xs space-y-0.5 text-body-sm"><li class="flex flex-wrap items-baseline gap-xs"><span class="w-[13px]"></span><span class="font-mono text-mono-sm text-text">src/main/java/shop/Util.java:12</span><span class="text-text-secondary">MD5 used</span><span class="text-text-muted">dismissed by Sample Security: the new code uses the platform password encoder (backend/…:30)</span></li></ul>
+        </details>
+      </div>
+      <div class="flex flex-wrap items-center gap-sm border-t border-border px-md py-sm">
+        <input aria-label="Why the selected leads are not holes in the new code" placeholder="Why these are not holes in the new code (e.g. the new API binds every value: backend/…:42)" class="w-full grow rounded border border-border-strong bg-surface px-sm py-1.5 text-body-sm sm:w-auto sm:min-w-[20rem]">
+        <button type="button" disabled class="inline-flex h-control-compact items-center whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50">Dismiss 1 selected (Security)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Data protection: page.tsx:65-69, src/components/security/DataProtection.tsx:23-86 -->
+  <section aria-labelledby="dp-h" class="mt-xl" id="data-protection">
+    <h2 id="dp-h" class="mb-xs text-headline-md text-text">Data protection: secrets and personal data</h2>
+    <p class="mb-sm max-w-3xl text-body-sm text-text-secondary">Legacy code carries passwords, keys and personal data (registration numbers, phones, e-mails, cards). Whatever an agent reads goes to the model provider, and whatever the team writes is committed. So agents read only a masked copy built here on this machine, and what the team writes is checked before every gate and commit.</p>
+    <div class="space-y-md">
+      <!-- status card: protected -->
+      <div data-state="loaded empty" class="rounded-lg border border-border border-l-4 border-l-success bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex whitespace-nowrap rounded border border-success bg-success px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-inverse">Protected</span>
+          <span class="text-body-sm text-text-secondary">Agents, the analysis and lrep show read only the masked copy (.lrep/legacy-safe/, never committed). The guard refuses agent access to the original folder, web tools and network commands.</span>
+          <span class="ml-auto flex gap-xs"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">shield</span>Rebuild masked copy</button></span>
+        </div>
+        <div class="mt-sm grid gap-sm text-body-sm text-text-secondary md:grid-cols-3">
+          <div><div class="text-label-sm uppercase text-text-muted">Masked copy</div>398 of 412 files · built 14/12/2026, 09:12:00 by Sample Lead<div>Check of the copy: <span class="text-success-text">clean</span></div></div>
+          <div><div class="text-label-sm uppercase text-text-muted">Values masked (17)</div><div><span class="tabular">9</span> e-mail addresses</div><div><span class="tabular">5</span> phone numbers</div><div><span class="tabular">3</span> passwords</div></div>
+          <div><div class="text-label-sm uppercase text-text-muted">Left out entirely</div><div><span class="tabular">2</span> key / credential files</div><div><span class="tabular">12</span> data, document, archive and binary files</div></div>
+        </div>
+      </div>
+      <!-- status card: protection off (DataProtection.tsx:37-43) -->
+      <div data-state="protection-off" class="rounded-lg border border-border border-l-4 border-l-danger bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex whitespace-nowrap rounded border border-danger bg-danger px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-inverse">Protection OFF</span>
+          <span class="text-body-sm text-text-secondary">Agents may read the ORIGINAL legacy (a person turned protection off).</span>
+          <span class="ml-auto flex flex-wrap gap-xs">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">shield</span>Rebuild masked copy</button>
+            <button type="button" class="inline-flex h-control-compact items-center whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Turn protection on</button>
+          </span>
+        </div>
+        <p role="alert" class="mt-xs text-body-sm text-danger-text">Protection is off: agents may read the original legacy.</p>
+      </div>
+
+      <details data-state="loaded protection-off" class="text-body-sm text-text-secondary">
+        <summary class="cursor-pointer font-semibold text-text">Where they were in the legacy (2 files) — file, lines and kind; values are never shown</summary>
+        <ul class="mt-xs max-h-96 space-y-0.5 overflow-y-auto font-mono text-mono-sm">
+          <li class="break-all">src/main/resources/sample.properties <span class="text-text-muted">· password×3 · lines 4, 9, 17</span></li>
+          <li class="break-all">src/main/webapp/WEB-INF/jsp/customer/view.jsp <span class="text-text-muted">· email×9 phone×5 · lines 22, 23, 40</span></li>
+        </ul>
+      </details>
+
+      <div class="rounded-lg border border-border bg-surface p-md">
+        <div class="text-label-sm uppercase text-text-muted">What the team wrote (docs, contracts, screens, analysis, new code)</div>
+        <p class="mt-xs text-body-sm text-success-text">No secrets or personal data found (1 IP address note(s), not blocking). Gates and the git pre-commit hook check this again.</p>
+      </div>
+
+      <details data-state="loaded empty" class="text-body-sm text-text-secondary">
+        <summary class="cursor-pointer">Let agents read the original legacy (Security only, recorded)</summary>
+        <div class="mt-xs flex flex-wrap items-center gap-xs">
+          <label for="off-why" class="sr-only">Who allowed it and why</label>
+          <input id="off-why" placeholder="Who allowed it and why (e.g. client approval ref.)" class="w-full grow rounded border border-border bg-surface px-sm py-1 text-body-sm sm:w-auto sm:min-w-[22rem]">
+          <button type="button" disabled class="inline-flex h-control-compact items-center whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:cursor-not-allowed disabled:opacity-50">Turn protection off</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Findings: page.tsx:71-75, src/components/security/FindingsBoard.tsx:14-59 -->
+  <section aria-labelledby="fnd-h" class="mt-xl">
+    <h2 id="fnd-h" class="mb-xs text-headline-md text-text">Confirmed findings (security auditor)</h2>
+    <p class="mb-sm max-w-3xl text-body-sm text-text-secondary">The auditor (Build page → <strong>Security audit with agent</strong>, or <code class="font-mono">/security-audit &lt;group&gt;</code>) records each issue it confirmed by reading the code. The Security person closes each one; G3 needs an audit of the code being released and no open finding.</p>
+    <div data-state="loaded protection-off" class="space-y-sm">
+      <div class="rounded border border-warning-border bg-warning-surface p-sm text-body-sm text-warning-text"><p class="font-semibold">Before the Release sign-off (G3) can be signed:</p><ul class="ml-md list-disc"><li>1 finding is open (SEC-001).</li></ul></div>
+      <div class="space-y-xs rounded-lg border border-border bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex whitespace-nowrap rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-danger-text">high</span>
+          <span class="font-mono text-mono-sm text-text">SEC-001</span>
+          <span class="text-body-sm text-text-muted">legacy · orders · src/main/java/shop/OrderController.java:58</span>
+        </div>
+        <p class="text-body-md text-text">Order save does not check that the order belongs to the signed-in customer.</p>
+        <p class="text-body-sm text-text-secondary">Evidence: the handler loads the order by id only · Fix: check the owner in the new service</p>
+        <label for="n-SEC-001" class="block text-body-sm font-semibold text-text">Where it is fixed, or why it is dismissed</label>
+        <input id="n-SEC-001" placeholder="e.g. backend/src/Auth.java:40 checks the owner (REQ-NF-SEC-002)" class="w-full rounded border border-border-strong bg-surface px-sm py-1 text-body-sm">
+        <div class="flex flex-wrap gap-sm">
+          <button type="button" disabled class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse disabled:cursor-not-allowed disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">check_circle</span>Fixed</button>
+          <button type="button" disabled class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">block</span>Dismiss</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto relative rounded-lg border border-border bg-surface" role="region" aria-label="Closed findings" tabindex="0">
+        <table class="w-full min-w-[36rem] text-body-sm">
+          <caption class="sr-only">Closed findings</caption>
+          <thead><tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted"><th scope="col" class="px-md py-2">Finding</th><th scope="col" class="px-md py-2">Closed</th><th scope="col" class="px-md py-2">Why</th></tr></thead>
+          <tbody><tr class="border-b border-border align-top"><td class="px-md py-2"><span class="font-mono text-mono-sm">SEC-000</span> medium · Error page shows a stack trace<div class="font-mono text-mono-sm text-text-muted">web.xml:30</div></td><td class="px-md py-2">fixed by Sample Security · 2026-12-12</td><td class="px-md py-2 text-text-secondary">frontend error boundary shows a reference only</td></tr></tbody>
+        </table>
+      </div>
+      <p class="text-body-sm text-text-muted">Audits: orders 2026-12-12</p>
+    </div>
+    <p data-state="empty" class="text-body-sm text-text-secondary">No security audit recorded yet.</p>
+  </section>
+
+  <!-- New code: page.tsx:77-86 -->
+  <section aria-labelledby="new-h" class="mt-xl">
+    <div class="mb-sm flex flex-wrap items-center justify-between gap-sm">
+      <h2 id="new-h" class="text-headline-md text-text">New code (backend/, frontend/)</h2>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">policy</span>Re-check new code</button>
+    </div>
+    <p data-state="loaded protection-off" class="text-body-sm text-text-muted">No findings in 64 files (checked 15/12/2026, 18:20:00).</p>
+    <p data-state="loaded protection-off" class="mt-sm text-body-sm text-text-secondary">npm audit: 0 critical · 0 high · 1 moderate · 2 low</p>
+    <p data-state="empty" class="text-body-sm text-text-muted">The gate hasn't run yet.</p>
+  </section>
+
+  <!-- Legacy code: page.tsx:88-102 + RiskTable page.tsx:22-42 -->
+  <section aria-labelledby="legacy-h" class="mt-xl">
+    <h2 id="legacy-h" class="mb-sm text-headline-md text-text"><span data-state="loaded protection-off">Legacy code (2) — renewal scope</span><span data-state="empty">Legacy code (0)</span></h2>
+    <div data-state="loaded protection-off">
+      <p class="mb-sm max-w-3xl text-body-sm text-text-secondary">276 legacy files read (the files of the menu groups in the renewal scope) on 14/12/2026, 09:10:00. Config files (.properties, .prop, .env) are not read.</p>
+      <div class="overflow-x-auto relative rounded-lg border border-border bg-surface" role="region" aria-label="Legacy code findings" tabindex="0">
+        <table class="w-full min-w-[48rem] text-body-sm">
+          <thead><tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted"><th scope="col" class="px-md py-2">Severity</th><th scope="col" class="px-md py-2">Rule</th><th scope="col" class="px-md py-2">Finding</th><th scope="col" class="px-md py-2">Location</th><th scope="col" class="px-md py-2"><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            <tr class="border-b border-border align-top"><td class="px-md py-2"><span class="inline-flex whitespace-nowrap rounded border border-danger bg-danger px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">high</span></td><td class="px-md py-2 font-mono text-mono-sm text-text">SQL_CONCAT</td><td class="px-md py-2 text-text">SQL built by concatenating values<div class="font-mono text-mono-sm text-text-muted">sql = "SELECT … WHERE id=" + id</div></td><td class="px-md py-2 font-mono text-mono-sm text-text-secondary">src/main/java/shop/CommonDao.java:44</td><td class="px-md py-2 text-right"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Verify</button></td></tr>
+            <tr class="border-b border-border align-top"><td class="px-md py-2"><span class="inline-flex whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-warning-text">medium</span></td><td class="px-md py-2 font-mono text-mono-sm text-text">XSS_UNESCAPED</td><td class="px-md py-2 text-text">Request value written to HTML unescaped<div class="font-mono text-mono-sm text-text-muted">&lt;%= request.getParameter("q") %&gt;</div></td><td class="px-md py-2 font-mono text-mono-sm text-text-secondary">src/main/webapp/WEB-INF/jsp/order/list.jsp:18</td><td class="px-md py-2 text-right"><span class="inline-flex flex-col items-end gap-1"><button type="button" disabled title="Agent runs are off on this machine (Settings → AI agents)" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:cursor-not-allowed disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Verify</button><span class="text-body-sm text-text-muted">Agent runs are off · <a href="/settings" class="text-action hover:underline">turn them on in Settings</a></span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="mt-md text-body-sm text-text-secondary">
+        <summary class="cursor-pointer font-semibold text-text">No guard found: 1 screens, 1 routes that change data</summary>
+        <p class="mt-xs">Guards are matched by name; a guard set in a filter chain may be missed.</p>
+        <ul class="mt-xs list-disc space-y-0.5 pl-6 font-mono text-mono-sm"><li class="break-all">POST /report/export.do — src/main/java/shop/ReportController.java:77</li><li class="break-all">/report/list.do — WEB-INF/jsp/report/list.jsp:1</li></ul>
+      </details>
+    </div>
+    <p data-state="empty" class="text-body-sm text-text-muted">Not analyzed yet.</p>
+  </section>
+</div>
+
+<!-- ===== Loading — src/app/(app)/loading.tsx:4-21 ===== -->
+<div data-state="loading" aria-busy="true" aria-label="Loading dashboard">
+  <h1 class="sr-only">Risks &amp; security (loading)</h1>
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+  <div class="px-lg py-md"><div class="skeleton h-[20rem] rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error — src/app/(app)/error.tsx:5-14 ===== -->
+<div data-state="error" class="p-margin">
+  <h1 class="sr-only">Risks &amp; security</h1>
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span> This page couldn’t load</div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace — src/components/common/NoWorkspace.tsx:5-14 ===== -->
+<div data-state="no-workspace" class="mx-auto max-w-2xl p-margin">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

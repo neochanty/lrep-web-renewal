@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu groups & scope · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="menu-groups" data-states="loaded,empty,loading,error,no-workspace,preview,detail">
+<main id="main">
+
+<!-- ===== Loaded (groups confirmed) — src/app/(app)/menu-groups/page.tsx:47-84 ===== -->
+<div data-state="loaded preview" class="p-margin">
+  <p class="text-label-sm uppercase text-text-muted">Understand</p>
+  <h1 class="mt-xs text-headline-xl text-text">Menu groups</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">One group becomes one Epic, one branch and one sprint. lrep proposes groups from the URL structure the code declares; you confirm, rename, split or merge them. Measured 2026-12-10 from <code class="font-mono text-mono-sm">legacy/sample-shop</code>.</p>
+
+  <!-- Summary card: page.tsx:51-61 -->
+  <div class="mt-md rounded-lg border border-border bg-surface p-md">
+    <div class="flex flex-wrap gap-x-lg gap-y-xs text-body-sm text-text-secondary">
+      <span><strong class="tabular text-text">412</strong> source files</span>
+      <span><strong class="tabular text-text">38</strong> screens</span>
+      <span><strong class="tabular text-text">142</strong> server routes</span>
+      <span><strong class="tabular text-text">27</strong> tables</span>
+      <span><strong class="tabular text-text">2</strong> data stores</span>
+      <span><strong class="tabular text-warning-text">3</strong> unresolved</span>
+    </div>
+    <div class="mt-sm flex flex-wrap gap-xs">
+      <span class="inline-flex items-center whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">Spring MVC</span>
+      <span class="inline-flex items-center whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">MyBatis</span>
+      <span class="inline-flex items-center whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">JSP</span>
+      <span class="inline-flex items-center whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">jQuery</span>
+    </div>
+  </div>
+
+  <!-- Renewal scope: src/components/pages/ScopePicker.tsx:55-137 -->
+  <section aria-labelledby="scope-title" id="scope" class="mt-lg rounded-lg border border-border bg-surface p-lg">
+    <div class="flex flex-wrap items-start justify-between gap-md">
+      <div class="max-w-3xl">
+        <h2 id="scope-title" class="text-headline-md text-text">Renewal scope</h2>
+        <p class="mt-xs text-body-md text-text-secondary">Choose the menu groups this renewal covers. The others stay on the legacy and keep running: LREP writes no spec, contract, build or parity for them, and their decisions stop counting. The PM chooses; the Scope sign-off (G1) covers it together with the Epics, so changing it later means signing G1 again.</p>
+      </div>
+      <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">Changed, not saved</span>
+    </div>
+    <div class="mt-md flex flex-wrap items-center gap-sm">
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">done_all</span>Renew all</button>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">close</span>Clear</button>
+      <label class="sr-only" for="scope-filter">Find a group</label>
+      <input id="scope-filter" placeholder="Find a group…" class="w-full rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text focus:border-action focus:outline-none sm:w-auto sm:min-w-[12rem]">
+      <span class="text-body-sm text-text-secondary"><strong class="tabular text-text">2</strong> of 3 groups · <span class="tabular">24</span> screens · <span class="tabular">3</span> open decisions</span>
+    </div>
+    <div class="mt-md overflow-x-auto relative" role="region" aria-label="Menu groups to renew" tabindex="0">
+      <table class="w-full min-w-[44rem] text-left text-body-sm">
+        <thead class="text-label-sm uppercase text-text-muted">
+          <tr><th class="w-10 py-1" scope="col"><span class="sr-only">Renew</span></th><th scope="col">Menu group</th><th class="text-right" scope="col">Screens</th><th class="text-right" scope="col">Routes</th><th class="text-right" scope="col">Tables</th><th class="text-right" scope="col">Open decisions</th><th class="pl-sm" scope="col">Epic</th><th class="pl-sm" scope="col">If left on the legacy: why (optional)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-border"><td class="py-2"><input type="checkbox" checked aria-label="Renew Orders" class="size-4 accent-[color:var(--color-action)]"></td><td class="py-2 pr-sm"><div class="font-medium text-text">Orders</div><div class="font-mono text-mono-sm">orders</div></td><td class="tabular text-right">14</td><td class="tabular text-right">52</td><td class="tabular text-right">9</td><td class="tabular text-right">2</td><td class="pl-sm"><a href="/business-jobs-explorer/JOB-001" class="text-action hover:underline">JOB-001</a> <span class="text-text-muted">in progress</span></td><td class="py-1 pl-sm"></td></tr>
+          <tr class="border-t border-border"><td class="py-2"><input type="checkbox" checked aria-label="Renew Customers" class="size-4 accent-[color:var(--color-action)]"></td><td class="py-2 pr-sm"><div class="font-medium text-text">Customers</div><div class="font-mono text-mono-sm">customers</div></td><td class="tabular text-right">10</td><td class="tabular text-right">41</td><td class="tabular text-right">6</td><td class="tabular text-right">1</td><td class="pl-sm"><a href="/business-jobs-explorer/JOB-002" class="text-action hover:underline">JOB-002</a> <span class="text-text-muted">draft</span></td><td class="py-1 pl-sm"></td></tr>
+          <tr class="border-t border-border text-text-muted"><td class="py-2"><input type="checkbox" aria-label="Renew Reports" class="size-4 accent-[color:var(--color-action)]"></td><td class="py-2 pr-sm"><div class="font-medium text-text-secondary">Reports</div><div class="font-mono text-mono-sm">reports · new, not decided</div></td><td class="tabular text-right">14</td><td class="tabular text-right">49</td><td class="tabular text-right">12</td><td class="tabular text-right">0</td><td class="pl-sm">—</td><td class="py-1 pl-sm"><input aria-label="Why Reports stays on the legacy" placeholder="e.g. not in this contract" class="w-full min-w-[12rem] rounded border border-border bg-surface px-sm py-0.5 text-body-sm text-text focus:border-action focus:outline-none"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Shared panel: ScopePicker.tsx:104-123 (GET /api/scope?in=) -->
+    <div class="mt-md rounded border border-border bg-surface-subtle p-md">
+      <h3 class="flex items-center gap-xs text-headline-sm text-text"><span class="icon text-[16px]" aria-hidden="true">compare_arrows</span> Shared with the part that stays on the legacy (measured)</h3>
+      <p class="mt-xs text-body-sm text-text-secondary">2 tables and 1 legacy routes are used by both parts. Saving raises the decisions an owner takes on how they run side by side; the Epics and the ADR list these facts. "Writes" = a route of that part runs INSERT/UPDATE/DELETE; "unknown" = its SQL is chosen at runtime or it calls an external interface.</p>
+      <div class="overflow-x-auto relative" role="region" aria-label="Shared tables" tabindex="0">
+        <table class="mt-sm w-full min-w-[30rem] text-body-sm">
+          <thead class="text-label-sm uppercase text-text-muted"><tr><th class="text-left" scope="col">Table</th><th class="text-left" scope="col">Groups left on the legacy</th><th class="text-left" scope="col">Renewed part writes</th><th class="text-left" scope="col">Legacy part writes</th></tr></thead>
+          <tbody>
+            <tr class="border-t border-border"><td class="py-1 font-mono text-mono-sm">TB_ORDER</td><td>1 (reports)</td><td>yes</td><td>no</td></tr>
+            <tr class="border-t border-border"><td class="py-1 font-mono text-mono-sm">TB_CUSTOMER</td><td>1 (reports)</td><td>yes</td><td>unknown</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-sm text-body-sm text-text-secondary">Legacy routes both parts call: <code class="mr-1 font-mono text-mono-sm">/common/codeList.do</code></p>
+    </div>
+    <div class="mt-md">
+      <label for="scope-note" class="text-label-sm uppercase text-text-muted">Note (who asked for this scope, contract or ticket)</label>
+      <input id="scope-note" maxlength="500" value="Contract phase 1" class="mt-xs w-full rounded border border-border-strong bg-surface px-sm py-1 text-body-md text-text focus:border-action focus:outline-none">
+    </div>
+    <div class="mt-md flex flex-wrap items-center gap-sm">
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">how_to_reg</span>Save renewal scope (PM)</button>
+      <span role="status" class="text-body-sm text-success-text"></span>
+    </div>
+  </section>
+
+  <!-- Work by group: page.tsx:71-77, src/components/activity/GroupWorkTable.tsx:17-53 -->
+  <section class="mt-xl" aria-labelledby="work-by-group">
+    <h2 id="work-by-group" class="text-headline-md text-text">Work by group</h2>
+    <p class="mt-xs max-w-3xl text-body-sm text-text-secondary">The groups in the renewal scope in the order of the work. A blue status means an agent is on it now: open its run instead of starting the step again.</p>
+    <div class="relative mt-sm rounded-lg border border-border bg-surface">
+      <div class="overflow-x-auto relative" role="region" aria-label="Work by group table" tabindex="0">
+        <table class="w-full min-w-[56rem] text-body-sm">
+          <thead>
+            <tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted">
+              <th scope="col" class="px-sm py-2 text-right">#</th><th scope="col" class="px-sm py-2">Group</th><th scope="col" class="px-sm py-2">Epic</th><th scope="col" class="px-sm py-2">Spec</th><th scope="col" class="px-sm py-2">Screens</th><th scope="col" class="px-sm py-2">Contract</th><th scope="col" class="px-sm py-2">Build</th><th scope="col" class="px-sm py-2">Legacy → new</th><th scope="col" class="px-sm py-2">Now</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-border align-top hover:bg-surface-muted">
+              <td class="px-sm py-2 text-right tabular text-text-muted">1</td>
+              <td class="px-sm py-2"><span class="font-semibold text-text">Orders</span><div class="font-mono text-mono-sm text-text-muted">orders</div></td>
+              <td class="px-sm py-2"><a href="/business-jobs-explorer/JOB-001" class="font-mono text-mono-sm text-action hover:underline">JOB-001</a><div class="text-body-sm text-text-muted">in progress</div><div><a href="/unknowns-and-decisions" class="text-body-sm text-warning-text hover:underline">2 open decisions</a></div></td>
+              <td class="px-sm py-2"><a href="/business-jobs-explorer/JOB-001"><span class="inline-flex whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">to review</span></a></td>
+              <td class="px-sm py-2"><a href="/screens?group=orders"><span class="inline-flex whitespace-nowrap rounded border border-action bg-action px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-inverse">3 drawing/waiting…</span></a></td>
+              <td class="px-sm py-2"><a href="/contracts/orders"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not started</span></a></td>
+              <td class="px-sm py-2"><a href="/build?group=orders"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not started</span></a></td>
+              <td class="px-sm py-2 text-text-secondary"><a href="/coverage?group=orders" class="block hover:underline"><span class="tabular">66</span> legacy functions<span class="block text-text-muted tabular">spec 40/66 · API 0/52 · screens 4/14 · parity 0</span></a></td>
+              <td class="px-sm py-2"><span class="inline-flex items-center gap-1 rounded-full border border-action-tint bg-action-tint px-2 py-0.5 text-label-md text-action-hover"><span class="h-2 w-2 rounded-full bg-action" aria-hidden="true"></span>Drawing screens</span></td>
+            </tr>
+            <tr class="border-b border-border align-top hover:bg-surface-muted">
+              <td class="px-sm py-2 text-right tabular text-text-muted">2</td>
+              <td class="px-sm py-2"><span class="font-semibold text-text">Customers</span><div class="font-mono text-mono-sm text-text-muted">customers</div></td>
+              <td class="px-sm py-2"><a href="/business-jobs-explorer/JOB-002" class="font-mono text-mono-sm text-action hover:underline">JOB-002</a><div class="text-body-sm text-text-muted">draft</div></td>
+              <td class="px-sm py-2"><a href="/business-jobs-explorer/JOB-002"><span class="inline-flex whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">partial</span></a></td>
+              <td class="px-sm py-2"><a href="/screens?group=customers"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not started</span></a></td>
+              <td class="px-sm py-2"><a href="/contracts/customers"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not started</span></a></td>
+              <td class="px-sm py-2"><a href="/build?group=customers"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not started</span></a></td>
+              <td class="px-sm py-2 text-text-secondary">—</td>
+              <td class="px-sm py-2"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="px-md py-2 text-body-sm text-text-muted">Order: business order chosen in Stack &amp; plans. Each status is read from the record that decides it (job status, reviews, design acceptances, contract review) — the same ones the gates check.</p>
+    </div>
+  </section>
+
+  <!-- Groups and their screens: page.tsx:79-82, src/components/pages/GroupEditor.tsx:86-168 -->
+  <h2 id="groups" class="mt-xl text-headline-md text-text">Groups and their screens</h2>
+  <p class="mt-xs max-w-3xl text-body-sm text-text-secondary">Choose here which menus and screens this renewal covers; the Renewal scope above shows what the choice shares with the part that stays on the legacy.</p>
+  <div class="mt-sm space-y-md">
+    <div class="flex flex-wrap items-center gap-sm">
+      <span class="inline-flex whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">Confirmed by Sample Lead on 2026-12-11</span>
+      <span class="inline-flex whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">Renew 24 of 38 screens · 14 stay on the legacy</span>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">edit_note</span>Add group</button>
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Renew all</button>
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Renew none</button>
+      <button type="button" title="Tech Lead or Team Lead" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50" disabled><span class="icon text-[16px]" aria-hidden="true">check_circle</span>1. Groups confirmed</button>
+      <button type="button" title="PM" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">check_circle</span>2. Save the renewal scope</button>
+    </div>
+    <p class="max-w-3xl text-body-sm text-text-secondary">Tick what this renewal covers. An unticked group stays on the legacy; unticked screens of a ticked group are confirmed as their own group (“… stays on the legacy”), so agents never spec, build or test them. Confirming the groups needs a Tech Lead or Team Lead; the scope is the PM’s, and G1 signs it.</p>
+    <div class="flex max-w-3xl flex-wrap items-center gap-sm">
+      <label for="out-reason" class="text-body-sm text-text">Why these stay on the legacy (optional)</label>
+      <input id="out-reason" maxlength="300" placeholder="e.g. replaced by the new portal next year" class="w-full grow rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text focus:border-action focus:outline-none sm:w-auto sm:min-w-[18rem]">
+    </div>
+
+    <section aria-label="Orders" class="rounded-lg border border-border bg-surface p-lg">
+      <div class="flex flex-wrap items-center gap-sm">
+        <label class="inline-flex items-center gap-xs text-body-sm text-text" title="Renew this group, or leave it on the legacy"><input type="checkbox" checked aria-label="Renew Orders" class="h-4 w-4 accent-[color:var(--color-action)]"> Renew</label>
+        <label class="sr-only" for="title-orders">Group name</label>
+        <input id="title-orders" value="Orders" class="w-full grow rounded border border-border-strong bg-surface px-sm py-1 text-headline-sm text-text focus:border-action focus:outline-none sm:w-auto sm:min-w-[16rem]">
+        <span class="font-mono text-mono-sm text-text-muted">3 screens</span>
+        <button type="button" title="One group per menu entry, each with the screens it opens" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">alt_route</span>Split by menu entry (2)</button>
+        <a href="/menu-groups/orders" class="text-body-sm text-action hover:underline">Measurement document</a>
+      </div>
+      <div class="mt-sm overflow-x-auto relative" role="region" aria-label="Screens in Orders" tabindex="0">
+        <table class="w-full min-w-[40rem] border-collapse text-body-sm">
+          <thead><tr class="text-left text-label-sm uppercase text-text-muted"><th scope="col" class="border-b border-border py-1.5 pr-sm">Renew</th><th scope="col" class="border-b border-border py-1.5 pr-sm">Path</th><th scope="col" class="border-b border-border py-1.5 pr-sm">Component</th><th scope="col" class="border-b border-border py-1.5 pr-sm">Guard</th><th scope="col" class="border-b border-border py-1.5 pr-sm text-right">Stores</th><th scope="col" class="border-b border-border py-1.5 pr-sm text-right">API calls</th><th scope="col" class="border-b border-border py-1.5">Group</th></tr></thead>
+          <tbody>
+            <tr><td class="border-b border-border py-1.5 pr-sm"><input type="checkbox" checked aria-label="Renew /order/list.do" class="h-4 w-4 accent-[color:var(--color-action)]"></td><td class="border-b border-border py-1.5 pr-sm font-mono text-mono-sm text-text">/order/list.do</td><td class="border-b border-border py-1.5 pr-sm text-text"><button type="button" title="Preview the screen, its view page and its actions" class="inline-flex items-center gap-1 text-left text-action hover:underline" onclick="mockSetState('preview')">OrderList<span class="icon text-[16px]" aria-hidden="true">visibility</span></button></td><td class="border-b border-border py-1.5 pr-sm font-mono text-mono-sm text-text-muted">loginCheck</td><td class="border-b border-border py-1.5 pr-sm text-right tabular">1</td><td class="border-b border-border py-1.5 pr-sm text-right tabular">4</td><td class="border-b border-border py-1.5"><label class="sr-only" for="move-1">Group for /order/list.do</label><select id="move-1" class="rounded border border-border-strong bg-surface px-xs py-0.5 text-body-sm text-text"><option selected>Orders</option><option>Customers</option><option>Reports</option></select></td></tr>
+            <tr><td class="border-b border-border py-1.5 pr-sm"><input type="checkbox" checked aria-label="Renew /order/detail.do" class="h-4 w-4 accent-[color:var(--color-action)]"></td><td class="border-b border-border py-1.5 pr-sm font-mono text-mono-sm text-text">/order/detail.do</td><td class="border-b border-border py-1.5 pr-sm text-text"><button type="button" title="Preview the screen, its view page and its actions" class="inline-flex items-center gap-1 text-left text-action hover:underline" onclick="mockSetState('preview')">OrderDetail<span class="icon text-[16px]" aria-hidden="true">visibility</span></button></td><td class="border-b border-border py-1.5 pr-sm font-mono text-mono-sm text-text-muted">loginCheck</td><td class="border-b border-border py-1.5 pr-sm text-right tabular">1</td><td class="border-b border-border py-1.5 pr-sm text-right tabular">2</td><td class="border-b border-border py-1.5"><label class="sr-only" for="move-2">Group for /order/detail.do</label><select id="move-2" class="rounded border border-border-strong bg-surface px-xs py-0.5 text-body-sm text-text"><option selected>Orders</option><option>Customers</option><option>Reports</option></select></td></tr>
+            <tr class="opacity-60"><td class="border-b border-border py-1.5 pr-sm"><input type="checkbox" aria-label="Renew /order/print.do" class="h-4 w-4 accent-[color:var(--color-action)]"></td><td class="border-b border-border py-1.5 pr-sm font-mono text-mono-sm text-text">/order/print.do</td><td class="border-b border-border py-1.5 pr-sm text-text"><button type="button" title="Preview the screen, its view page and its actions" class="inline-flex items-center gap-1 text-left text-action hover:underline" onclick="mockSetState('preview')">OrderPrint<span class="icon text-[16px]" aria-hidden="true">visibility</span></button></td><td class="border-b border-border py-1.5 pr-sm font-mono text-mono-sm text-text-muted">—</td><td class="border-b border-border py-1.5 pr-sm text-right tabular">0</td><td class="border-b border-border py-1.5 pr-sm text-right tabular">1</td><td class="border-b border-border py-1.5"><label class="sr-only" for="move-3">Group for /order/print.do</label><select id="move-3" class="rounded border border-border-strong bg-surface px-xs py-0.5 text-body-sm text-text"><option selected>Orders</option><option>Customers</option><option>Reports</option></select></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="New group 1" class="rounded-lg border border-border bg-surface p-lg">
+      <div class="flex flex-wrap items-center gap-sm">
+        <label class="inline-flex items-center gap-xs text-body-sm text-text"><input type="checkbox" disabled aria-label="Renew New group 1" class="h-4 w-4"> Renew</label>
+        <label class="sr-only" for="title-new">Group name</label>
+        <input id="title-new" value="New group 1" class="w-full grow rounded border border-border-strong bg-surface px-sm py-1 text-headline-sm text-text focus:border-action focus:outline-none sm:w-auto sm:min-w-[16rem]">
+        <span class="font-mono text-mono-sm text-text-muted">0 screens</span>
+      </div>
+      <p class="mt-sm text-body-sm text-text-muted">Empty. Move screens here with the selector on any screen; empty groups are dropped on confirm.</p>
+    </section>
+  </div>
+  <!-- page.tsx:83 -->
+  <div class="mt-lg"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Re-analyze</button></div>
+</div>
+
+<!-- ===== Dialog: legacy screen preview — src/components/pages/ScreenPreview.tsx:72-163 ===== -->
+<div data-state="preview" role="dialog" aria-modal="true" aria-labelledby="pv-title" class="fixed inset-0 z-modal flex flex-col bg-canvas">
+  <header class="flex flex-wrap items-center gap-sm border-b border-border bg-surface px-md py-sm">
+    <span class="rounded bg-surface-strong px-2 py-0.5 font-mono text-mono-sm font-semibold text-text-muted">LEGACY</span>
+    <h2 id="pv-title" class="text-headline-sm text-text">OrderList</h2>
+    <code class="font-mono text-mono-sm text-text-muted">/order/list.do</code>
+    <span class="inline-flex whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">Orders</span>
+    <span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">loginCheck</span>
+    <div class="ml-auto flex items-start gap-sm">
+      <button type="button" title="/trace-legacy /order/list.do" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">account_tree</span>Explain with agent</button>
+      <button type="button" onclick="mockSetState('loaded')" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">close</span>Close</button>
+    </div>
+  </header>
+  <div class="flex flex-wrap items-end gap-xs border-b border-border bg-surface px-md">
+    <div role="tablist" aria-label="Screen views" class="flex gap-xs overflow-x-auto relative">
+      <button role="tab" type="button" aria-selected="false" class="-mb-px whitespace-nowrap border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Screen</button>
+      <button role="tab" type="button" aria-selected="true" class="-mb-px whitespace-nowrap border-b-2 border-brand px-md py-sm text-body-md font-semibold text-text">Live screen</button>
+      <button role="tab" type="button" aria-selected="false" class="-mb-px whitespace-nowrap border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Source code (3 files)</button>
+      <button role="tab" type="button" aria-selected="false" class="-mb-px whitespace-nowrap border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Actions (4)</button>
+    </div>
+    <span class="self-center py-xs text-body-sm text-text-muted md:ml-auto">Declared at <code class="font-mono">WEB-INF/order-servlet.xml:42</code> · in this group because: URL prefix /order</span>
+  </div>
+  <!-- Live screen tab: ScreenPreview.tsx:105-118. /api/preview is a LATER route (Q-MVP-CALLS-LATER): shown with a note, disabled. -->
+  <div class="flex min-h-0 flex-1 flex-col">
+    <div class="flex flex-wrap items-center gap-sm border-b border-border bg-surface-subtle px-md py-1.5 text-body-sm">
+      <label for="pv-url" class="text-text-muted">Legacy app address</label>
+      <input id="pv-url" disabled placeholder="http://localhost:8080" spellcheck="false" class="h-7 w-full max-w-[18rem] rounded border border-border bg-surface px-xs font-mono text-mono-sm text-text disabled:opacity-50">
+      <button type="button" disabled class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50">Save</button>
+    </div>
+    <p class="m-md rounded border border-info-border bg-info-surface p-md text-body-sm text-info-text"><span class="icon text-[16px] align-text-bottom" aria-hidden="true">info</span> Design note (Q-MVP-CALLS-LATER, pending PM): the Live screen tab saves the legacy app address with <code class="font-mono">/api/preview</code>, a later route. In the MVP the tab is shown with this note and its controls are disabled; the Screen, Source code and Actions tabs work.</p>
+    <p class="p-md text-body-sm text-text-muted">Start the legacy app the way you normally do and paste its address above (for a JEX app, the server where <code class="font-mono">*.act</code> pages open). LREP never starts the legacy. Meanwhile the View page and Actions tabs show the source.</p>
+  </div>
+</div>
+
+<!-- ===== Empty: no analysis yet — page.tsx:24-35 ===== -->
+<div data-state="empty" class="p-margin">
+  <p class="text-label-sm uppercase text-text-muted">Understand</p>
+  <h1 class="mt-xs text-headline-xl text-text">Menu groups</h1>
+  <div class="mt-lg max-w-2xl space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">No analysis yet. <code class="font-mono">lrep analyze</code> reads the attached legacy source (read-only), identifies its stack, inventories screens, routes and tables, and proposes menu groups with a measurement document for each.</p>
+    <!-- RunCommandButton.tsx:13-20 -->
+    <span class="inline-flex flex-col items-start gap-xs">
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">search</span>Analyze the legacy source</button>
+      <span role="alert" class="text-body-sm text-danger">Sample error: another analyze run is already going.</span>
+    </span>
+  </div>
+</div>
+
+<!-- ===== Loading — src/app/(app)/loading.tsx:4-21 (skeleton at final geometry) ===== -->
+<div data-state="loading" aria-busy="true" aria-label="Loading dashboard">
+  <h1 class="sr-only">Menu groups (loading)</h1>
+  <div class="border-b border-border bg-surface px-lg py-lg">
+    <div class="skeleton mb-sm h-3 w-48"></div>
+    <div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div>
+  </div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+  <div class="px-lg py-md"><div class="skeleton h-[20rem] rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error — src/app/(app)/error.tsx:5-14 ===== -->
+<div data-state="error" class="p-margin">
+  <h1 class="sr-only">Menu groups</h1>
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span> This page couldn’t load</div>
+    <p class="text-body-sm text-text-secondary">Reference: 1234567890</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace — src/components/common/NoWorkspace.tsx:5-14 ===== -->
+<div data-state="no-workspace" class="mx-auto max-w-2xl p-margin">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+<!-- ===== Detail: measurement document /menu-groups/orders — src/app/(app)/menu-groups/[id]/page.tsx:20-26 ===== -->
+<div data-state="detail" class="p-margin">
+  <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-xs text-body-sm text-text-muted"><a href="/menu-groups" class="hover:underline">Menu groups</a> <span class="icon text-[16px]" aria-hidden="true">chevron_right</span> <span class="font-mono">orders</span></nav>
+  <article class="mt-md max-w-6xl rounded-lg border border-border bg-surface p-lg">
+    <h1 class="text-headline-xl text-text">Orders — measurement</h1>
+    <p class="mt-sm text-body-md text-text-secondary">Sample markdown body. 14 screens under <code class="font-mono">/order/*</code>, 52 server routes, 9 tables. Every number links to file:line evidence in the analysis.</p>
+    <h2 class="mt-lg text-headline-md text-text">Screens</h2>
+    <ul class="mt-xs list-disc pl-6 text-body-md text-text">
+      <li><code class="font-mono text-mono-sm">/order/list.do</code> — WEB-INF/jsp/order/list.jsp:1</li>
+      <li><code class="font-mono text-mono-sm">/order/detail.do</code> — WEB-INF/jsp/order/detail.jsp:1</li>
+    </ul>
+  </article>
+  <p class="mt-sm font-mono text-mono-sm text-text-muted">mapping/analysis/measure/orders.md · generated by lrep analyze, read-only for agents</p>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>
