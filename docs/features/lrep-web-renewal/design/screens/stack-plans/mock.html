@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack &amp; plans · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="design" data-states="loaded,chosen,editing,risk-register,empty,not-ready,confirm,post-error,loading,error,no-workspace">
+<main id="main">
+
+<!-- src/app/(app)/design/page.tsx:15-20 -->
+<div class="mx-auto max-w-6xl p-margin" data-state="loaded chosen editing risk-register empty not-ready confirm post-error">
+  <p class="text-label-sm uppercase text-text-muted">Design</p>
+  <!-- page.tsx:17 H1 + AgentStepButton prompt "/design-plan" (AgentStepButton.tsx:59-80) -->
+  <div class="mt-xs flex flex-wrap items-start justify-between gap-md">
+    <h1 class="text-headline-xl text-text">Target stack &amp; plans</h1>
+    <span class="inline-flex flex-col items-start gap-1">
+      <button type="button" title="/design-plan" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Draft plans with agent</button>
+      <a href="/runs/r-0298" class="text-body-sm text-text-muted hover:underline" data-state="chosen">Done Dec 15, 11:20 · open</a>
+    </span>
+  </div>
+  <!-- page.tsx:18 -->
+  <p class="mb-lg mt-xs max-w-3xl text-body-md text-text-secondary">Choose the target stack (ADR-001) and write the development and test plans. PM and architect approve them in the Design sign-off (G2).</p>
+
+  <!-- ===== Not ready: DesignWorkbench.tsx:129-131 ===== -->
+  <div class="max-w-2xl rounded-lg border border-border bg-surface p-lg" data-state="not-ready">
+    <p class="text-body-md text-text-secondary">The stack decision starts from the analysis of confirmed menu groups.</p>
+    <a href="/menu-groups" class="mt-sm inline-block text-action hover:underline">Confirm the menu groups →</a>
+  </div>
+
+  <!-- ===== Workbench: DesignWorkbench.tsx:133-274 ===== -->
+  <div class="space-y-lg" data-state="loaded chosen editing risk-register empty confirm post-error">
+
+    <!-- :135 error box -->
+    <p role="alert" class="whitespace-pre-line rounded border border-danger-border bg-danger-surface p-sm text-body-sm text-danger-text" data-state="post-error">This document changed on disk since you opened it (an agent run or another editor). Reload to see the latest version; your text is still in the editor.</p>
+
+    <!-- :137-168 G2 card (not signed, preconditions) -->
+    <div class="flex flex-wrap items-center gap-md rounded-lg border border-l-4 border-border border-l-info bg-surface p-md" data-state="loaded editing risk-register empty confirm post-error">
+      <span class="icon text-[20px] text-action" aria-hidden="true">approval</span>
+      <div class="min-w-[16rem] flex-1">
+        <div class="text-headline-sm text-text">Design sign-off (G2) — not signed</div>
+        <div class="text-body-sm text-text-secondary">PM: — · Architect: — · 4 things to finish first</div>
+      </div>
+      <a href="/gates" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">draw</span>Gates &amp; signatures</a>
+      <ol class="w-full space-y-1 border-t border-border pt-sm text-body-sm">
+        <li class="flex flex-wrap items-center gap-sm">
+          <span class="w-5 font-mono text-mono-sm text-text-muted">1</span>
+          <span class="min-w-[12rem] flex-1 whitespace-pre-line text-text">Choose the target stack in ADR-001.</span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_downward</span>Go to the stack choice</button>
+        </li>
+        <li class="flex flex-wrap items-center gap-sm">
+          <span class="w-5 font-mono text-mono-sm text-text-muted">2</span>
+          <span class="min-w-[12rem] flex-1 whitespace-pre-line text-text">Write "Decision" in docs/design/adr/ADR-001-tech-stack.md<span class="text-text-muted"> — written after the stack is chosen</span></span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Open ADR-001 Tech stack</button>
+        </li>
+        <li class="flex flex-wrap items-center gap-sm">
+          <span class="w-5 font-mono text-mono-sm text-text-muted">3</span>
+          <span class="min-w-[12rem] flex-1 whitespace-pre-line text-text">Write "Team" in docs/design/DEV-PLAN.md</span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Open DEV-PLAN</button>
+        </li>
+        <li class="flex flex-wrap items-center gap-sm">
+          <span class="w-5 font-mono text-mono-sm text-text-muted">4</span>
+          <span class="min-w-[12rem] flex-1 whitespace-pre-line text-text">Write "Coverage targets" in docs/design/TEST-PLAN.md</span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Open TEST-PLAN</button>
+        </li>
+        <!-- :160-165 drafts row -->
+        <li class="flex flex-wrap items-center gap-sm pt-xs">
+          <span class="flex-1 text-text-secondary">LREP has drafts for 2 empty sections; they become your text, read them before signing.</span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">edit_note</span>Fill all with drafts</button>
+        </li>
+      </ol>
+    </div>
+    <!-- G2 card, chosen + partly signed (:137-143) -->
+    <div class="flex flex-wrap items-center gap-md rounded-lg border border-l-4 border-border border-l-info bg-surface p-md" data-state="chosen">
+      <span class="icon text-[20px] text-action" aria-hidden="true">approval</span>
+      <div class="min-w-[16rem] flex-1">
+        <div class="text-headline-sm text-text">Design sign-off (G2) — partly signed</div>
+        <div class="text-body-sm text-text-secondary">PM: — · Architect: Sample Lead 2026-12-16 · ready to sign</div>
+      </div>
+      <a href="/gates" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">draw</span>Gates &amp; signatures</a>
+    </div>
+
+    <!-- ===== 1 · Candidate stacks: :170-215 ===== -->
+    <section aria-labelledby="cand-h">
+      <div class="flex flex-wrap items-end justify-between gap-sm">
+        <div class="min-w-0"><h2 id="cand-h" class="text-headline-md text-text">1 · Candidate stacks</h2><p class="text-body-sm text-text-secondary">At least two. LREP starts with the Harness Standard's candidates (its reference Java / Spring Boot stack and its JS/TS stack, on the database the legacy uses); change them, remove them or add your own. LREP does not score or pick: you compare them against the facts below, and the Architect chooses.</p></div>
+        <div class="flex flex-wrap gap-sm">
+          <!-- :174 only when harnessMissing > 0 -->
+          <button type="button" data-state="empty" class="inline-flex h-control-compact max-w-full items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">add</span><span class="truncate">Add the Harness Standard's candidates</span></button>
+          <!-- :175 hidden while adding -->
+          <button type="button" data-state="loaded chosen risk-register empty confirm post-error" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add candidate</button>
+        </div>
+      </div>
+      <div class="mt-sm grid gap-md md:grid-cols-2">
+        <!-- Candidate A, not chosen (:180-195) -->
+        <div class="rounded-lg border border-border bg-surface p-md" data-state="loaded editing risk-register confirm post-error">
+          <div class="flex items-start gap-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold">A</span>
+            <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Java 21 + Spring Boot</div><div class="text-body-sm text-text-muted">suggested by the Harness Standard · 2026-12-15 · 2/4 facts assessed</div></div>
+          </div>
+          <dl class="mt-sm grid grid-cols-[6rem_1fr] gap-x-sm gap-y-0.5 text-body-sm">
+            <dt class="text-text-muted">Front-end</dt><dd class="text-text">React 19 + Vite</dd>
+            <dt class="text-text-muted">Back-end</dt><dd class="text-text">Spring Boot 3.5 (Java 21)</dd>
+            <dt class="text-text-muted">Database</dt><dd class="text-text">PostgreSQL 16</dd>
+            <dt class="text-text-muted">Hosting</dt><dd class="text-text">Docker on the current servers</dd>
+          </dl>
+          <p class="mt-sm text-body-sm text-text-secondary">Same language as the legacy; the team maintains it today.</p>
+          <div class="mt-sm flex flex-wrap gap-sm">
+            <button type="button" disabled title="Assess the chosen candidate against every measured fact (2 not assessed: Database, Data)." class="inline-flex h-control-compact cursor-not-allowed items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse opacity-50"><span class="icon text-[16px]" aria-hidden="true">check</span>Choose this stack</button>
+            <button type="button" title="Record LREP's suggestion (with its reason) for every fact not assessed yet; change any of them in the table below" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">done_all</span>Use LREP's suggestions (1)</button>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Edit</button>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">delete</span>Remove</button>
+          </div>
+          <ul class="mt-xs list-disc pl-5 text-body-sm text-text-muted"><li>Assess the chosen candidate against every measured fact (2 not assessed: Database, Data).</li></ul>
+        </div>
+        <!-- Candidate A, chosen (:180,185,190) -->
+        <div class="rounded-lg border-2 border-success bg-surface p-md" data-state="chosen">
+          <div class="flex items-start gap-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold">A</span>
+            <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Java 21 + Spring Boot</div><div class="text-body-sm text-text-muted">suggested by the Harness Standard · 2026-12-15 · 4/4 facts assessed</div></div>
+            <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">chosen</span>
+          </div>
+          <dl class="mt-sm grid grid-cols-[6rem_1fr] gap-x-sm gap-y-0.5 text-body-sm">
+            <dt class="text-text-muted">Front-end</dt><dd class="text-text">React 19 + Vite</dd>
+            <dt class="text-text-muted">Back-end</dt><dd class="text-text">Spring Boot 3.5 (Java 21)</dd>
+            <dt class="text-text-muted">Database</dt><dd class="text-text">PostgreSQL 16</dd>
+            <dt class="text-text-muted">Hosting</dt><dd class="text-text">Docker on the current servers</dd>
+          </dl>
+          <p class="mt-sm text-body-sm text-text-secondary">Same language as the legacy; the team maintains it today.</p>
+          <div class="mt-sm flex flex-wrap gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Clear choice</button>
+          </div>
+        </div>
+        <!-- Candidate B -->
+        <div class="rounded-lg border border-border bg-surface p-md" data-state="loaded chosen editing risk-register confirm post-error">
+          <div class="flex items-start gap-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold">B</span>
+            <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">TypeScript + NestJS</div><div class="text-body-sm text-text-muted">suggested by the Harness Standard · 2026-12-15 · 3/4 facts assessed</div></div>
+          </div>
+          <dl class="mt-sm grid grid-cols-[6rem_1fr] gap-x-sm gap-y-0.5 text-body-sm">
+            <dt class="text-text-muted">Front-end</dt><dd class="text-text">React 19 + Vite</dd>
+            <dt class="text-text-muted">Back-end</dt><dd class="text-text">NestJS 11 (Node.js 22)</dd>
+            <dt class="text-text-muted">Database</dt><dd class="text-text">PostgreSQL 16</dd>
+            <dt class="text-text-muted">Hosting</dt><dd class="text-text">—</dd>
+          </dl>
+          <div class="mt-sm flex flex-wrap gap-sm">
+            <button type="button" disabled title="Assess the chosen candidate against every measured fact (1 not assessed: Data)." class="inline-flex h-control-compact cursor-not-allowed items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse opacity-50"><span class="icon text-[16px]" aria-hidden="true">check</span>Choose this stack</button>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Edit</button>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">delete</span>Remove</button>
+          </div>
+          <ul class="mt-xs list-disc pl-5 text-body-sm text-text-muted"><li>Assess the chosen candidate against every measured fact (1 not assessed: Data).</li></ul>
+        </div>
+        <!-- Add candidate form (CandidateForm :31-48, dashed card :199); sm:grid-cols-2 has no effect with the preset (spec §8) -->
+        <div class="rounded-lg border border-dashed border-border bg-surface p-md" data-state="editing">
+          <div class="space-y-sm">
+            <label class="block text-body-sm"><span class="text-text-muted">Name</span>
+              <input value="Java 21 + Spring Boot + MyBatis" placeholder="e.g. Next.js + Spring Boot" class="mt-1 w-full rounded border border-border bg-surface px-2 py-1 text-body-md"></label>
+            <div class="grid gap-sm">
+              <label class="block text-body-sm"><span class="text-text-muted">Front-end</span><input placeholder="Next.js 16" value="React 19 + Vite" class="mt-1 w-full rounded border border-border bg-surface px-2 py-1 text-body-md"></label>
+              <label class="block text-body-sm"><span class="text-text-muted">Back-end</span><input placeholder="Spring Boot 3.4" value="Spring Boot 3.5 + MyBatis" class="mt-1 w-full rounded border border-border bg-surface px-2 py-1 text-body-md"></label>
+              <label class="block text-body-sm"><span class="text-text-muted">Database</span><input placeholder="PostgreSQL 16" class="mt-1 w-full rounded border border-border bg-surface px-2 py-1 text-body-md"></label>
+              <label class="block text-body-sm"><span class="text-text-muted">Hosting</span><input placeholder="Docker on the current servers" class="mt-1 w-full rounded border border-border bg-surface px-2 py-1 text-body-md"></label>
+            </div>
+            <label class="block text-body-sm"><span class="text-text-muted">Notes (team skills, licences, constraints)</span>
+              <textarea rows="2" class="mt-1 w-full rounded border border-border bg-surface px-2 py-1 text-body-md"></textarea></label>
+            <div class="flex justify-end gap-sm">
+              <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+              <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">save</span>Add candidate</button>
+            </div>
+          </div>
+        </div>
+        <!-- Proposed by an agent (:200-212) -->
+        <div class="rounded-lg border border-dashed border-border bg-surface p-md md:col-span-2" data-state="loaded">
+          <div class="text-headline-sm text-text">Proposed by an agent</div>
+          <p class="text-body-sm text-text-secondary">From <code class="break-all font-mono text-mono-sm">docs/design/stack-proposal.json</code> (the reasoning is in the .md beside it). Taking one adds it here with its assessments, under your name; you check and change them, and the Architect chooses.</p>
+          <ul class="mt-sm space-y-xs">
+            <li class="flex flex-wrap items-center gap-sm text-body-sm">
+              <span class="min-w-0 flex-1 text-text">Kotlin + Spring Boot <span class="text-text-muted">· 4/4 facts assessed</span></span>
+              <button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Take as candidate</button>
+            </li>
+          </ul>
+        </div>
+        <!-- :213 no candidates -->
+        <div class="rounded-lg border border-border bg-surface p-md text-body-sm text-text-muted" data-state="empty">No candidates yet. Typical pairs: keep the legacy language and modernise, or move to the team's standard stack.</div>
+      </div>
+    </section>
+
+    <!-- ===== 2 · Compare against what the legacy measures: :217-236 ===== -->
+    <section aria-labelledby="facts-h">
+      <h2 id="facts-h" class="text-headline-md text-text">2 · Compare against what the legacy measures</h2>
+      <p class="text-body-sm text-text-secondary">Each row is measured from the analysis (source on the right). Click a cell to record how the candidate handles it: fits, risk or gap (risk and gap need a reason).</p>
+      <!-- scroll container made focusable in the rebuild (spec §8) -->
+      <div class="mt-sm overflow-x-auto rounded-lg border border-border bg-surface" tabindex="0" role="region" aria-label="Facts and assessments">
+        <table class="w-full min-w-[40rem] text-body-sm" data-state="loaded chosen editing risk-register confirm post-error">
+          <thead><tr class="border-b border-border bg-surface-muted text-left"><th class="px-sm py-1.5 font-semibold">Fact</th><th class="px-sm py-1.5 font-semibold">A · Java 21 + Spring Boot</th><th class="px-sm py-1.5 font-semibold">B · TypeScript + NestJS</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-border align-top">
+              <td class="max-w-[26rem] px-sm py-1.5"><span class="text-label-sm uppercase text-text-muted">Language</span><div class="text-text">Java 82%, JavaScript 18%</div><code class="font-mono text-mono-sm text-text-muted">mapping/analysis/profile.json</code></td>
+              <!-- AssessCell closed (:92-96) -->
+              <td class="px-sm py-1.5"><button type="button" title="Sample Lead · 2026-12-15" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">fits</span><span class="ml-1 text-text-secondary">Same language as the legacy</span></button></td>
+              <td class="px-sm py-1.5"><button type="button" title="Sample Lead · 2026-12-15" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">risk</span><span class="ml-1 text-text-secondary">Rules are rewritten in TypeScript</span></button></td>
+            </tr>
+            <tr class="border-b border-border align-top">
+              <td class="max-w-[26rem] px-sm py-1.5"><span class="text-label-sm uppercase text-text-muted">Database</span><div class="text-text">PostgreSQL (the legacy connects to it in 2 places)</div><div class="mt-0.5 text-body-sm text-text-secondary">Keep the engine unless a decision says otherwise.</div><code class="font-mono text-mono-sm text-text-muted">src/main/resources/application.properties:4</code></td>
+              <td class="px-sm py-1.5">
+                <!-- AssessCell open (:98-107) in the editing state; fit buttons get aria-pressed (spec §8) -->
+                <div data-state="editing" class="min-w-[14rem] space-y-1 rounded border border-border bg-surface p-1">
+                  <div class="flex gap-1" role="group" aria-label="Fit">
+                    <button type="button" aria-pressed="true" class="rounded border border-brand bg-brand/10 px-2 py-0.5 text-body-sm font-semibold">fits</button>
+                    <button type="button" aria-pressed="false" class="rounded border border-border px-2 py-0.5 text-body-sm">risk</button>
+                    <button type="button" aria-pressed="false" class="rounded border border-border px-2 py-0.5 text-body-sm">gap</button>
+                  </div>
+                  <input placeholder="note (optional)" aria-label="Assessment note" class="w-full rounded border border-border px-1 py-0.5 text-body-sm">
+                  <div class="flex gap-1">
+                    <button type="button" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Save</button>
+                    <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+                  </div>
+                </div>
+                <button type="button" data-state="loaded risk-register confirm post-error" title="Assess" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="text-text-muted">— assess</span></button>
+                <button type="button" data-state="chosen" title="Chosen stack: clear the choice to change it" class="w-full rounded px-1 py-0.5 text-left text-body-sm"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">fits</span><span class="ml-1 text-text-secondary">Same engine</span></button>
+                <!-- Suggest (:52-60): no assessment yet -->
+                <div class="mt-0.5 rounded border border-dashed border-border px-1 py-0.5 text-body-sm" data-state="loaded editing risk-register confirm post-error">
+                  <span class="text-text-muted">Suggested: </span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">fits</span> <span class="text-text-secondary">Same engine as the legacy</span>
+                  <div class="text-text-muted">The candidate keeps the database the legacy connects to; no data migration between engines.</div>
+                  <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">check</span>Use this</button>
+                </div>
+              </td>
+              <td class="px-sm py-1.5"><button type="button" title="Sample Lead · 2026-12-15" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">fits</span></button></td>
+            </tr>
+            <tr class="border-b border-border align-top">
+              <td class="max-w-[26rem] px-sm py-1.5"><span class="text-label-sm uppercase text-text-muted">Size</span><div class="text-text">48210 lines of code in 612 source files · 37 screens · 77 server routes · 41 tables</div><code class="font-mono text-mono-sm text-text-muted">mapping/analysis/inventory.json</code></td>
+              <td class="px-sm py-1.5"><button type="button" title="Sample Lead · 2026-12-15" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">fits</span></button></td>
+              <td class="px-sm py-1.5">
+                <button type="button" title="Sample Lead · 2026-12-15" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-danger-text">gap</span><span class="ml-1 text-text-secondary">No team capacity for a rewrite</span></button>
+                <!-- Suggest, assessment differs -->
+                <div class="mt-0.5 rounded border border-dashed border-border px-1 py-0.5 text-body-sm">
+                  <span class="text-text-muted">LREP would say: </span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">risk</span> <span class="text-text-secondary">A mid-size back-office</span>
+                  <div class="text-text-muted">Ordinary size for either stack; the rewrite cost comes from the language change.</div>
+                </div>
+              </td>
+            </tr>
+            <tr class="align-top">
+              <td class="max-w-[26rem] px-sm py-1.5"><span class="text-label-sm uppercase text-text-muted">Data</span><div class="text-text">Order number format — not answered yet</div><code class="font-mono text-mono-sm text-text-muted">docs/renewal/decisions/DEC-007.md</code></td>
+              <td class="px-sm py-1.5"><button type="button" title="Assess" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted" data-state="loaded editing risk-register confirm post-error"><span class="text-text-muted">— assess</span></button><button type="button" data-state="chosen" title="Chosen stack: clear the choice to change it" class="w-full rounded px-1 py-0.5 text-left text-body-sm"><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">risk</span><span class="ml-1 text-text-secondary">Waits on DEC-007</span></button><div class="mt-0.5 text-body-sm italic text-text-muted" data-state="loaded editing risk-register confirm post-error">no LREP rule: assess it yourself</div></td>
+              <td class="px-sm py-1.5"><button type="button" title="Assess" class="w-full rounded px-1 py-0.5 text-left text-body-sm hover:bg-surface-muted"><span class="text-text-muted">— assess</span></button><div class="mt-0.5 text-body-sm italic text-text-muted">no LREP rule: assess it yourself</div></td>
+            </tr>
+          </tbody>
+        </table>
+        <!-- empty: only the Fact column (:222) + :234 -->
+        <table class="w-full min-w-[40rem] text-body-sm" data-state="empty">
+          <thead><tr class="border-b border-border bg-surface-muted text-left"><th class="px-sm py-1.5 font-semibold">Fact</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-border align-top"><td class="max-w-[26rem] px-sm py-1.5"><span class="text-label-sm uppercase text-text-muted">Language</span><div class="text-text">Java 82%, JavaScript 18%</div><code class="font-mono text-mono-sm text-text-muted">mapping/analysis/profile.json</code></td></tr>
+            <tr class="align-top"><td class="max-w-[26rem] px-sm py-1.5"><span class="text-label-sm uppercase text-text-muted">Size</span><div class="text-text">48210 lines of code in 612 source files · 37 screens · 77 server routes · 41 tables</div><code class="font-mono text-mono-sm text-text-muted">mapping/analysis/inventory.json</code></td></tr>
+          </tbody>
+        </table>
+        <p class="p-sm text-body-sm text-text-muted" data-state="empty">Add candidates to fill the columns.</p>
+      </div>
+    </section>
+
+    <!-- ===== Decision brief: :62-86 (not shown without candidates, :238) ===== -->
+    <section aria-labelledby="brief-h" data-state="loaded chosen editing risk-register confirm post-error">
+      <h2 id="brief-h" class="text-headline-md text-text">Decision brief</h2>
+      <p class="text-body-sm text-text-secondary">Suggestions from the measured facts and the Harness Standard. They are not assessments until a person uses or changes them; the Architect scores the ADR dimensions and chooses (no AI decision on a stack, CQ3).</p>
+      <div class="mt-sm overflow-x-auto rounded-lg border border-border bg-surface" tabindex="0" role="region" aria-label="Decision brief">
+        <table class="w-full min-w-[40rem] text-body-sm">
+          <thead><tr class="border-b border-border bg-surface-muted text-left"><th class="px-sm py-1.5 font-semibold">ADR dimension (weight)</th><th class="px-sm py-1.5 font-semibold">A · Java 21 + Spring Boot</th><th class="px-sm py-1.5 font-semibold">B · TypeScript + NestJS</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-border align-top">
+              <td class="px-sm py-1.5 text-text">Measured facts <span class="text-text-muted">(your assessment, else the suggestion)</span></td>
+              <td class="px-sm py-1.5">
+                <div class="flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">3 fits</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">0 risk</span><span class="inline-flex items-center rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-danger-text">0 gap</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary" data-state="loaded editing risk-register confirm post-error">1 to assess</span></div>
+                <button type="button" data-state="loaded editing risk-register confirm post-error" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">done_all</span>Use suggestions not assessed yet</button>
+              </td>
+              <td class="px-sm py-1.5">
+                <div class="flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">1 fits</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">1 risk</span><span class="inline-flex items-center rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-danger-text">1 gap</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">1 to assess</span></div>
+                <div class="mt-0.5 text-text-muted">1 assessed differently from the suggestion</div>
+                <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">done_all</span>Use suggestions not assessed yet</button>
+              </td>
+            </tr>
+            <tr class="border-b border-border align-top"><td class="px-sm py-1.5 text-text">Team skill <span class="text-text-muted">(25%)</span></td><td class="px-sm py-1.5 text-text-secondary">Same language as the legacy (Java): the team that maintains it can read and review the new code.</td><td class="px-sm py-1.5 text-text-secondary">JavaScript/TypeScript: confirm the team's experience; the legacy is Java, so rules are rewritten, not moved.</td></tr>
+            <tr class="border-b border-border align-top"><td class="px-sm py-1.5 text-text">Ecosystem <span class="text-text-muted">(15%)</span></td><td class="px-sm py-1.5 text-text-secondary">JUnit, JaCoCo, ArchUnit, CodeQL java.</td><td class="px-sm py-1.5 text-text-secondary">Vitest, c8, dependency-cruiser, CodeQL javascript.</td></tr>
+            <tr class="border-b border-border align-top"><td class="px-sm py-1.5 text-text">Licence / cost <span class="text-text-muted">(15%)</span></td><td class="px-sm py-1.5 text-text-secondary">Apache-2.0, PostgreSQL licence. No licence cost.</td><td class="px-sm py-1.5 text-text-secondary">MIT, PostgreSQL licence. No licence cost.</td></tr>
+            <tr class="border-b border-border align-top"><td class="px-sm py-1.5 text-text">Performance <span class="text-text-muted">(15%)</span></td><td class="px-sm py-1.5 text-text-secondary">Not measured by LREP. Set the response-time targets in TEST-PLAN and measure in the pilot.</td><td class="px-sm py-1.5 text-text-secondary">Not measured by LREP. Set the response-time targets in TEST-PLAN and measure in the pilot.</td></tr>
+            <tr class="border-b border-border align-top"><td class="px-sm py-1.5 text-text">Security <span class="text-text-muted">(15%)</span></td><td class="px-sm py-1.5 text-text-secondary">Spring Security; CodeQL java and dependency scanning in the Harness gates.</td><td class="px-sm py-1.5 text-text-secondary">NestJS guards / Passport; CodeQL javascript and npm audit in the Harness gates.</td></tr>
+            <tr class="align-top"><td class="px-sm py-1.5 text-text">Operations / monitoring <span class="text-text-muted">(15%)</span></td><td class="px-sm py-1.5 text-text-secondary">Spring Boot Actuator health and metrics.</td><td class="px-sm py-1.5 text-text-secondary">A Node.js runtime on the servers; health and metrics via @nestjs/terminus.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-xs text-body-sm text-text-muted">Score these in the ADR's Decision section (the Harness template: a difference under 10% goes to the PM). The Architect chooses with "Choose this stack" above.</p>
+    </section>
+
+    <!-- ===== 3 · Build order: :240-251 ===== -->
+    <section aria-labelledby="order-h">
+      <h2 id="order-h" class="text-headline-md text-text">3 · Build order</h2>
+      <p class="text-body-sm text-text-secondary">One menu group at a time, first to last. It sets the order of DEV-PLAN and the parity cases in TEST-PLAN.</p>
+      <div class="mt-sm rounded-lg border border-border bg-surface"><ol class="divide-y divide-border">
+        <li class="flex flex-wrap items-center gap-sm px-md py-1.5 text-body-md">
+          <span class="w-6 font-mono text-mono-sm text-text-muted">1</span><span class="min-w-0 flex-1 text-text">Customers <code class="font-mono text-mono-sm text-text-muted">customers</code></span>
+          <button type="button" disabled class="inline-flex h-control-compact cursor-not-allowed items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary opacity-50"><span class="icon text-[16px]" aria-hidden="true">arrow_upward</span>Up</button>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_downward</span>Down</button>
+        </li>
+        <li class="flex flex-wrap items-center gap-sm px-md py-1.5 text-body-md">
+          <span class="w-6 font-mono text-mono-sm text-text-muted">2</span><span class="min-w-0 flex-1 text-text">Orders <code class="font-mono text-mono-sm text-text-muted">orders</code></span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_upward</span>Up</button>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_downward</span>Down</button>
+        </li>
+        <li class="flex flex-wrap items-center gap-sm px-md py-1.5 text-body-md">
+          <span class="w-6 font-mono text-mono-sm text-text-muted">3</span><span class="min-w-0 flex-1 text-text">Payments <code class="font-mono text-mono-sm text-text-muted">payments</code></span>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_upward</span>Up</button>
+          <button type="button" disabled class="inline-flex h-control-compact cursor-not-allowed items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary opacity-50"><span class="icon text-[16px]" aria-hidden="true">arrow_downward</span>Down</button>
+        </li>
+      </ol></div>
+    </section>
+
+    <!-- ===== 4 · Design documents: :253-272 ===== -->
+    <section aria-labelledby="docs-h">
+      <h2 id="docs-h" class="text-headline-md text-text">4 · Design documents</h2>
+      <p class="text-body-sm text-text-secondary">LREP keeps the measured part current<span data-state="chosen"> (chosen: Java 21 + Spring Boot)</span>. Write the sections marked required; add any others you need. Tabs marked G2 are what PM and architect sign; the overview and the risk register stay living documents during the build.</p>
+      <!-- :256-262 tabs (aria-controls + tabpanel added in the rebuild, spec §8) -->
+      <div role="tablist" aria-label="Design documents" class="mt-sm flex flex-wrap gap-xs border-b border-border">
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="true" data-state="loaded chosen editing empty confirm post-error" class="-mb-px border-b-2 border-brand px-md py-sm text-body-md font-semibold text-text">ADR-001 Tech stack <span class="font-mono text-mono-sm text-text-muted">G2</span> <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">1 to write</span></button>
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="false" data-state="risk-register" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">ADR-001 Tech stack <span class="font-mono text-mono-sm text-text-muted">G2</span> <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">1 to write</span></button>
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="false" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">DEV-PLAN <span class="font-mono text-mono-sm text-text-muted">G2</span> <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">1 to write</span></button>
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="false" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">TEST-PLAN <span class="font-mono text-mono-sm text-text-muted">G2</span> <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">1 to write</span></button>
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="false" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Architecture overview <span class="icon align-middle text-[16px] text-success" aria-label="all required sections written">check_circle</span></button>
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="false" data-state="loaded chosen editing empty confirm post-error" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Risk register <span class="icon align-middle text-[16px] text-success" aria-label="all required sections written">check_circle</span></button>
+        <button role="tab" type="button" aria-controls="doc-panel" aria-selected="true" data-state="risk-register" class="-mb-px border-b-2 border-brand px-md py-sm text-body-md font-semibold text-text">Risk register <span class="icon align-middle text-[16px] text-success" aria-label="all required sections written">check_circle</span></button>
+      </div>
+
+      <div id="doc-panel" role="tabpanel" class="mt-md">
+        <!-- ADR tab (:265, :269) -->
+        <div data-state="loaded chosen editing empty confirm post-error">
+          <div class="mb-sm flex flex-wrap items-center gap-sm text-body-sm text-text-muted">
+            <button type="button" class="inline-flex h-control-compact max-w-full items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">edit_note</span><span class="truncate">Fill empty sections with drafts</span></button>
+            <code class="break-all font-mono text-mono-sm">docs/design/adr/ADR-001-tech-stack.md</code>
+            <a href="/api/files?path=docs%2Fdesign%2Fadr%2FADR-001-tech-stack.md" download class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">download</span>.md</a>
+          </div>
+          <div class="space-y-md">
+            <!-- DocSections measured block (:43-50; aria-expanded added in the rebuild) -->
+            <div class="rounded-lg border border-l-4 border-border border-l-info bg-surface">
+              <button type="button" aria-expanded="true" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+                <span class="icon text-[16px] text-action" aria-hidden="true">lock</span><span class="text-label-md text-text">Refreshed by LREP</span><span class="text-body-sm text-text-muted">— change the inputs, not this text</span>
+                <span class="icon ml-auto text-[20px]" aria-hidden="true">expand_less</span>
+              </button>
+              <div class="border-t border-border px-md py-sm">
+                <div class="md text-body-md text-text-secondary">
+                  <h3 class="mb-xs mt-sm text-headline-md text-text">Candidates</h3>
+                  <ul class="my-sm list-disc space-y-1 pl-6"><li><strong class="font-semibold text-text">A · Java 21 + Spring Boot</strong>: React 19 + Vite / Spring Boot 3.5 / PostgreSQL 16</li><li><strong class="font-semibold text-text">B · TypeScript + NestJS</strong>: React 19 + Vite / NestJS 11 / PostgreSQL 16</li></ul>
+                  <p class="my-sm leading-relaxed">Measured facts: 4 · build order: customers, orders, payments.</p>
+                </div>
+              </div>
+            </div>
+            <!-- Section "Decision": required, empty (:52-83) -->
+            <div>
+              <div class="rounded-lg border border-l-4 border-border border-l-warning bg-surface p-md">
+                <div data-state="loaded chosen empty confirm post-error">
+                  <div class="flex flex-wrap items-center gap-sm">
+                    <h3 class="text-headline-sm text-text">Decision</h3>
+                    <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">required · not written</span>
+                    <span class="ml-auto flex gap-xs"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Write</button></span>
+                  </div>
+                  <div class="mt-xs"><p class="text-body-sm italic text-text-muted">Why this candidate: the deciding facts and trade-offs, in a few sentences.</p></div>
+                  <!-- LREP draft (:78-83) -->
+                  <div class="mt-sm rounded border border-dashed border-border p-sm">
+                    <div class="flex flex-wrap items-center gap-sm"><span class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">LREP draft</span><span class="flex-1 text-body-sm text-text-muted">From the chosen stack and the assessments.</span>
+                      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">edit</span>Use this draft</button></div>
+                    <div class="mt-xs max-h-56 overflow-auto text-body-sm opacity-80"><div class="md text-body-md text-text-secondary"><p class="my-sm leading-relaxed">Candidate A keeps the legacy's language and database; every measured fact fits. B would rewrite every rule in TypeScript.</p></div></div>
+                  </div>
+                </div>
+                <!-- editor (:57-66) -->
+                <div data-state="editing">
+                  <input value="Decision" disabled aria-label="Heading" class="w-full rounded border border-border bg-surface px-2 py-1 text-headline-sm disabled:opacity-70">
+                  <p class="mt-xs text-body-sm text-text-muted">Why this candidate: the deciding facts and trade-offs, in a few sentences.</p>
+                  <textarea rows="6" aria-label="Decision text" class="mt-sm w-full rounded border border-border bg-surface p-sm font-mono text-mono-sm">Candidate A keeps the legacy's language and database; every measured fact fits. B would rewrite every rule in TypeScript.</textarea>
+                  <div class="mt-sm flex flex-wrap justify-end gap-sm">
+                    <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+                    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">save</span>Save section</button>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="mx-auto mt-1 flex items-center gap-1 rounded px-2 text-body-sm text-text-secondary hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add a section here</button>
+            </div>
+            <!-- Section "Consequences": required, written -->
+            <div>
+              <div class="rounded-lg border border-border bg-surface p-md">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <h3 class="text-headline-sm text-text">Consequences</h3>
+                  <span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">required</span>
+                  <span class="ml-auto flex gap-xs"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Edit</button></span>
+                </div>
+                <div class="mt-xs"><div class="md text-body-md text-text-secondary"><p class="my-sm leading-relaxed">The team reviews ports method by method. The front-end moves to React; screens are redrawn from the accepted designs.</p></div></div>
+              </div>
+              <button type="button" class="mx-auto mt-1 flex items-center gap-1 rounded px-2 text-body-sm text-text-secondary hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add a section here</button>
+            </div>
+            <!-- Optional section: Delete allowed (:74) -->
+            <div>
+              <div class="rounded-lg border border-border bg-surface p-md">
+                <div class="flex flex-wrap items-center gap-sm">
+                  <h3 class="text-headline-sm text-text">Alternatives not taken</h3>
+                  <span class="ml-auto flex gap-xs">
+                    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Edit</button>
+                    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">delete</span>Delete</button>
+                  </span>
+                </div>
+                <div class="mt-xs"><div class="md text-body-md text-text-secondary"><p class="my-sm leading-relaxed">Kotlin was considered; the team has no Kotlin experience.</p></div></div>
+              </div>
+              <button type="button" class="mx-auto mt-1 flex items-center gap-1 rounded px-2 text-body-sm text-text-secondary hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add a section here</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Risk register tab (:266-268; RiskRegister.tsx:40-89) -->
+        <div data-state="risk-register">
+          <div class="mb-sm flex flex-wrap items-center gap-sm text-body-sm text-text-muted">
+            <code class="break-all font-mono text-mono-sm">docs/design/risk-register.md</code>
+            <a href="/api/files?path=docs%2Fdesign%2Frisk-register.md" download class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">download</span>.md</a>
+          </div>
+          <div class="space-y-md">
+            <div class="rounded-lg border border-l-4 border-border border-l-info bg-surface">
+              <div class="flex flex-wrap items-center gap-sm px-md py-sm"><span class="icon text-[16px] text-action" aria-hidden="true">lock</span><span class="text-label-md text-text">Risks LREP can see in the workspace</span><span class="text-body-sm text-text-muted">— from open decisions, the stack assessment, contracts, parity and the Epic citations</span></div>
+              <ul class="divide-y divide-border border-t border-border">
+                <li class="flex flex-wrap items-center gap-sm px-md py-1.5 text-body-sm">
+                  <span class="min-w-[16rem] flex-1 text-text">Order number format is not decided (DEC-007)</span>
+                  <code class="font-mono text-mono-sm text-text-muted">decision:DEC-007</code>
+                  <span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">in register as RISK-001</span>
+                </li>
+                <li class="flex flex-wrap items-center gap-sm px-md py-1.5 text-body-sm">
+                  <span class="min-w-[16rem] flex-1 text-text">Candidate B: no team capacity for a rewrite (gap)</span>
+                  <code class="font-mono text-mono-sm text-text-muted">stack:B:size</code>
+                  <button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add to register</button>
+                </li>
+              </ul>
+            </div>
+            <div class="rounded-lg border border-border bg-surface">
+              <div class="flex flex-wrap items-center gap-sm border-b border-border px-md py-sm">
+                <h3 class="text-headline-sm text-text">Register</h3>
+                <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">2 risks · 1 with owner and mitigation</span>
+                <span class="text-body-sm text-text-muted">Harness Standard: at least 10</span>
+                <button type="button" class="ml-auto inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add a risk</button>
+              </div>
+              <ul class="divide-y divide-border">
+                <li class="px-md py-sm">
+                  <div class="flex flex-wrap items-start gap-sm text-body-sm">
+                    <span class="w-20 font-mono text-mono-sm font-semibold text-text">RISK-001</span>
+                    <div class="min-w-[16rem] flex-1">
+                      <div class="text-text">Order number format is not decided (DEC-007)</div>
+                      <div class="mt-0.5 text-text-secondary">Mitigation: PM answers DEC-007 before the orders build starts · Owner: Sample Lead<code class="ml-sm font-mono text-mono-sm text-text-muted">decision:DEC-007</code></div>
+                    </div>
+                    <span class="flex flex-wrap items-center gap-xs">
+                      <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">L: medium</span>
+                      <span class="inline-flex items-center rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-danger-text">I: high</span>
+                      <span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">open</span>
+                      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Edit</button>
+                    </span>
+                  </div>
+                </li>
+                <li class="px-md py-sm">
+                  <!-- RowEditor (:12-31); visible labels name the selects (spec §8) -->
+                  <div class="space-y-sm rounded border border-border bg-surface-muted p-sm">
+                    <textarea aria-label="Risk" rows="2" placeholder="What could go wrong, and what it would cause" class="w-full rounded border border-border bg-surface px-2 py-1 text-body-sm">Key people are shared with another project in Q1</textarea>
+                    <div class="flex flex-wrap items-center gap-sm text-body-sm">
+                      <label class="flex items-center gap-1"><span class="text-text-muted">Likelihood</span><select class="rounded border border-border bg-surface px-2 py-1 text-body-sm"><option value="">—</option><option>low</option><option selected>medium</option><option>high</option></select></label>
+                      <label class="flex items-center gap-1"><span class="text-text-muted">Impact</span><select class="rounded border border-border bg-surface px-2 py-1 text-body-sm"><option value="">—</option><option>low</option><option selected>medium</option><option>high</option></select></label>
+                      <label class="flex items-center gap-1"><span class="text-text-muted">Status</span><select class="rounded border border-border bg-surface px-2 py-1 text-body-sm"><option selected>open</option><option>mitigating</option><option>accepted</option><option>closed</option></select></label>
+                      <input aria-label="Owner" placeholder="Owner" class="w-40 max-w-full rounded border border-border bg-surface px-2 py-1 text-body-sm">
+                    </div>
+                    <input aria-label="Mitigation" placeholder="Mitigation: what you will do, and by when" class="w-full rounded border border-border bg-surface px-2 py-1 text-body-sm">
+                    <div class="flex justify-end gap-sm">
+                      <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+                      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">save</span>Save risk</button>
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Confirm dialog D1: DesignWorkbench.tsx:163 (window.confirm in the legacy; same text, accessible modal allowed) -->
+<div data-state="confirm" class="fixed inset-0 z-modal flex items-center justify-center bg-scrim p-lg">
+  <div role="dialog" aria-modal="true" aria-labelledby="dlg-drafts" class="w-full max-w-md rounded-lg border border-border bg-surface p-lg shadow-modal">
+    <p id="dlg-drafts" class="text-body-md text-text-secondary">Fill every empty section of the design documents with LREP's drafts? They become your text: read and change them before signing G2.</p>
+    <div class="mt-lg flex justify-end gap-sm">
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Cancel</button>
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: src/components/common/NoWorkspace.tsx:5-13 ===== -->
+<div class="mx-auto max-w-2xl p-margin" data-state="no-workspace">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

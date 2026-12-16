@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen designs · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+<!--
+  Buttons follow src/components/ui/Button.tsx:9-21,33 (compact). The legacy buttons are whitespace-nowrap; below md the mock
+  lets the label wrap (auto height) so long labels fit at 375 px (spec §8). The preset has no `sm` breakpoint.
+-->
+</head>
+<body data-active="screens" data-states="loaded,not-confirmed,no-workspace,loading,error,view,view-no-design,view-error,style,flow,prototype">
+<main id="main">
+
+<!-- ===================== LIST — src/app/(app)/screens/page.tsx:35-105 ===================== -->
+<div class="mx-auto max-w-6xl p-margin" data-state="loaded not-confirmed">
+  <p class="text-label-sm uppercase text-text-muted">Design</p>
+  <!-- page.tsx:38 (links only when the groups are confirmed) -->
+  <div class="mt-xs flex flex-wrap items-center gap-sm">
+    <h1 class="text-headline-xl text-text">Screen designs</h1>
+    <a href="#flow" data-state="loaded" class="inline-flex items-center gap-1 rounded bg-brand px-sm py-1 text-body-sm font-semibold text-text-inverse hover:opacity-90 md:ml-auto">Flow map: link screens →</a>
+    <a href="#prototype" data-state="loaded" class="inline-flex items-center gap-1 rounded border border-border-strong px-sm py-1 text-body-sm text-action hover:bg-surface-muted">Common design &amp; mockup prototype →</a>
+  </div>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">See every renewed screen before it is built: the agent draws it from the legacy screen, you ask for changes and accept it. The Design sign-off (G2) needs every screen in scope accepted.</p>
+
+  <!-- not confirmed: page.tsx:40 -->
+  <div data-state="not-confirmed" class="mt-lg max-w-2xl rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">Confirm the menu groups and choose the renewal scope first; each screen of the groups in scope gets its design here.</p>
+    <a href="/menu-groups" class="mt-sm inline-block text-action hover:underline">Menu groups →</a>
+  </div>
+
+  <div data-state="loaded">
+    <!-- Step 1 card: page.tsx:42-51 (data-testid="style-step") -->
+    <div class="mt-lg flex flex-wrap items-center gap-md rounded-lg border border-border border-l-4 border-l-success bg-surface p-md">
+      <div class="min-w-[16rem] flex-1">
+        <div class="text-headline-sm text-text">Step 1 · Style &amp; sample pages <span class="text-success-text">— accepted by Sample Lead on 2026-12-10</span></div>
+        <p class="text-body-sm text-text-secondary">Every screen is drawn from the accepted sample of its page type (public, system, common layout, popup, general, list).</p>
+      </div>
+      <a href="#style" class="inline-flex items-center gap-1 rounded border border-border-strong px-md py-sm text-body-md font-semibold text-action hover:bg-surface-muted">Change the style →</a>
+      <div class="w-full text-body-sm text-text-secondary">A style change shows on every design at once and accepted designs stay accepted. To also move every design to the samples' layout, redraw them all in one go, then accept them all.
+        <!-- BulkScreenActions.tsx:20-42 -->
+        <div class="mt-sm flex flex-wrap items-center gap-sm">
+          <button type="button" title="One agent run per screen, a few at a time; each keeps every element and only changes the layout. The current design is kept as a version." class="inline-flex min-h-[32px] max-w-full items-center gap-1.5 whitespace-normal rounded border border-border-strong bg-surface px-3 py-1 text-left text-body-sm font-semibold text-text hover:bg-surface-muted md:h-control-compact md:whitespace-nowrap md:py-0"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Redraw all 9 screens from the samples</button>
+          <button type="button" class="inline-flex min-h-[32px] max-w-full items-center gap-1.5 whitespace-normal rounded border border-brand bg-brand px-3 py-1 text-left text-body-sm font-semibold text-text-inverse hover:bg-brand-container md:h-control-compact md:whitespace-nowrap md:py-0"><span class="icon text-[16px]" aria-hidden="true">done_all</span>Accept all 3 that pass the check</button>
+          <!-- queue line: BulkScreenActions.tsx:33-39 (queued from resumeScreenQueue, page.tsx:30) -->
+          <span class="inline-flex flex-wrap items-center gap-xs text-body-sm text-text-secondary">1 screen waiting to start (a few at a time)
+            <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Start now</button>
+            <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Stop the waiting ones</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modern style card: page.tsx:52-57; ModernStyleButton.tsx:15-25 -->
+    <div class="mt-lg max-w-4xl rounded-lg border border-border border-l-4 border-l-info bg-surface p-md">
+      <p class="text-body-md text-text">The designs use LREP’s first, plain shared style. LREP has a modern style (cards, filter panels, chips, icons, empty states) and screen patterns the agent builds from.</p>
+      <p class="mt-xs text-body-sm text-text-secondary">Switching changes the look of every design at once; the style before is kept beside it, and accepted designs stay accepted. Then ask the agent to redraw a screen to use the new patterns fully.</p>
+      <div class="mt-sm flex flex-wrap items-center gap-sm">
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">web</span>Use the modern style</button>
+      </div>
+    </div>
+
+    <!-- Counts line: page.tsx:59-69 -->
+    <div class="mt-lg flex flex-wrap items-center gap-sm text-body-sm text-text-secondary">
+      <span class="font-semibold text-text">4/12 accepted</span>
+      <span aria-hidden="true">·</span><span class="font-semibold text-action-hover">1 drawing now</span>
+      <span aria-hidden="true">·</span><span>1 waiting</span>
+      <span aria-hidden="true">·</span><span>2 to review</span>
+      <span aria-hidden="true">·</span><span>1 changed after acceptance</span>
+      <span aria-hidden="true">·</span><span>5 without a design</span>
+      <span class="md:ml-auto">Only the menu groups in the renewal scope (<a href="/menu-groups" class="text-action underline">scope</a>).</span>
+    </div>
+
+    <!-- Groups: page.tsx:70-103 -->
+    <div class="mt-md space-y-lg">
+      <section aria-labelledby="g-orders">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="icon text-[20px] text-brand" aria-hidden="true">web</span>
+          <h2 id="g-orders" class="text-headline-sm text-text">Orders</h2>
+          <span class="font-mono text-mono-sm text-text-muted">orders · JOB-001 · 5 screens</span>
+          <!-- DesignGroupButton.tsx:27-39 -->
+          <span class="inline-flex flex-col items-end gap-1 md:ml-auto">
+            <span class="inline-flex flex-wrap items-center justify-end gap-xs">
+              <span class="text-body-sm text-text-secondary">1 drawing now · 1 waiting</span>
+              <button type="button" title="One agent run per screen, 3 at a time; each may write only its own design" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Design 1 screen with agent</button>
+              <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Stop the waiting ones</button>
+            </span>
+          </span>
+        </div>
+        <div class="mt-sm overflow-hidden rounded-lg border border-border bg-surface">
+          <ul class="divide-y divide-border">
+            <!-- row: page.tsx:84-95; badges state.ts:2-7 -->
+            <li><a href="#view" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/orders/list</span>
+              <span class="font-mono text-mono-sm text-text-muted">orders/orders-list.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">accepted</span>
+              <span class="text-body-sm text-text-muted">by Sample Lead · 2026-12-12</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+            <li><a href="#view" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/orders/detail</span>
+              <span class="font-mono text-mono-sm text-text-muted">orders/orders-detail.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">to review</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+            <li><a href="#view" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/orders/edit</span>
+              <span class="font-mono text-mono-sm text-text-muted">orders/orders-edit.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">changed — accept again</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+            <li><a href="#view-no-design" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/orders/refund</span>
+              <span class="font-mono text-mono-sm text-text-muted">orders/orders-refund.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-action bg-action px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-inverse">drawing…</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+            <li><a href="#view-no-design" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/orders/print</span>
+              <span class="font-mono text-mono-sm text-text-muted">orders/orders-print.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">waiting to be drawn</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="g-customers">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="icon text-[20px] text-brand" aria-hidden="true">web</span>
+          <h2 id="g-customers" class="text-headline-sm text-text">Customers</h2>
+          <span class="font-mono text-mono-sm text-text-muted">customers · JOB-002 · 2 screens</span>
+          <span class="inline-flex flex-col items-end gap-1 md:ml-auto">
+            <button type="button" title="One agent run per screen, 3 at a time; each may write only its own design" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Design 2 screens with agent</button>
+          </span>
+        </div>
+        <div class="mt-sm overflow-hidden rounded-lg border border-border bg-surface">
+          <ul class="divide-y divide-border">
+            <li><a href="#view-no-design" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/customers/list</span>
+              <span class="font-mono text-mono-sm text-text-muted">customers/customers-list.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">no design</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+            <li><a href="#view-no-design" class="flex flex-wrap items-center gap-sm px-md py-2 hover:bg-surface-muted">
+              <span class="min-w-0 flex-1 basis-48 break-all font-mono text-mono-sm text-text">/customers/detail</span>
+              <span class="font-mono text-mono-sm text-text-muted">customers/customers-detail.html</span>
+              <span class="inline-flex shrink-0 items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">no design</span>
+              <span class="icon text-[20px] text-text-muted" aria-hidden="true">chevron_right</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- group without screens: page.tsx:81 -->
+      <section aria-labelledby="g-batch">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="icon text-[20px] text-brand" aria-hidden="true">web</span>
+          <h2 id="g-batch" class="text-headline-sm text-text">Nightly batch</h2>
+          <span class="font-mono text-mono-sm text-text-muted">batch · 0 screens</span>
+        </div>
+        <p class="mt-xs text-body-sm text-text-muted">This group has no screens (server routes only).</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== VIEW — src/app/(app)/screens/view/page.tsx:27; ScreenWorkbench.tsx:116-269 ===================== -->
+<div class="mx-auto max-w-[96rem] p-margin" data-state="view view-no-design">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-text-muted"><a href="#loaded" class="text-action hover:underline">Screen designs</a> / <a href="#loaded" class="text-action hover:underline">Orders</a></nav>
+  <div class="mt-xs flex flex-wrap items-center gap-sm">
+    <h1 class="break-all font-mono text-headline-md text-text" data-state="view">/orders/detail</h1>
+    <h1 class="break-all font-mono text-headline-md text-text" data-state="view-no-design">/orders/print</h1>
+    <span data-state="view" class="inline-flex shrink-0 items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">to review</span>
+    <span data-state="view-no-design" class="inline-flex shrink-0 items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">no design</span>
+    <span class="font-mono text-mono-sm text-text-muted md:ml-auto" data-state="view">orders/orders-detail.html</span>
+    <span class="font-mono text-mono-sm text-text-muted md:ml-auto" data-state="view-no-design">orders/orders-print.html</span>
+    <!-- ScreenStepper: ScreenNavigator.tsx:39-43 (role="group" added, spec §8) -->
+    <div class="flex items-center gap-xs" role="group" aria-label="Other screens">
+      <a href="#view" title="/orders/list (Alt+←)" class="inline-flex items-center gap-1 rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">chevron_left</span>Previous</a>
+      <span class="text-body-sm text-text-muted">2 / 12</span>
+      <a href="#view" title="/orders/edit (Alt+→)" class="inline-flex items-center gap-1 rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Next<span class="icon text-[16px]" aria-hidden="true">chevron_right</span></a>
+    </div>
+  </div>
+
+  <div class="mt-md grid gap-md min-[1180px]:grid-cols-[minmax(0,1fr)_24rem]">
+    <!-- the screen: ScreenWorkbench.tsx:130-174 -->
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-sm">
+        <div class="inline-flex rounded border border-border-strong" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" class="bg-action px-sm py-1 text-body-sm text-text-inverse">New design</button>
+          <button type="button" aria-pressed="false" title="The legacy screen drawn from its code (no app running): compare it with the new design" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text">Legacy screen</button>
+          <button type="button" aria-pressed="false" disabled title="Compare the built screen with the design first (panel Built screen)" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text-muted">Built vs design</button>
+        </div>
+        <div class="inline-flex rounded border border-border-strong" role="group" aria-label="Device width">
+          <button type="button" aria-pressed="true" class="bg-surface-muted px-sm py-1 text-body-sm font-semibold text-text">Desktop <span class="text-text-muted">1280</span></button>
+          <button type="button" aria-pressed="false" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text-secondary">Tablet <span class="text-text-muted">768</span></button>
+          <button type="button" aria-pressed="false" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text-secondary">Mobile <span class="text-text-muted">390</span></button>
+        </div>
+        <button type="button" data-state="view" aria-pressed="false" title="The designer's evidence and notes (file:line, defaults, questions): hidden on the screen itself" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text-secondary">Show notes</button>
+        <a href="#view" data-state="view" class="inline-flex items-center gap-1 text-body-sm text-action hover:underline md:ml-auto">Open in new tab <span class="icon text-[16px]" aria-hidden="true">open_in_new</span></a>
+      </div>
+      <div class="mt-sm overflow-hidden rounded border border-border bg-surface-muted">
+        <!-- design frame: ScreenWorkbench.tsx:164-170 (sandbox="allow-scripts", src /api/screens/render?path=…). Drawn here as a static sample. -->
+        <div data-state="view" role="img" aria-label="Design of /orders/detail (sandboxed frame in the product)" class="m-sm rounded border border-border bg-white p-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm border-b border-border pb-sm"><span class="text-headline-sm text-text">Order ORD-1042</span><span class="rounded bg-surface-strong px-2 py-0.5 text-body-sm text-text-secondary">Shipped</span></div>
+          <dl class="mt-sm grid grid-cols-1 gap-x-lg gap-y-1 text-body-sm md:grid-cols-2">
+            <div><dt class="inline text-text-muted">Customer: </dt><dd class="inline text-text">Sample Customer</dd></div>
+            <div><dt class="inline text-text-muted">Ordered: </dt><dd class="inline text-text">2026-12-01</dd></div>
+            <div><dt class="inline text-text-muted">Total: </dt><dd class="inline text-text">120.00</dd></div>
+            <div class="outline outline-[3px] outline-warning"><dt class="inline text-text-muted">Delivery note: </dt><dd class="inline text-text">Leave at the door</dd></div>
+          </dl>
+          <div class="mt-md flex flex-wrap gap-xs"><span class="rounded border border-border px-2 py-1 text-body-sm">Back to list</span><span class="rounded bg-brand px-2 py-1 text-body-sm text-text-inverse">Print</span></div>
+        </div>
+        <!-- no design: ScreenWorkbench.tsx:156-162 -->
+        <div data-state="view-no-design" class="flex min-h-[28rem] flex-col items-center justify-center gap-sm p-lg text-center">
+          <span class="icon text-[24px] text-brand" aria-hidden="true">web</span>
+          <p class="max-w-md text-body-md text-text-secondary">No design yet. The agent reads the legacy screen (14 elements to show, listed under <em>Mapping</em>) and draws it with the shared style.</p>
+          <button type="button" class="inline-flex min-h-[32px] max-w-full items-center gap-1.5 whitespace-normal rounded border border-brand bg-brand px-3 py-1 text-body-sm font-semibold text-text-inverse hover:bg-brand-container md:whitespace-nowrap"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Draw this screen with the agent</button>
+        </div>
+      </div>
+      <p data-state="view" class="mt-xs text-body-sm text-text-muted">Click an element in the design to name it in your change request. Mockup only: no real data, nothing is saved.</p>
+    </div>
+
+    <!-- side: ScreenWorkbench.tsx:177-265 -->
+    <div class="min-w-0 space-y-md">
+      <div class="rounded-lg border border-border bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <div class="min-w-0 flex-1">
+            <div class="text-body-md font-semibold text-text" data-state="view">13/14 legacy elements shown · 1 dropped · 1 new</div>
+            <div class="text-body-sm text-text-muted" data-state="view">Review it: answer what changed, then accept (panel Review).</div>
+            <div class="text-body-md font-semibold text-text" data-state="view-no-design">No design yet</div>
+            <div class="text-body-sm text-text-muted" data-state="view-no-design">Draw it first.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-xs" role="group" aria-label="Panel">
+        <button type="button" aria-pressed="true" class="rounded border border-action bg-action px-sm py-1 text-body-sm text-text-inverse">Review</button>
+        <button type="button" aria-pressed="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Ask for changes</button>
+        <button type="button" aria-pressed="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Check</button>
+        <button type="button" aria-pressed="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted"><span data-state="view">Versions 2</span><span data-state="view-no-design">Versions 0</span></button>
+        <button type="button" aria-pressed="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Built screen</button>
+      </div>
+
+      <!-- Panel Review: MappingPanel.tsx:80-131 -->
+      <div data-state="view" class="space-y-md rounded-lg border border-border bg-surface p-md">
+        <p class="flex items-start gap-xs rounded bg-brand-tint px-sm py-xs text-body-md text-text"><span class="icon text-[16px] text-brand" aria-hidden="true">arrow_forward</span><span><b>Next:</b> Answer 1 change below: OK or Not OK.</span></p>
+        <ol class="space-y-md">
+          <li class="flex gap-sm">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-label-md font-semibold text-text-inverse">1</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-headline-sm text-text">What changed from the legacy screen (1/2 answered)</div>
+              <p class="text-body-sm text-text-secondary">For each: OK if the change is right, Not OK if it is not (say what it should be).</p>
+              <ul class="mt-xs space-y-xs">
+                <li class="rounded border border-success-border px-sm py-2 text-body-sm">
+                  <button type="button" disabled class="block w-full text-left disabled:cursor-default"><b>Removed</b> the field <b>“Fax”</b><span class="block text-text-secondary">Reason: DEC-012 (no longer used)</span></button>
+                  <div class="mt-xs flex flex-wrap gap-xs">
+                    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse"><span class="icon text-[16px]" aria-hidden="true">check</span>OK ✓</button>
+                    <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">Not OK</button>
+                  </div>
+                </li>
+                <li class="rounded border border-border px-sm py-2 text-body-sm ring-2 ring-warning">
+                  <button type="button" class="block w-full text-left"><b>Added</b> <b>“Delivery note”</b><span class="block text-text-secondary">Because of REQ-F-ORD-004</span></button>
+                  <div class="mt-xs flex flex-wrap gap-xs">
+                    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">check</span>OK</button>
+                    <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">Not OK</button>
+                  </div>
+                  <!-- Not OK input: MappingPanel.tsx:62-67 -->
+                  <div class="mt-xs flex gap-xs">
+                    <input placeholder="What should it be instead?" aria-label="What is wrong" class="h-control-compact min-w-0 flex-1 rounded border border-border-strong bg-surface px-sm text-body-sm">
+                    <button type="button" disabled class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse disabled:opacity-50">Save</button>
+                    <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary">Cancel</button>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li class="flex gap-sm">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-label-md font-semibold text-text-muted">2</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-headline-sm text-text">Fix what is wrong</div>
+              <p class="text-body-sm text-text-secondary">Nothing to fix.</p>
+            </div>
+          </li>
+          <li class="flex gap-sm">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-label-md font-semibold text-text-muted">3</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-headline-sm text-text">Accept the design</div>
+              <button type="button" disabled class="mt-xs inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse disabled:cursor-not-allowed disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">how_to_reg</span>Accept design</button>
+            </div>
+          </li>
+        </ol>
+        <details class="rounded border border-border px-sm py-xs">
+          <summary class="cursor-pointer text-body-sm text-text-secondary">12 elements kept as on the legacy screen (no answer needed; click one to see it on the design)</summary>
+          <ul class="mt-xs space-y-xs">
+            <li class="rounded border border-border px-sm py-2 text-body-sm"><button type="button" class="block w-full text-left"><span class="text-text-muted">field</span> <b>“Customer”</b> → <span class="text-text-muted">same</span></button><button type="button" class="mt-0.5 text-body-sm text-action hover:underline">Not OK?</button></li>
+          </ul>
+        </details>
+      </div>
+      <div data-state="view-no-design" class="rounded-lg border border-border bg-surface p-md"><p class="text-body-sm text-text-muted">No design yet. Draw it first; then this panel shows what changed from the legacy screen.</p></div>
+    </div>
+  </div>
+
+  <!-- ScreenBrowser: ScreenNavigator.tsx:54-105 (tabpanel roles added, spec §8) -->
+  <section aria-label="All screens" class="mt-lg rounded border border-border bg-surface">
+    <div class="flex flex-wrap items-center gap-sm border-b border-border px-md py-sm">
+      <h2 class="text-headline-sm text-text">All screens</h2>
+      <span class="text-body-sm text-text-muted">open any screen here; no need to go back to the list</span>
+      <div class="flex flex-wrap items-center gap-xs md:ml-auto">
+        <div class="inline-flex rounded border border-border-strong" role="group" aria-label="Filter">
+          <button type="button" aria-pressed="true" class="bg-surface-muted px-sm py-1 text-body-sm font-semibold text-text">All</button>
+          <button type="button" aria-pressed="false" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text-secondary">To review</button>
+          <button type="button" aria-pressed="false" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text-secondary">No design</button>
+          <button type="button" aria-pressed="false" class="border-l border-border-strong bg-surface px-sm py-1 text-body-sm text-text-secondary">Accepted</button>
+        </div>
+        <input placeholder="Find a screen path" aria-label="Find a screen" class="h-control-compact w-48 max-w-full rounded border border-border-strong bg-surface px-sm text-body-sm">
+      </div>
+    </div>
+    <div class="flex gap-xs overflow-x-auto border-b border-border px-md py-xs" role="tablist" aria-label="Menu groups">
+      <button type="button" role="tab" aria-selected="true" aria-controls="sb-panel" class="shrink-0 rounded bg-action px-sm py-1 text-body-sm text-text-inverse">Orders <span class="opacity-80">1/5</span></button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="sb-panel" class="shrink-0 rounded px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Customers <span class="text-text-muted">0/2</span></button>
+    </div>
+    <ul id="sb-panel" role="tabpanel" aria-label="Orders" class="grid gap-xs p-md md:grid-cols-2 lg:grid-cols-3">
+      <li><a href="#view" class="flex items-center gap-xs rounded border border-border px-sm py-2 text-body-sm hover:bg-surface-muted"><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">/orders/list</span><span class="inline-flex shrink-0 rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">accepted</span></a></li>
+      <li><a href="#view" aria-current="page" class="flex items-center gap-xs rounded border border-action bg-action-tint px-sm py-2 text-body-sm"><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">/orders/detail</span><span class="inline-flex shrink-0 rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">to review</span></a></li>
+      <li><a href="#view-no-design" class="flex items-center gap-xs rounded border border-border px-sm py-2 text-body-sm hover:bg-surface-muted"><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">/orders/refund</span><span class="inline-flex shrink-0 rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">drawing</span><span class="inline-flex shrink-0 rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">no design</span></a></li>
+    </ul>
+  </section>
+</div>
+
+<!-- ===================== VIEW ERROR — src/app/(app)/screens/view/page.tsx:19-25; message src/lib/server/screens.ts:81 ===================== -->
+<div class="mx-auto max-w-3xl p-margin" data-state="view-error">
+  <h1 class="sr-only">Screen design</h1>
+  <div class="rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">/billing/invoices belongs to "Billing", which is outside the renewal scope: it stays on the legacy and gets no design.</p>
+    <a href="#loaded" class="mt-sm inline-block text-action hover:underline">← Screen designs</a>
+  </div>
+</div>
+
+<!-- ===================== STYLE — src/app/(app)/screens/style/page.tsx:14-21; StyleStudio.tsx:51-134 ===================== -->
+<div class="mx-auto max-w-7xl p-margin" data-state="style">
+  <p class="text-label-sm uppercase text-text-muted"><a href="#loaded" class="hover:underline">Screen designs</a> · step 1</p>
+  <h1 class="mt-xs text-headline-xl text-text">Style &amp; sample pages</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">Settle the look once, before any screen is drawn: choose a style, check it on six sample pages (public, system, common layout, popup, general, list) and accept them. Every screen is then drawn from the sample of its page type, so the whole product looks the same.</p>
+
+  <div class="mt-lg space-y-lg">
+    <!-- status card: StyleStudio.tsx:53-64 -->
+    <div class="flex flex-wrap items-center gap-md rounded-lg border border-border border-l-4 border-l-warning bg-surface p-md">
+      <span class="icon text-[20px] text-warning-text" aria-hidden="true">pending</span>
+      <div class="min-w-[16rem] flex-1 text-body-md"><b>1</b> Choose a style · <b>2</b> Apply it and look at the six samples · <b>3</b> Accept them. Then the screens can be drawn.</div>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">check_circle</span>Accept the six samples</button>
+    </div>
+
+    <!-- StyleAssistant.tsx:37-100 -->
+    <div class="space-y-sm rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[20px] text-brand" aria-hidden="true">smart_toy</span>
+        <h2 class="text-headline-sm text-text">Redesign with Claude</h2>
+        <span class="text-body-sm text-text-muted">Say how the style and the six samples should look. Ask again until you like it, then accept the samples.</span>
+      </div>
+      <textarea rows="3" maxlength="2000" placeholder="For example: a white top bar, light left menu, rounder cards and more space between fields." aria-label="What should change in the style and the sample pages" class="w-full rounded border border-border bg-surface px-sm py-xs text-body-md"></textarea>
+      <div class="flex flex-wrap items-center gap-sm">
+        <label class="flex items-center gap-xs text-body-sm"><span class="text-text-muted">Follow</span>
+          <select class="rounded border border-border bg-surface px-1 py-0.5"><option value="">no reference</option><option>brand-guide</option></select></label>
+        <button type="button" disabled class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse disabled:cursor-not-allowed disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Redesign with Claude</button>
+      </div>
+      <!-- example chips: StyleAssistant.tsx:9,69 (sample wording) -->
+      <div class="flex flex-wrap gap-xs">
+        <button type="button" class="max-w-full rounded-full border border-border px-sm py-0.5 text-left text-body-sm text-text-secondary hover:bg-surface-muted">Make it look like a modern admin: white top bar, light left menu, rounder cards.</button>
+        <button type="button" class="max-w-full rounded-full border border-border px-sm py-0.5 text-left text-body-sm text-text-secondary hover:bg-surface-muted">Put the menu at the top instead of the left side; bigger page titles.</button>
+      </div>
+      <!-- last run: StyleAssistant.tsx:74-84 -->
+      <div class="rounded border border-border p-sm text-body-sm">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="inline-flex shrink-0 rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">redesigned</span>
+          <span class="min-w-0 flex-1 truncate text-text-secondary">“Rounder cards and more spacing” · Dec 15, 10:20</span>
+          <a href="/runs/r-0410" class="text-action hover:underline">Open the run</a>
+        </div>
+        <details class="mt-xs"><summary class="cursor-pointer text-text-muted">What Claude says it changed</summary><p class="mt-xs whitespace-pre-wrap text-text-secondary">Card radius 8 px, field gap 16 px, list rows 40 px.</p></details>
+      </div>
+      <details class="text-body-sm"><summary class="cursor-pointer text-text-muted">Earlier versions (1): restore one if you liked it better</summary>
+        <ul class="mt-xs divide-y divide-border"><li class="flex flex-wrap items-center gap-sm py-1"><span class="w-32 text-text-muted">Dec 14, 17:05</span><span class="min-w-0 flex-1 truncate">before redesign</span><button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">history</span>Restore</button></li></ul>
+      </details>
+    </div>
+
+    <!-- StyleReferences.tsx:85-160 (closed until asked for) -->
+    <div class="space-y-sm rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[20px] text-brand" aria-hidden="true">web</span>
+        <h2 class="text-headline-sm text-text">Use a style from outside</h2>
+        <span class="min-w-0 flex-1 text-body-sm text-text-muted">A design guide (.md), a prototype (HTML, CSS, React/Vue files) or screenshots. LREP shows it here, and Claude redesigns the samples to follow it.</span>
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">expand_more</span>Show 1 reference</button>
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add a reference</button>
+      </div>
+      <!-- add form: StyleReferences.tsx:95-124 (path input: min-w-0 md:min-w-[18rem], spec §8) -->
+      <div class="space-y-sm rounded border border-border p-sm">
+        <div class="grid gap-sm md:grid-cols-2">
+          <label class="text-body-sm"><span class="text-text-muted">Name (optional)</span><input placeholder="brand-guide" class="mt-0.5 w-full rounded border border-border bg-surface px-sm py-xs"></label>
+          <label class="text-body-sm"><span class="text-text-muted">What to take from it (optional)</span><input placeholder="Colours and the top menu; not the fonts" class="mt-0.5 w-full rounded border border-border bg-surface px-sm py-xs"></label>
+        </div>
+        <p class="text-body-sm font-semibold text-text">From a folder or file on this machine</p>
+        <div class="flex flex-wrap gap-xs">
+          <input placeholder="/work/design/prototype" aria-label="Path to a folder or file" class="min-w-0 flex-1 rounded border border-border bg-surface px-sm py-xs font-mono text-mono-sm md:min-w-[18rem]">
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">folder_code</span>Browse folders</button>
+          <button type="button" disabled class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">download</span>Bring it in</button>
+        </div>
+        <p class="text-body-sm font-semibold text-text">Or choose from your computer</p>
+        <div class="flex flex-wrap items-center gap-sm text-body-sm">
+          <label class="cursor-pointer rounded border border-border px-sm py-xs hover:bg-surface-muted">Choose files…<input type="file" multiple class="sr-only"></label>
+          <label class="cursor-pointer rounded border border-border px-sm py-xs hover:bg-surface-muted">Choose a folder…<input type="file" class="sr-only"></label>
+          <span class="text-text-muted">Only design files are copied (no node_modules, no secrets); up to 300 files, 15 MB.</span>
+        </div>
+        <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">Cancel</button>
+      </div>
+    </div>
+
+    <!-- style controls + samples: StyleStudio.tsx:70-107 -->
+    <div class="grid gap-lg lg:grid-cols-[18rem_1fr]">
+      <div class="space-y-md">
+        <section aria-labelledby="preset-h">
+          <h2 id="preset-h" class="text-headline-sm text-text">Style</h2>
+          <div class="mt-xs grid gap-xs">
+            <button type="button" class="flex items-center gap-sm rounded border border-brand bg-brand-tint p-sm text-left"><span class="h-8 w-8 shrink-0 rounded bg-brand" aria-hidden="true"></span><span><span class="block text-body-md font-semibold text-text">Corporate blue</span><span class="block text-body-sm text-text-muted">Dark menu, soft corners</span></span></button>
+            <button type="button" class="flex items-center gap-sm rounded border border-border p-sm text-left hover:bg-surface-muted"><span class="h-8 w-8 shrink-0 rounded bg-success" aria-hidden="true"></span><span><span class="block text-body-md font-semibold text-text">Calm green</span><span class="block text-body-sm text-text-muted">Light menu, round corners</span></span></button>
+          </div>
+        </section>
+        <section class="space-y-sm text-body-sm">
+          <label class="flex items-center gap-sm"><span class="w-20 text-text-muted">Brand</span><input type="color" value="#1f4fa3" aria-label="Brand colour" class="h-8 w-10 rounded border border-border"><code class="font-mono text-mono-sm">#1f4fa3</code></label>
+          <div class="flex items-center gap-sm"><span class="w-20 text-text-muted">Corners</span><div class="flex-1"><div role="radiogroup" aria-label="Corners" class="flex rounded border border-border p-0.5"><button type="button" role="radio" aria-checked="false" class="flex-1 rounded px-2 py-1 text-body-sm text-text-secondary">Sharp</button><button type="button" role="radio" aria-checked="true" class="flex-1 rounded bg-brand px-2 py-1 text-body-sm text-text-inverse">Soft</button><button type="button" role="radio" aria-checked="false" class="flex-1 rounded px-2 py-1 text-body-sm text-text-secondary">Round</button></div></div></div>
+          <div class="flex items-center gap-sm"><span class="w-20 text-text-muted">Density</span><div class="flex-1"><div role="radiogroup" aria-label="Density" class="flex rounded border border-border p-0.5"><button type="button" role="radio" aria-checked="true" class="flex-1 rounded bg-brand px-2 py-1 text-body-sm text-text-inverse">Comfortable</button><button type="button" role="radio" aria-checked="false" class="flex-1 rounded px-2 py-1 text-body-sm text-text-secondary">Compact</button></div></div></div>
+          <div class="flex items-center gap-sm"><span class="w-20 text-text-muted">Menu</span><div class="flex-1"><div role="radiogroup" aria-label="Menu" class="flex rounded border border-border p-0.5"><button type="button" role="radio" aria-checked="true" class="flex-1 rounded bg-brand px-2 py-1 text-body-sm text-text-inverse">Dark menu</button><button type="button" role="radio" aria-checked="false" class="flex-1 rounded px-2 py-1 text-body-sm text-text-secondary">Light menu</button></div></div></div>
+          <label class="flex items-center gap-sm"><span class="w-20 text-text-muted">Font</span><select class="min-w-0 flex-1 rounded border border-border bg-surface px-2 py-1"><option>Pretendard</option><option>Noto Sans KR</option><option>Malgun Gothic</option><option>System font</option></select></label>
+        </section>
+      </div>
+      <section aria-label="Sample pages" class="min-w-0">
+        <div role="tablist" aria-label="Page types" class="flex flex-wrap gap-xs border-b border-border">
+          <button type="button" role="tab" aria-selected="true" aria-controls="sample-panel" class="-mb-px border-b-2 border-brand px-md py-sm text-body-md font-semibold text-text">List <span class="font-mono text-mono-sm text-text-muted">5</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="sample-panel" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">General <span class="font-mono text-mono-sm text-text-muted">4</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="sample-panel" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Popup <span class="font-mono text-mono-sm text-text-muted">2</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="sample-panel" class="-mb-px border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Public <span class="font-mono text-mono-sm text-text-muted">1</span></button>
+        </div>
+        <div id="sample-panel" role="tabpanel" aria-label="List">
+          <p class="mt-xs text-body-sm text-text-secondary">Search fields, a result table and paging. 5 of your 12 screens are of this type.</p>
+          <!-- sandboxed srcDoc iframe, 40rem high (StyleStudio.tsx:105); drawn here as a static sample -->
+          <div role="img" aria-label="Sample list page (sandboxed frame in the product)" class="mt-sm h-[20rem] w-full overflow-hidden rounded border border-border bg-white p-md md:h-[40rem]">
+            <div class="flex flex-wrap gap-xs"><span class="rounded border border-border px-2 py-1 text-body-sm text-text-muted">Customer name</span><span class="rounded border border-border px-2 py-1 text-body-sm text-text-muted">Status</span><span class="rounded bg-brand px-2 py-1 text-body-sm text-text-inverse">Search</span></div>
+            <div class="mt-sm divide-y divide-border rounded border border-border text-body-sm"><div class="bg-surface-muted px-2 py-1 font-semibold">No · Name · Status</div><div class="px-2 py-1">1 · Sample Customer · Active</div><div class="px-2 py-1">2 · Sample Partner · Paused</div></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Your screens by page type: StyleStudio.tsx:109-132 -->
+    <section aria-labelledby="types-h">
+      <h2 id="types-h" class="text-headline-md text-text">Your screens by page type</h2>
+      <p class="text-body-sm text-text-secondary">LREP guessed each screen's type from its path and what it shows; change any that is wrong. The agent draws each screen from the sample of its type.</p>
+      <div class="mt-sm space-y-xs">
+        <details open class="rounded border border-border bg-surface px-md py-sm">
+          <summary class="cursor-pointer text-body-md"><b>List</b> <span class="inline-flex rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">5</span></summary>
+          <ul class="mt-xs divide-y divide-border">
+            <li class="flex flex-wrap items-center gap-sm py-1 text-body-sm"><code class="min-w-0 flex-1 truncate font-mono text-mono-sm">/orders/list</code><span class="text-text-muted">orders</span><select aria-label="Page type of /orders/list" class="rounded border border-border bg-surface px-1 py-0.5"><option selected>List</option><option>General</option><option>Popup</option></select></li>
+            <li class="flex flex-wrap items-center gap-sm py-1 text-body-sm"><code class="min-w-0 flex-1 truncate font-mono text-mono-sm">/customers/list</code><span class="text-text-muted">customers</span><span class="text-text-muted">guess</span><select aria-label="Page type of /customers/list" class="rounded border border-border bg-surface px-1 py-0.5"><option selected>List</option><option>General</option><option>Popup</option></select></li>
+          </ul>
+        </details>
+        <details class="rounded border border-border bg-surface px-md py-sm"><summary class="cursor-pointer text-body-md"><b>Public</b> <span class="inline-flex rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">1</span></summary></details>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== FLOW — src/app/(app)/screens/flow/page.tsx:14; FlowMap.tsx:153-271 ===================== -->
+<div class="flex h-[calc(100vh-4rem)] min-h-[30rem] flex-col" data-state="flow">
+  <div class="flex flex-wrap items-center gap-sm border-b border-border bg-surface px-margin py-sm">
+    <h1 class="text-headline-md text-text">Flow map</h1>
+    <select aria-label="Menu group" class="rounded border border-border-strong bg-surface px-2 py-1 text-body-md"><option>Orders</option><option>Customers</option><option>All groups</option></select>
+    <span class="text-body-sm text-text-muted">3 links<span class="text-danger"> · 1 broken</span></span>
+    <span class="flex flex-wrap items-center gap-xs md:ml-auto">
+      <button type="button" aria-label="Zoom out" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">−</button>
+      <span class="w-12 text-center text-body-sm">80%</span>
+      <button type="button" aria-label="Zoom in" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">+</button>
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Fit</button>
+      <button type="button" title="Link 2 buttons to the screen it opens in the legacy" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Auto-match as is (2)</button>
+      <a href="#prototype" class="inline-flex items-center gap-1 rounded bg-brand px-md py-1 text-body-md font-semibold text-text-inverse hover:opacity-90"><span class="icon text-[16px]" aria-hidden="true">play_arrow</span> Play prototype</a>
+    </span>
+  </div>
+  <p class="border-b border-border bg-surface-muted px-margin py-1 text-body-sm text-text-secondary"><b>Auto-match as is</b> links each button to the screen it opens in the legacy (grey dotted lines). <b>Drag a ●</b> to link or change one yourself. Drag a screen by its title · drag the background to move · scroll to zoom · click a line to remove it. Only accepted designs can be linked.</p>
+  <p role="alert" class="border-b border-danger-border bg-danger-surface px-margin py-1 text-body-sm text-danger-text">/orders/print: accept its design first; flows link accepted designs. <button type="button" class="underline">close</button></p>
+
+  <!-- canvas: FlowMap.tsx:179-269 (overflow hidden; literal colours as in the legacy, spec §7.12) -->
+  <div class="relative flex-1 overflow-hidden bg-[radial-gradient(circle,#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]">
+    <div class="absolute left-0 top-0 origin-top-left" style="transform: translate(24px,24px) scale(0.8)">
+      <svg class="pointer-events-none absolute left-0 top-0 overflow-visible" width="1" height="1" aria-hidden="true">
+        <defs><marker id="fm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker></defs>
+        <path d="M309,322 C400,322 369,26 458,26" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#fm-arrow)"/>
+        <path d="M309,352 C400,352 369,420 458,420" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 5" fill="none"/>
+      </svg>
+      <!-- frame: FlowMap.tsx:218-251 -->
+      <div class="absolute w-[300px] rounded-lg border border-slate-300 bg-white shadow-sm" style="left:0;top:0">
+        <div class="relative rounded-t-lg border-b border-slate-200 px-3 py-1.5" style="height:52px">
+          <div class="flex items-center gap-1.5"><span class="truncate text-[13px] font-semibold text-slate-900">Order list</span><span class="ml-auto inline-flex rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">accepted</span></div>
+          <div class="truncate font-mono text-[11px] text-slate-500">/orders/list</div>
+          <span class="absolute -right-[9px] top-1/2 h-[16px] w-[16px] -translate-y-1/2 rounded-full border-2 border-blue-600 bg-white" title="Drag to the screen it opens"></span>
+        </div>
+        <div class="flex items-center justify-center bg-slate-50 text-[12px] text-slate-400" style="height:205px">design thumbnail (sandboxed frame)</div>
+        <ul class="py-1.5">
+          <li class="relative flex items-center gap-1.5 px-3 text-[12px]" style="height:30px"><span class="rounded bg-slate-100 px-1 text-[10px] text-slate-500">button</span><span class="truncate text-slate-800">Detail</span><span class="ml-auto truncate pr-3 font-mono text-[10px] text-blue-700">→ Order detail</span><span class="absolute -right-[9px] top-1/2 h-[16px] w-[16px] -translate-y-1/2 rounded-full border-2 border-blue-600 bg-blue-600"></span></li>
+          <li class="relative flex items-center gap-1.5 px-3 text-[12px]" style="height:30px"><span class="rounded bg-slate-100 px-1 text-[10px] text-slate-500">button</span><span class="truncate text-slate-800">Print</span><span class="absolute -right-[9px] top-1/2 h-[16px] w-[16px] -translate-y-1/2 rounded-full border-2 border-blue-600 bg-white"></span></li>
+        </ul>
+      </div>
+      <div class="absolute w-[300px] rounded-lg border border-slate-300 bg-white shadow-sm" style="left:460px;top:0">
+        <div class="relative rounded-t-lg border-b border-slate-200 px-3 py-1.5" style="height:52px">
+          <div class="flex items-center gap-1.5"><span class="truncate text-[13px] font-semibold text-slate-900">Order detail</span><span class="ml-auto inline-flex rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">to accept</span></div>
+          <div class="truncate font-mono text-[11px] text-slate-500">/orders/detail</div>
+        </div>
+        <div class="flex items-center justify-center bg-slate-50 text-[12px] text-slate-400" style="height:205px">design thumbnail (sandboxed frame)</div>
+        <ul class="py-1.5"><li class="px-3 text-[12px] text-slate-400" style="height:30px">No buttons marked: link the whole screen (● above).</li></ul>
+      </div>
+      <div class="absolute w-[300px] rounded-lg border border-slate-300 bg-white opacity-60 shadow-sm" style="left:460px;top:394px">
+        <div class="relative rounded-t-lg border-b border-slate-200 px-3 py-1.5" style="height:52px">
+          <div class="flex items-center gap-1.5"><span class="truncate text-[13px] font-semibold text-slate-900">Print order</span><span class="rounded bg-violet-100 px-1 text-[10px] text-violet-700">popup</span><span class="ml-auto inline-flex rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">no design</span></div>
+          <div class="truncate font-mono text-[11px] text-slate-500">/orders/print · Orders</div>
+        </div>
+        <div class="flex h-[60px] items-center justify-center bg-slate-50 text-[12px] text-slate-400">No design yet</div>
+      </div>
+    </div>
+    <!-- link popover: FlowMap.tsx:255-267 -->
+    <div class="absolute right-4 top-4 w-80 max-w-[calc(100%-2rem)] rounded-lg border border-border bg-surface p-md text-body-sm shadow-lg">
+      <div class="font-semibold text-text">Order list → Order detail</div>
+      <p class="mt-1 text-text-secondary">Clicking <b>Detail</b> opens it.</p>
+      <p class="mt-1 text-text-muted">Linked by Sample Lead on 2026-12-12</p>
+      <div class="mt-sm flex gap-xs">
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">delete</span>Remove link</button>
+        <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PROTOTYPE — src/app/(app)/screens/prototype/page.tsx:15-19; PrototypeWorkbench.tsx:59-132 ===================== -->
+<div class="mx-auto max-w-[96rem] p-margin" data-state="prototype">
+  <nav aria-label="Breadcrumb" class="text-body-sm text-text-muted"><a href="#loaded" class="text-action hover:underline">Screen designs</a> / Prototype</nav>
+  <h1 class="mt-xs text-headline-xl text-text">Mockup prototype</h1>
+  <p class="mt-xs max-w-4xl text-body-md text-text-secondary">The accepted designs, used the way the renewed system will be: sign in, the app frame with the left menu, each menu entry opening its screen. Let users and the PM click through it before development starts. Only accepted designs are shown, with sample data; nothing runs.</p>
+
+  <!-- Common design: PrototypeWorkbench.tsx:66-79 -->
+  <div class="mt-md rounded-lg border border-border bg-surface p-md">
+    <div class="flex flex-wrap items-center gap-sm">
+      <h2 class="text-headline-sm text-text">Common design</h2>
+      <span class="inline-flex shrink-0 rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not accepted yet</span>
+    </div>
+    <p class="mt-xs text-body-sm text-text-secondary">Every screen follows it: the style (<span class="font-mono text-mono-sm">docs/design/screens/_base.css</span>) and the frame (<span class="font-mono text-mono-sm">docs/design/screens/_frame.html</span>). Each screen design shows only its own content; the prototype and the build put it in this frame and style. Accepted once: after that a style or frame change needs one new acceptance here, not one per screen. G2 needs it.</p>
+    <div class="mt-sm flex flex-wrap items-end gap-sm">
+      <label class="min-w-[16rem] flex-1 text-body-sm text-text-secondary">Note (optional)
+        <input maxlength="300" class="mt-1 h-control-compact w-full rounded border border-border-strong bg-surface px-sm"></label>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">how_to_reg</span>Accept the common design</button>
+    </div>
+  </div>
+
+  <div class="mt-md grid gap-md min-[1280px]:grid-cols-[minmax(0,1fr)_30rem]">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-sm text-body-sm">
+        <span class="text-text-secondary">4/9 menu entries open an accepted design</span>
+        <a href="#prototype" class="inline-flex items-center gap-1 text-action hover:underline md:ml-auto">Open full screen <span class="icon text-[16px]" aria-hidden="true">open_in_new</span></a>
+        <a href="#prototype" class="inline-flex items-center gap-1 text-action hover:underline">Download to send <span class="icon text-[16px]" aria-hidden="true">download</span></a>
+      </div>
+      <!-- iframe /api/prototype?view=html, sandbox allow-scripts, 1280 px scaled (PrototypeWorkbench.tsx:89-92); drawn here as a static sample -->
+      <div role="img" aria-label="Mockup prototype (sandboxed frame in the product)" class="mt-sm flex h-[16rem] overflow-hidden rounded border border-border bg-white md:h-[28rem]">
+        <div class="w-1/4 bg-nav-bg p-sm text-body-sm text-nav-text"><div class="font-semibold">sample-shop</div><div class="mt-sm rounded bg-nav-active px-1 text-nav-active-text">Orders</div><div class="mt-1 px-1">Customers</div></div>
+        <div class="flex-1 p-md text-body-sm"><div class="text-headline-sm">Order list</div><div class="mt-sm rounded border border-border px-2 py-1">1 · ORD-1042 · Sample Customer</div></div>
+      </div>
+      <p class="mt-xs text-body-sm text-text-muted">The download is one HTML file: anyone can open it in a browser without LREP. It holds the accepted designs only, without reviewers' notes.</p>
+    </div>
+
+    <!-- Menu → screen: PrototypeWorkbench.tsx:97-128 -->
+    <div class="max-h-[60rem] overflow-auto rounded-lg border border-border bg-surface">
+      <div class="border-b border-border px-md py-sm">
+        <h2 class="text-headline-sm text-text">Menu → screen</h2>
+        <p class="text-body-sm text-text-secondary">1/9 confirmed by a developer. LREP links each entry by the path the legacy menu opens, else by the screen's title; confirm it, or pick the right screen. The build uses these links.</p>
+      </div>
+      <ul class="divide-y divide-border">
+        <li class="bg-warning-surface px-md py-sm text-body-sm">
+          <div class="flex flex-wrap items-center gap-xs"><span class="text-text-muted">Orders ›</span><span class="font-semibold text-text">Order list</span><span class="inline-flex rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">design accepted</span><span class="flex items-center gap-1 text-success-text md:ml-auto"><span class="icon text-[16px]" aria-hidden="true">check_circle</span>Sample Dev</span></div>
+          <div class="mt-1 text-text-secondary"><span class="font-mono text-mono-sm">/orders/list</span> “Order list” · <span>by the menu path</span></div>
+          <div class="mt-xs flex flex-wrap items-center gap-xs">
+            <select aria-label="Screen opened by Order list" class="h-control-compact min-w-0 flex-1 rounded border border-border-strong bg-surface px-xs font-mono text-mono-sm"><option>/orders/list (Orders)</option><option>/orders/detail (Orders)</option></select>
+            <button type="button" disabled class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">how_to_reg</span>Confirmed</button>
+          </div>
+        </li>
+        <li class="px-md py-sm text-body-sm">
+          <div class="flex flex-wrap items-center gap-xs"><span class="text-text-muted">Customers ›</span><span class="font-semibold text-text">Customer search</span><span class="inline-flex rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">no design yet</span><span class="text-text-muted md:ml-auto">not confirmed</span></div>
+          <div class="mt-1 text-text-secondary"><span class="text-danger">not linked</span></div>
+          <div class="mt-xs flex flex-wrap items-center gap-xs">
+            <select aria-label="Screen opened by Customer search" class="h-control-compact min-w-0 flex-1 rounded border border-border-strong bg-surface px-xs font-mono text-mono-sm"><option value="">— choose a screen —</option><option>/customers/list (Customers)</option></select>
+            <button type="button" disabled class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">how_to_reg</span>Confirm</button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: src/components/common/NoWorkspace.tsx:5-13 ===== -->
+<div class="mx-auto max-w-2xl p-margin" data-state="no-workspace">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+<script>
+  // Mock only: in-page links named after a state switch the mock state (not part of the screen).
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && window.mockSetState) { e.preventDefault(); window.mockSetState(a.getAttribute('href').slice(1)); window.scrollTo(0, 0); }
+  });
+</script>
+</body>
+</html>
