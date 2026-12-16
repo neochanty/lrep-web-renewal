@@ -1,0 +1,538 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — platform (JOB-008)",
+    "version": "0.1.0-draft",
+    "summary": "Files and Settings-and-machine routes of lrep-web, contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W2 contract, menu group `platform` (JOB-008): 6 route files, 8 operations. Made from the legacy baseline route files (x-source = reference file:line), not from what lrep/lib/contract.mjs declares. Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept. Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w2.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-008",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/3-routes-platform-starting.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (Next.js default 3000 or PORT; legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:14-17 (person)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter (OncePerRequestFilter on /api/**). Every method: Host header with :port and [ ] stripped must be localhost, 127.0.0.1 or ::1, else 403 {error:'LREP only accepts requests on localhost.'}. POST (every POST handler here calls checkRequest(req,true)): Origin must be present and URL(origin).host must equal the raw Host header, else 403 {error:'Cross-origin request refused.'}; Content-Type must contain 'application/json', else 415 {error:'JSON body required.'}; then WorkspaceViews.changed() (view-generation bump, guard.ts:23). GET: Host check only.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on handlers annotated @RequiresWorkspace: no open workspace (LREP_WORKSPACE env, else settings.workspace, valid only when <ws>/.lrep/project.json exists; config.ts:15,22-27) → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}.",
+      "body": "com.kosign.lrep.web.JsonBodyReader: the body is read as a JSON object; missing, unparsable, null or array → {} (never a 400 from the JSON parser); reading it bumps the view generation again (guard.ts:38). Field coercion (String(x), === true) is done in the controller exactly as the route does.",
+      "person": "com.kosign.lrep.service.Who#person: LREP_USER, else settings userName, else git -C <ws> config user.name, else 'unknown' → 400 {error:'Set your name in Settings first: LREP records who made each change.'} where a route calls person().",
+      "order": "filter → interceptor (when @RequiresWorkspace) → person check (when the route has one) → body → route logic, as in each route file.",
+      "cache": "No route in this file is cached on the server: every response is computed per request (force-dynamic or a request-reading handler; legacy-analysis 7c C.3.1). Only headers the route sets explicitly are part of the contract."
+    }
+  },
+  "paths": {
+    "/api/fs": {
+      "get": {
+        "operationId": "fsList",
+        "tags": ["Files"],
+        "summary": "List folder names under the allowed roots (Setup folder picker).",
+        "description": "Names only, never file contents. Directories only; dot-names and node_modules left out; sorted case-insensitively; at most 400 entries.",
+        "x-source": [
+          "src/app/api/fs/route.ts:9-14",
+          "src/app/api/fs/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/lib/server/fsbrowse.ts:13-16 (fsRoots: home + LREP_FS_ROOTS split on ':')",
+          "src/lib/server/fsbrowse.ts:19-24 (allowedPath)",
+          "src/lib/server/fsbrowse.ts:36-45 (FolderInfo, describeFolder)",
+          "src/lib/server/fsbrowse.ts:47-58 (listFolder)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.FsController#list",
+          "guard": "LoopbackGuardFilter, GET (Host check only). No @RequiresWorkspace.",
+          "pathVariables": "none (query parameter path)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no server-side cache"
+        },
+        "x-screen": [
+          "src/app/setup/page.tsx:22 → SetupWizard.tsx:145,168 → FolderPicker.tsx:23",
+          "src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:68 → StyleReferences.tsx:110 → FolderPicker.tsx:23"
+        ],
+        "x-open-question": ["Q-W2-WINPATH: LREP_FS_ROOTS is split on ':' (fsbrowse.ts:14), which breaks Windows drive paths; the contract keeps the legacy rule until the PM decides."],
+        "parameters": [
+          { "name": "path", "in": "query", "required": false, "description": "Absolute folder path. Missing or empty → the user's home folder (fs/route.ts:11).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Folder listing (fsbrowse.ts:57).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/FolderListing" } } } },
+          "400": {
+            "description": "Any thrown error (fs/route.ts:13).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "outside": { "value": { "error": "That folder is outside the folders LREP may browse (your home folder)." }, "x-source": "fsbrowse.ts:49" },
+              "notFolder": { "value": { "error": "Not a folder." }, "x-source": "fsbrowse.ts:50" },
+              "denied": { "value": { "error": "This folder cannot be read (permission denied)." }, "x-source": "fsbrowse.ts:53" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/files": {
+      "get": {
+        "operationId": "filesDownload",
+        "tags": ["Files"],
+        "summary": "Download an allow-listed generated evidence file or renewal document from the workspace.",
+        "description": "The path is normalised (backslashes → '/'); it must resolve inside the workspace with relative(ws, abs) === path, match the allow-list, exist, not be a symlink and have a real path inside the real workspace.",
+        "x-source": [
+          "src/app/api/files/route.ts:9-21",
+          "src/app/api/files/route.ts:7 (ALLOWED regex list)",
+          "src/app/api/files/route.ts:14,17 (404 checks)",
+          "src/app/api/files/route.ts:19 (headers)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.FilesController#download",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter path)",
+          "contentType": "Binary body = raw file bytes (ResponseEntity<byte[]>/Resource), Content-Type chosen by extension exactly as files/route.ts:19; Content-Disposition attachment; X-Content-Type-Options nosniff",
+          "cache": "no segment config; request-reading handler → computed per request, no server-side cache",
+          "allowList": "Same 12 regexes as files/route.ts:7, compiled once in com.kosign.lrep.workspace.DownloadAllowList"
+        },
+        "x-screen": [
+          "src/app/(app)/status/page.tsx:61 → EvidenceList.tsx:41 (hrefs from workspace-adapter.ts:135)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:84",
+          "src/app/(app)/contracts/[group]/page.tsx:31 → ContractEditor.tsx:90",
+          "src/app/(app)/design/page.tsx:19 → DesignWorkbench.tsx:265",
+          "src/app/(app)/harness/page.tsx:18 → StandardCheck.tsx:29",
+          "src/app/(app)/ship-quality-report/page.tsx:53 (later screen)"
+        ],
+        "x-open-question": [
+          "Q-W2-WINPATH: on Windows path.relative returns '\\' while the request path is '/'-normalised (files/route.ts:12-14), so nested allowed paths may always give 404 there; verify in the parity run (TC-001-02).",
+          "Q-W2-500: realpathSync can throw if the file disappears between checks (files/route.ts:16) → unhandled Next.js 500; the 500 body shape is not fixed by the legacy."
+        ],
+        "parameters": [
+          { "name": "path", "in": "query", "required": false, "description": "Workspace-relative path; missing → '' → 404 (files/route.ts:12,14).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Raw file bytes (files/route.ts:18-20).",
+            "headers": {
+              "content-disposition": { "description": "attachment; filename=\"<basename>\"", "schema": { "type": "string" } },
+              "x-content-type-options": { "description": "nosniff", "schema": { "type": "string", "const": "nosniff" } }
+            },
+            "content": {
+              "application/json": { "schema": { "type": "string", "format": "binary" } },
+              "text/csv; charset=utf-8": { "schema": { "type": "string", "format": "binary" } },
+              "text/yaml; charset=utf-8": { "schema": { "type": "string", "format": "binary" } },
+              "text/markdown; charset=utf-8": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Traversal, not allow-listed, missing, symlink or outside the real workspace (files/route.ts:14,17).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "not available" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "operationId": "settingsGet",
+        "tags": ["Settings and machine"],
+        "summary": "Per-machine settings and which ones are fixed by environment variables.",
+        "x-source": [
+          "src/app/api/settings/route.ts:9-12",
+          "src/app/api/settings/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/settings/route.ts:7 (envOverrides: booleans only)",
+          "src/lib/server/settings.ts:10-25,29,33-54 (Settings, file, readSettings)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.SettingsController#get",
+          "guard": "LoopbackGuardFilter, GET. No @RequiresWorkspace.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no server-side response cache (the settings file read keeps the legacy mtime-keyed cache, settings.ts:31,37)"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/settings/page.tsx:22 readSettings(); src/app/(app)/start-here/page.tsx:96)"],
+        "responses": {
+          "200": { "description": "settings/route.ts:11", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SettingsView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "operationId": "settingsUpdate",
+        "tags": ["Settings and machine"],
+        "summary": "Patch per-machine settings; only keys present in the body are changed, each validated in this order.",
+        "description": "Writes ~/.lrep/settings.json (or $LREP_HOME/settings.json) atomically (tmp + rename), folder mode 0700, file mode 0600 (settings.ts:56-65). Unknown keys are ignored. The first failing key returns 400.",
+        "x-source": [
+          "src/app/api/settings/route.ts:15-28",
+          "src/app/api/settings/route.ts:19 (userName)",
+          "src/app/api/settings/route.ts:20 (userEmail)",
+          "src/app/api/settings/route.ts:21 (agentsEnabled)",
+          "src/app/api/settings/route.ts:22 (claudeBin)",
+          "src/app/api/settings/route.ts:23 (runBudgetUsd)",
+          "src/app/api/settings/route.ts:24 (isolateBuilds)",
+          "src/app/api/settings/route.ts:25 (claudeAuth)",
+          "src/app/api/settings/route.ts:26 (forgetRecent)",
+          "src/lib/server/settings.ts:56-65 (writeSettings)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.SettingsController#update",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). No @RequiresWorkspace.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "Check keys with Map#containsKey ('k' in b), in the route's order. runBudgetUsd is a spend cap, not money movement: keep JSON number semantics (Number(), finite, > 0, ≤ 100) as the legacy; see legacy-analysis OI-16."
+        },
+        "x-screen": [
+          "src/app/(app)/settings/page.tsx:43,65 → SettingsForm.tsx:34",
+          "src/app/(app)/settings/page.tsx:79 → IsolateBuilds.tsx:26",
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:34 (profile), :43 (agents-on)",
+          "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:44",
+          "src/app/setup/page.tsx:22 → SetupWizard.tsx:95"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SettingsPatch" } } }
+        },
+        "responses": {
+          "200": { "description": "Merged settings after the write (settings/route.ts:27).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SettingsView" } } } },
+          "400": {
+            "description": "Validation, first failing key (settings/route.ts:19-24).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "name": { "value": { "error": "Name is too long." }, "x-source": "settings/route.ts:19" },
+              "email": { "value": { "error": "Enter a valid e-mail address." }, "x-source": "settings/route.ts:20" },
+              "claudeBin": { "value": { "error": "Use a plain command name or path for the Claude Code CLI." }, "x-source": "settings/route.ts:22" },
+              "budget": { "value": { "error": "Budget must be between 0 and 100 USD." }, "x-source": "settings/route.ts:23" },
+              "isolate": { "value": { "error": "isolateBuilds must be auto, always or never." }, "x-source": "settings/route.ts:24" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/models": {
+      "get": {
+        "operationId": "modelsGet",
+        "tags": ["Settings and machine"],
+        "summary": "The model and effort per step, plus the models this machine marked unavailable.",
+        "x-source": [
+          "src/app/api/models/route.ts:9-13",
+          "src/app/api/models/route.ts:7 (dynamic = 'force-dynamic')",
+          "lrep/lib/models.mjs:20-36 (step ids)",
+          "lrep/lib/models.mjs:44-56 (readModels)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.ModelsController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/settings/page.tsx:72 readModels(ws) → ModelTable)"],
+        "responses": {
+          "200": { "description": "models/route.ts:12", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ModelsView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "modelsUpdate",
+        "tags": ["Settings and machine"],
+        "summary": "Save the team's model per step (PM, Team Lead or Tech Lead) or clear this machine's unavailable list.",
+        "description": "Order: guard → workspace → person (400 before the body is read, also for clearUnavailable) → body. Branch clearUnavailable (truthy): writes settings unavailableModels = {} with no role check. Else saveModels(ws, steps ?? {}, by): role check, validate each given step, write .lrep/models.json {$comment, steps, updatedBy, updatedAt} replacing the whole steps object with only the steps given, append history {type:'models', steps:['<id>: <model>/<effort>'], by}.",
+        "x-source": [
+          "src/app/api/models/route.ts:16-25",
+          "src/app/api/models/route.ts:19 (person → 400)",
+          "src/app/api/models/route.ts:22 (clearUnavailable)",
+          "src/app/api/models/route.ts:23-24 (save, thrown → 400)",
+          "lrep/lib/models.mjs:10-11,40-41 (model/effort rules)",
+          "lrep/lib/models.mjs:59-72 (saveModels)",
+          "lrep/lib/team.mjs:50-54 (requireRole)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.ModelsController#update",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/settings/page.tsx:72 → ModelTable.tsx:26 (clearUnavailable)",
+          "src/app/(app)/settings/page.tsx:72 → ModelTable.tsx:51 (steps)"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ModelsUpdate" } } } },
+        "responses": {
+          "200": { "description": "models/route.ts:22-23", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ModelsView" } } } },
+          "400": {
+            "description": "No name, or a thrown error from saveModels (models/route.ts:19,24).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "who.ts:16" },
+              "name": { "value": { "error": "Set your name first: the model table records who changed it." }, "x-source": "models.mjs:60" },
+              "role": { "summary": "Template", "value": { "error": "Changing the model per step needs the role PM or Team Lead or Tech Lead in the team roster; <name> does not have it." }, "x-source": "team.mjs:53" },
+              "invalid": { "summary": "Template", "value": { "error": "<label>: model must be haiku/sonnet/opus/default or an exact model name, and effort low/medium/high/default." }, "x-source": "models.mjs:66" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "healthGet",
+        "tags": ["Settings and machine"],
+        "summary": "Setup and progress checks for the status chip and the Settings page.",
+        "description": "Memoised per workspace (remembered('health:<ws>'), memo.ts:32-45): reused while the view generation is unchanged and < 120 s old, refreshed in the background after 3 s. Commands spawned by callees: git (user.name, branch, head commit) and `<claudeBin> --version` (4 s timeout, cached 60 s per binary, claude-version.ts:6-21).",
+        "x-source": [
+          "src/app/api/health/route.ts:7-11",
+          "src/app/api/health/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/lib/server/health.ts:25-27 (HealthState, HealthItem, Health)",
+          "src/lib/server/health.ts:40 (computeHealth memo)",
+          "src/lib/server/health.ts:42-172 (computeHealthNow)",
+          "src/lib/server/claude-version.ts:6-21"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.HealthController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no HTTP cache; the in-process view memo (generation + 120 s, background refresh after 3 s) is reproduced in com.kosign.lrep.service.platform.WorkspaceViews",
+          "notes": "Path /api/health is the legacy route, distinct from Spring Actuator /actuator/health."
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/layout.tsx:19 computeHealth(ws) → TopBar StatusChip; src/app/(app)/settings/page.tsx:23)"],
+        "x-open-question": ["Q-W2-500: exceptions outside computeHealthNow's local try blocks become an unhandled Next.js 500; the 500 body shape is not fixed by the legacy."],
+        "responses": {
+          "200": { "description": "health.ts:27,171", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/agents": {
+      "get": {
+        "operationId": "agentsList",
+        "tags": ["Settings and machine"],
+        "summary": "The workspace's Claude Code agents and user-invocable skills (from frontmatter).",
+        "x-source": [
+          "src/app/api/agents/route.ts:5-9",
+          "src/lib/server/harness.ts:7-16 (frontmatter parse)",
+          "src/lib/server/harness.ts:18-35 (listAgentsAndSkills)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.platform.AgentsController#list",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; computed per request, no server-side cache"
+        },
+        "x-screen": ["src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:77"],
+        "responses": {
+          "200": { "description": "harness.ts:25,31,34", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AgentsAndSkills" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "x-source": "every NextResponse.json({ error }) in the routes"
+      },
+      "FolderInfo": {
+        "type": "object",
+        "required": ["name", "path", "kind", "markers"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "kind": { "type": "string", "enum": ["workspace", "code", "folder"] },
+          "markers": { "type": "array", "items": { "type": "string" }, "description": "Present code markers among package.json, pom.xml, build.gradle, build.gradle.kts, settings.gradle, composer.json, requirements.txt, pyproject.toml, go.mod, Cargo.toml, Gemfile, WEB-INF, .git (fsbrowse.ts:10,39)." },
+          "inPlace": { "type": "boolean", "const": true, "description": "Only present when the folder is a workspace whose project.json mode is 'evolve' (fsbrowse.ts:43-44)." }
+        },
+        "x-source": "src/lib/server/fsbrowse.ts:36-45"
+      },
+      "FolderListing": {
+        "type": "object",
+        "required": ["path", "self", "parent", "roots", "entries", "truncated"],
+        "properties": {
+          "path": { "type": "string", "description": "Real path." },
+          "self": { "$ref": "#/components/schemas/FolderInfo" },
+          "parent": { "type": ["string", "null"], "description": "null at a root or when the parent is outside the allowed roots." },
+          "roots": { "type": "array", "items": { "type": "string" } },
+          "entries": { "type": "array", "maxItems": 400, "items": { "$ref": "#/components/schemas/FolderInfo" } },
+          "truncated": { "type": "boolean" }
+        },
+        "x-source": "src/lib/server/fsbrowse.ts:57"
+      },
+      "RecentWorkspace": {
+        "type": "object",
+        "required": ["path", "name", "openedAt"],
+        "properties": { "path": { "type": "string" }, "name": { "type": "string" }, "openedAt": { "type": "string" } },
+        "x-source": "src/lib/server/settings.ts:10-25"
+      },
+      "Settings": {
+        "type": "object",
+        "description": "Personal data fields: userName, userEmail (ADR-002, AMB-008). A missing or unparsable file gives the defaults (settings.ts:27). unavailableModels and isolateBuilds are optional.",
+        "required": ["workspace", "recent", "userName", "userEmail", "agentsEnabled", "claudeBin", "runBudgetUsd", "claudeAuth"],
+        "properties": {
+          "workspace": { "type": ["string", "null"] },
+          "recent": { "type": "array", "maxItems": 10, "items": { "$ref": "#/components/schemas/RecentWorkspace" } },
+          "userName": { "type": ["string", "null"] },
+          "userEmail": { "type": ["string", "null"] },
+          "agentsEnabled": { "type": "boolean" },
+          "claudeBin": { "type": ["string", "null"] },
+          "runBudgetUsd": { "type": ["number", "null"] },
+          "claudeAuth": { "type": "string", "enum": ["subscription", "environment"] },
+          "unavailableModels": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/UnavailableModel" } },
+          "isolateBuilds": { "type": "string", "enum": ["auto", "always", "never"] }
+        },
+        "x-source": "src/lib/server/settings.ts:10-25,27,40-51"
+      },
+      "EnvOverrides": {
+        "type": "object",
+        "required": ["workspace", "userName", "agentsEnabled", "claudeBin", "runBudgetUsd"],
+        "description": "Booleans only; never the values.",
+        "properties": {
+          "workspace": { "type": "boolean", "description": "!!LREP_WORKSPACE" },
+          "userName": { "type": "boolean", "description": "!!LREP_USER" },
+          "agentsEnabled": { "type": "boolean", "description": "LREP_ENABLE_AGENTS === '1'" },
+          "claudeBin": { "type": "boolean", "description": "!!LREP_CLAUDE_BIN" },
+          "runBudgetUsd": { "type": "boolean", "description": "!!LREP_RUN_BUDGET_USD" }
+        },
+        "x-source": "src/app/api/settings/route.ts:7"
+      },
+      "SettingsView": {
+        "type": "object",
+        "required": ["settings", "env"],
+        "properties": { "settings": { "$ref": "#/components/schemas/Settings" }, "env": { "$ref": "#/components/schemas/EnvOverrides" } },
+        "x-source": "src/app/api/settings/route.ts:11,27"
+      },
+      "SettingsPatch": {
+        "type": "object",
+        "description": "All keys optional; unknown keys ignored. Values are coerced as the route does (String(), === true, Number()).",
+        "properties": {
+          "userName": { "description": "Trimmed; > 80 chars → 400; empty → null.", "type": ["string", "null"] },
+          "userEmail": { "description": "Trimmed; non-empty must be ≤ 120 chars and match ^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$, else 400; empty → null.", "type": ["string", "null"] },
+          "agentsEnabled": { "description": "Stored as (value === true).", "type": ["boolean", "string", "number", "null"] },
+          "claudeBin": { "description": "Trimmed; non-empty must match ^[\\w./~@+-]+$, else 400; empty → null.", "type": ["string", "null"] },
+          "runBudgetUsd": { "description": "null or '' → null; else Number() must be finite, > 0 and ≤ 100, else 400.", "type": ["number", "string", "null"] },
+          "isolateBuilds": { "description": "Must be auto, always or never, else 400.", "type": "string" },
+          "claudeAuth": { "description": "'environment' if exactly that, else 'subscription'.", "type": "string" },
+          "forgetRecent": { "description": "Removes this path from recent (exact match).", "type": "string" }
+        },
+        "x-source": "src/app/api/settings/route.ts:19-26"
+      },
+      "UnavailableModel": {
+        "type": "object",
+        "required": ["at", "resolvedAs"],
+        "properties": { "at": { "type": "string" }, "resolvedAs": { "type": ["string", "null"] } },
+        "x-source": "src/lib/server/settings.ts:22"
+      },
+      "ModelChoice": {
+        "type": "object",
+        "required": ["model", "effort"],
+        "properties": {
+          "model": { "type": "string", "description": "haiku | sonnet | opus | default, or an exact model name matching ^[a-z][a-z0-9.:\\-\\[\\]]{2,80}$ (models.mjs:10,40)." },
+          "effort": { "type": "string", "enum": ["low", "medium", "high", "default"], "x-source": "models.mjs:11,41" }
+        }
+      },
+      "ModelStep": {
+        "type": "object",
+        "required": ["id", "label", "why", "basis", "model", "effort", "isDefault", "lrepDefault"],
+        "properties": {
+          "id": { "type": "string", "enum": ["next", "analysis", "decision-brief", "raise-decision", "spec", "screens", "contracts", "plans", "build", "tests", "review", "parity", "gate", "security", "other"] },
+          "label": { "type": "string" },
+          "why": { "type": "string" },
+          "basis": { "type": "string" },
+          "model": { "type": "string" },
+          "effort": { "type": "string" },
+          "isDefault": { "type": "boolean" },
+          "lrepDefault": { "$ref": "#/components/schemas/ModelChoice" }
+        },
+        "x-source": "lrep/lib/models.mjs:20-36,47-55"
+      },
+      "ModelsView": {
+        "type": "object",
+        "required": ["steps", "updatedBy", "updatedAt", "unavailable"],
+        "properties": {
+          "steps": { "type": "array", "items": { "$ref": "#/components/schemas/ModelStep" } },
+          "updatedBy": { "type": ["string", "null"] },
+          "updatedAt": { "type": ["string", "null"] },
+          "unavailable": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/UnavailableModel" } }
+        },
+        "x-source": "lrep/lib/models.mjs:47-55; src/app/api/models/route.ts:12,22,23"
+      },
+      "ModelsUpdate": {
+        "type": "object",
+        "properties": {
+          "clearUnavailable": { "description": "Any truthy value selects this branch (models/route.ts:22).", "type": ["boolean", "string", "number", "null"] },
+          "steps": { "type": "object", "description": "Step id → choice; unknown ids ignored (models.mjs:64-65).", "additionalProperties": { "$ref": "#/components/schemas/ModelChoice" } }
+        },
+        "x-source": "src/app/api/models/route.ts:15,22-23"
+      },
+      "HealthItem": {
+        "type": "object",
+        "required": ["id", "label", "state", "detail"],
+        "properties": {
+          "id": { "type": "string", "description": "app-build, workspace, format, tool, clone, source, protect, analysis, groups, scope, decisions, epics, contracts, gates, identity, git, hook, agents, trust, or 'next' for the Starting-journey blocker (health.ts:51-170)." },
+          "label": { "type": "string" },
+          "state": { "type": "string", "enum": ["ok", "todo", "warn", "error", "running"] },
+          "detail": { "type": "string" },
+          "href": { "type": "string" },
+          "action": { "type": "string", "enum": ["analyze", "git-init", "hook-install", "update-tool", "settings", "trust"] }
+        },
+        "x-source": "src/lib/server/health.ts:25-26"
+      },
+      "Health": {
+        "type": "object",
+        "required": ["items", "ok", "total", "next"],
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/HealthItem" } },
+          "ok": { "type": "integer" },
+          "total": { "type": "integer" },
+          "next": { "oneOf": [{ "$ref": "#/components/schemas/HealthItem" }, { "type": "null" }] }
+        },
+        "x-source": "src/lib/server/health.ts:27,155-171"
+      },
+      "AgentsAndSkills": {
+        "type": "object",
+        "required": ["agents", "skills"],
+        "properties": {
+          "agents": { "type": "array", "items": { "type": "object", "required": ["name", "description", "readOnly"], "properties": { "name": { "type": "string" }, "description": { "type": "string" }, "readOnly": { "type": "boolean" } } } },
+          "skills": { "type": "array", "items": { "type": "object", "required": ["name", "description", "userInvocable"], "properties": { "name": { "type": "string" }, "description": { "type": "string" }, "userInvocable": { "type": "boolean", "description": "Always true in the response: skills with user-invocable: false are filtered out (harness.ts:31-32)." }, "argumentHint": { "type": "string", "description": "Frontmatter argument-hint; omitted from the JSON when absent (undefined)." } } } }
+        },
+        "x-source": "src/lib/server/harness.ts:4,25,31-34"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json (even when the route reads no body).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

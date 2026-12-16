@@ -274,6 +274,20 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Finding**: `fs`/`files` (E-03 vs JOB-008), `team` (E-01 vs JOB-002), `reviews` (E-04 vs JOB-007) and `harness` (E-05/E-06 vs JOB-006). Same 65 routes; only the Epic label differs. The analysis and the contracts follow DEV-PLAN §5, with Files in JOB-008 ([legacy-analysis §9.2](../features/lrep-web-renewal/mapping/legacy-analysis.md)).
 - **Ask**: align REQUIREMENTS-SPEC §5.1 at its next revision. This does not block contracts.
 
+#### Q-W2-500 — the body of an unhandled 500 is not fixed by the legacy `[OPEN — Architect / QA, not blocking]`
+
+- **Raised by**: Architect, task "Contracts W2", 2026-12-16 ([parity W2 §6](../features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md); legacy-analysis OI-08).
+- **Finding**: three W2 GETs can throw outside any try/catch and so return a Next.js framework 500: `files` (file removed between checks, `src/app/api/files/route.ts:16`), `health` (errors outside `computeHealthNow`'s local try blocks, `src/lib/server/health.ts:42-172`) and `legacy/search` (unreadable file, `src/lib/server/legacysearch.ts:38`). `legacy/file` returns 400 with the raw Node.js error message when the legacy root itself cannot be resolved (`lrep/lib/show.mjs:26`). The legacy fixes no body for the 500s, and the Node.js message text cannot be reproduced exactly in Java.
+- **Proposal (not decided)**: Spring returns 500 in the same cases with `{ "error": "<message>" }`; the parity test compares status only for these 500s, and status plus the presence of `error` for the `legacy/file` root error. The other W3 routes with OI-08 behaviour follow the same answer.
+- **Until answered**: the contracts list 500 with no body schema and an `x-open-question`.
+
+#### Q-W2-WINPATH — Windows paths in `fs` and `files` `[OPEN — PM]` · `CQ3`
+
+- **Raised by**: Architect, task "Contracts W2", 2026-12-16 (legacy-analysis OI-14; REQ-NF-COMPAT-001, TC-001-02).
+- **Finding**: `LREP_FS_ROOTS` is split on `:` (`src/lib/server/fsbrowse.ts:14`), so a Windows drive path (`C:\…`) cannot be an extra root; every `allowedPath` caller (`fs`, `setup/suggest`, `setup/create`, `setup/open`, `setup/join`) is affected. `files` compares the `/`-normalised request path with `path.relative`, which returns `\` on Windows (`src/app/api/files/route.ts:12-14`), so nested allow-listed files may always give 404 there. The legacy's Windows behaviour is unverified.
+- **Options**: (A) keep the legacy rule exactly (parity first) and record the Windows limits; (B) fix both for Windows in the renewal (`;` or the OS path separator for `LREP_FS_ROOTS`; separator-neutral comparison in `files`) — a deliberate difference that the parity table would then list.
+- **Until answered**: the contracts keep the legacy rule (A) with an `x-open-question` on `fs` and `files`.
+
 ## Closed — contract and screen access (2026-12-16)
 
 > **2026-12-16 — AMB-009 (S1 exception, PM Neo Chanthy, signed as PM and InfoSec; samePerson WARN)**: agents may read the original `lrep-web` through the Worklyn reference project, citing file:line only and never copying flagged or secret-looking values; gitleaks (L1) stays on. Per the PM, this **closes Q-CONTRACT-ACCESS and Q-SCREEN-ACCESS** below. **CR-001** makes the Worklyn copy the baseline, which closes **Q-REFERENCE-STALE**.

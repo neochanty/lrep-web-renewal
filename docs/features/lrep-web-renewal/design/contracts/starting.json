@@ -1,0 +1,749 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — starting (JOB-002)",
+    "version": "0.1.0-draft",
+    "summary": "Setup and Team routes of lrep-web, contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W2 contract, menu group `starting` (JOB-002): 12 route files, 13 operations. Made from the legacy baseline route files (x-source = reference file:line). Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept (e.g. 'already running' is 400 in setup/create but 409 in setup/tool, legacy-analysis OI-05). Long-running synchronous steps (lrep init up to 120 s, git clone up to 300 s, git share steps up to 120 s each) stay synchronous in one request. Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w2.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-002",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/3-routes-platform-starting.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:14-17 (person)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter — same rules as platform.json x-guard: Host 403 on every method; on POST Origin 403 and Content-Type 415 (also for git-init, hook-install, trust and update-tool, which read no body), then the view-generation bump.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on @RequiresWorkspace handlers → 409 'No workspace is open. Open or create one on the Setup page (/setup).'",
+      "fixedWorkspace": "setup/create, setup/join and setup/open check LREP_WORKSPACE inside the controller, after the filter and before the body is read, and return their own 409 text. setup/forget does not check it.",
+      "body": "com.kosign.lrep.web.JsonBodyReader → {} for missing / unparsable / non-object bodies.",
+      "process": "Every git, node lrep, claude and npm call goes through com.kosign.lrep.process (argument lists, no shell, the legacy timeouts, GIT_TERMINAL_PROMPT=0 for git, LREP_AGENT='' for lrep init).",
+      "cache": "No route in this file is cached on the server; every response is computed per request."
+    }
+  },
+  "paths": {
+    "/api/setup/create": {
+      "post": {
+        "operationId": "setupCreate",
+        "tags": ["Setup"],
+        "summary": "Create a workspace (lrep init), open it, and start lrep analyze as a tracked run.",
+        "description": "renew: source must be an existing allowed folder that is not a workspace (unless its project.json mode is evolve); workspace must be an allowed new or empty folder beside, not inside or around, the source; runs `lrep init <ws> --name <name> --legacy <source>`. evolve: source becomes the workspace; runs `lrep init <ws> --name <name> --mode evolve`. Then remembers the workspace, answers Claude Code's trust question (errors swallowed) and starts `lrep analyze --ws <ws>` (run id cmd-<yyyymmddhhmmss>-<6 hex>). A non-blank userName is saved to settings first (trimmed, ≤ 80).",
+        "x-source": [
+          "src/app/api/setup/create/route.ts:6-14",
+          "src/app/api/setup/create/route.ts:8 (LREP_WORKSPACE → 409)",
+          "src/app/api/setup/create/route.ts:11 (body coercion)",
+          "src/app/api/setup/create/route.ts:12 (201)",
+          "src/app/api/setup/create/route.ts:13 (thrown → 400)",
+          "src/lib/server/setup.ts:15-22 (lrep(): timeout 120 s, error = last 3 lines)",
+          "src/lib/server/setup.ts:40-68 (createWorkspace)",
+          "src/lib/server/runs.ts:436-455 (startCommandRun)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#create",
+          "guard": "LoopbackGuardFilter, POST. No @RequiresWorkspace; fixed-workspace 409 in the controller.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache",
+          "notes": "RunConflictError ('lrep analyze is already running.', runs.ts:440) is mapped to 400 here, not 409 — kept as in the legacy."
+        },
+        "x-screen": ["src/app/setup/page.tsx:22 → SetupWizard.tsx:101"],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): lrep/bin/lrep.mjs is not in the baseline, so the files written by `lrep init` and the exact init error texts cannot be read; the contract keeps only the route-level shape."],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateRequest" } } } },
+        "responses": {
+          "201": { "description": "create/route.ts:12", "content": { "application/json": { "schema": { "type": "object", "required": ["ws", "name", "runId"], "properties": { "ws": { "type": "string" }, "name": { "type": "string" }, "runId": { "type": "string" } } } } } },
+          "400": {
+            "description": "Any thrown error (create/route.ts:13).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "name": { "value": { "error": "Give the project a name (up to 80 characters)." }, "x-source": "setup.ts:42" },
+              "source": { "value": { "error": "Choose an existing folder inside your home folder." }, "x-source": "setup.ts:44" },
+              "evolveWs": { "value": { "error": "This folder already is an LREP workspace. Open it instead." }, "x-source": "setup.ts:48" },
+              "renewWs": { "value": { "error": "This folder is an LREP workspace, not a legacy codebase. Open it instead." }, "x-source": "setup.ts:53" },
+              "target": { "value": { "error": "Choose where the workspace goes (a folder inside your home folder)." }, "x-source": "setup.ts:55" },
+              "inside": { "value": { "error": "The workspace cannot be inside the legacy folder: the legacy stays read-only." }, "x-source": "setup.ts:56" },
+              "around": { "value": { "error": "Put the workspace beside the legacy folder, not around it." }, "x-source": "setup.ts:57" },
+              "exists": { "value": { "error": "A workspace already exists there. Open it instead." }, "x-source": "setup.ts:58" },
+              "notEmpty": { "value": { "error": "That folder is not empty. Choose a new or empty folder for the workspace." }, "x-source": "setup.ts:59" },
+              "running": { "value": { "error": "lrep analyze is already running." }, "x-source": "runs.ts:440" },
+              "init": { "summary": "lrep init failure: stderr/stdout/message, leading 'error:' removed, last 3 lines joined by a space", "value": { "error": "<lrep init output>" }, "x-source": "setup.ts:18-21" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "description": "Workspace fixed by the environment (create/route.ts:8).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "The workspace is fixed by LREP_WORKSPACE for this server. Restart without it to create one here." } } } },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/forget": {
+      "post": {
+        "operationId": "setupForget",
+        "tags": ["Setup"],
+        "summary": "Remove a workspace from LREP's list; the folder itself is never touched.",
+        "description": "If the open workspace equals path (exact string), it becomes null; the path is removed from recent. Does not check LREP_WORKSPACE.",
+        "x-source": [
+          "src/app/api/setup/forget/route.ts:6-13",
+          "src/lib/server/settings.ts:68-71 (forgetWorkspace)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#forget",
+          "guard": "LoopbackGuardFilter, POST. No @RequiresWorkspace.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": ["src/app/(app)/projects/page.tsx:16 → ProjectsTable.tsx:22 (Projects is a later screen; the route is MVP)"],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "Required in effect: String(path ?? '') empty → 400." } } } } } },
+        "responses": {
+          "200": { "description": "forget/route.ts:12", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } },
+          "400": { "description": "forget/route.ts:10", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "path is required" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/git": {
+      "post": {
+        "operationId": "setupGit",
+        "tags": ["Setup"],
+        "summary": "Set this clone's commit identity, or connect the shared repository.",
+        "description": "action 'identity': name = LREP_USER || settings userName || whoAmI(ws); email = settings userEmail ?? ''; runs git config --local user.name / user.email; returns the identity read back. action 'remote': validates the address, git remote set-url (or add) origin, then git fetch --quiet origin (60 s); a failed fetch is still 200 with fetched:false and a note.",
+        "x-source": [
+          "src/app/api/setup/git/route.ts:12-21",
+          "src/app/api/setup/git/route.ts:17 (identity)",
+          "src/app/api/setup/git/route.ts:18 (remote)",
+          "src/app/api/setup/git/route.ts:19 (unknown action → 400)",
+          "src/app/api/setup/git/route.ts:20 (thrown → 400)",
+          "src/lib/server/gitops.ts:10-19 (git runner, credential scrub)",
+          "src/lib/server/gitops.ts:29-35 (validRemote)",
+          "src/lib/server/gitops.ts:38-45 (setRemote)",
+          "src/lib/server/gitops.ts:48-57 (gitIdentity, setGitIdentity)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#git",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache",
+          "notes": "Credentials are scrubbed from git error text (user:pass@ removed, hint: lines removed, last 8 lines) exactly as gitops.ts:17-19."
+        },
+        "x-screen": [
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:46 (identity)",
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:49 (remote)"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "action": { "type": "string", "enum": ["identity", "remote"] }, "url": { "type": "string", "description": "For remote: https://host/…, ssh://…, user@host:path or an absolute folder path; no spaces, ≤ 400 chars, no user:password part." } } } } } },
+        "responses": {
+          "200": {
+            "description": "identity → GitIdentity; remote → RemoteResult (git/route.ts:17-18).",
+            "content": { "application/json": { "schema": { "oneOf": [{ "$ref": "#/components/schemas/GitIdentity" }, { "$ref": "#/components/schemas/RemoteResult" }] } } }
+          },
+          "400": {
+            "description": "git/route.ts:19-20",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "action": { "value": { "error": "action must be identity or remote" }, "x-source": "git/route.ts:19" },
+              "name": { "value": { "error": "Set your name first (Settings)." }, "x-source": "gitops.ts:53" },
+              "email": { "value": { "error": "Enter a valid e-mail address." }, "x-source": "gitops.ts:54" },
+              "address": { "value": { "error": "Enter the repository address (no spaces)." }, "x-source": "gitops.ts:31" },
+              "secret": { "value": { "error": "Do not put a password or token in the address: git asks your machine's credential manager (or uses your SSH key) instead, so no secret is stored in the workspace." }, "x-source": "gitops.ts:32" },
+              "form": { "value": { "error": "Use https://host/team/repo.git, git@host:team/repo.git, ssh://… or a folder path." }, "x-source": "gitops.ts:34" },
+              "remote": { "summary": "cleaned git stderr, or the fallback", "value": { "error": "git remote failed" }, "x-source": "gitops.ts:42" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/git-init": {
+      "post": {
+        "operationId": "setupGitInit",
+        "tags": ["Setup"],
+        "summary": "Put the open workspace under git with a first commit (never pushes).",
+        "description": "Body not read (JSON content type still required). If <ws>/.git exists → {already:true}. Else git init -q, add -A, commit -q -m 'LREP workspace'; when the clone has no user name or the machine no global e-mail, the commit uses -c user.name=<whoAmI or 'LREP user'> -c user.email=<global e-mail or the fallback local address at setup.ts:75>. No timeout on these git calls.",
+        "x-source": [
+          "src/app/api/setup/git-init/route.ts:6-11",
+          "src/app/api/setup/git-init/route.ts:10 (first line of the error → 400)",
+          "src/lib/server/setup.ts:71-80 (gitInitWorkspace)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#gitInit",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:45",
+          "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:27",
+          "src/app/(app)/layout.tsx:25 → TopBar.tsx:49 → StatusChip.tsx:42 → HealthList.tsx:27"
+        ],
+        "responses": {
+          "200": { "description": "setup.ts:72,79", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Already" } } } },
+          "400": { "description": "First line of the git error message (git-init/route.ts:10).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/hook-install": {
+      "post": {
+        "operationId": "setupHookInstall",
+        "tags": ["Setup"],
+        "summary": "Run `lrep hooks install --ws <ws>`: the git pre-push hook runs the required gates.",
+        "description": "Body not read. node <app>/lrep/bin/lrep.mjs hooks install --ws <ws>, utf8, timeout 30 s, stdin ignored.",
+        "x-source": [
+          "src/app/api/setup/hook-install/route.ts:7-14",
+          "src/app/api/setup/hook-install/route.ts:11 (command)",
+          "src/app/api/setup/hook-install/route.ts:12 (output)",
+          "src/app/api/setup/hook-install/route.ts:13 (last stderr line → 400)",
+          "src/lib/server/tool.ts:11-14 (appLrepBin)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#hookInstall",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:30",
+          "src/app/(app)/layout.tsx:25 → TopBar.tsx:49 → StatusChip.tsx:42 → HealthList.tsx:30"
+        ],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): the stdout text and the files written by `lrep hooks install` come from lrep/bin/lrep.mjs, which is not in the baseline; `output` stays an opaque string."],
+        "responses": {
+          "200": { "description": "hook-install/route.ts:12", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Output" } } } },
+          "400": { "description": "Last line of trimmed stderr, or the error message (hook-install/route.ts:13).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/join": {
+      "post": {
+        "operationId": "setupJoin",
+        "tags": ["Setup"],
+        "summary": "Join the team's renewal: clone the shared repository, set LREP up in it and open it.",
+        "description": "validRemote(url); target must be an allowed new or empty folder; optional userName saved; git clone --quiet (300 s, GIT_TERMINAL_PROMPT=0); the clone must hold .lrep/project.json; lrep init <target> --update-tool (120 s); remember; trust (errors swallowed). legacyMissing = the expected absolute legacy path when mode ≠ evolve and it does not exist, else null.",
+        "x-source": [
+          "src/app/api/setup/join/route.ts:6-12",
+          "src/app/api/setup/join/route.ts:8 (LREP_WORKSPACE → 409)",
+          "src/app/api/setup/join/route.ts:10 (201)",
+          "src/app/api/setup/join/route.ts:11 (thrown → 400)",
+          "src/lib/server/setup.ts:88-108 (joinWorkspace)",
+          "src/lib/server/tool.ts:38-45 (updateTool)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#join",
+          "guard": "LoopbackGuardFilter, POST. No @RequiresWorkspace; fixed-workspace 409 in the controller.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": ["src/app/setup/page.tsx:22 → SetupWizard.tsx:83"],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): the files written by `lrep init --update-tool` and its error texts come from lrep/bin/lrep.mjs, which is not in the baseline."],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "url": { "type": "string" }, "target": { "type": "string", "description": "Absolute path of a new or empty folder." }, "userName": { "type": "string" } } } } } },
+        "responses": {
+          "201": { "description": "setup.ts:107", "content": { "application/json": { "schema": { "type": "object", "required": ["ws", "name", "legacyMissing"], "properties": { "ws": { "type": "string" }, "name": { "type": "string" }, "legacyMissing": { "type": ["string", "null"] } } } } } },
+          "400": {
+            "description": "join/route.ts:11",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "address": { "value": { "error": "Enter the repository address (no spaces)." }, "x-source": "gitops.ts:31" },
+              "secret": { "value": { "error": "Do not put a password or token in the address: git asks your machine's credential manager (or uses your SSH key) instead, so no secret is stored in the workspace." }, "x-source": "gitops.ts:32" },
+              "form": { "value": { "error": "Use https://host/team/repo.git, git@host:team/repo.git, ssh://… or a folder path." }, "x-source": "gitops.ts:34" },
+              "target": { "value": { "error": "Choose where the clone goes (a new folder inside your home folder)." }, "x-source": "setup.ts:91" },
+              "notEmpty": { "value": { "error": "That folder is not empty. Choose a new or empty folder." }, "x-source": "setup.ts:92" },
+              "clone": { "summary": "Template", "value": { "error": "git clone failed: <last 3 non-empty stderr lines, credentials scrubbed>" }, "x-source": "setup.ts:98" },
+              "notWorkspace": { "summary": "Template", "value": { "error": "Cloned <address>, but it is not an LREP workspace (no .lrep/project.json). Ask the Team Lead for the renewal repository." }, "x-source": "setup.ts:100" },
+              "updateTool": { "summary": "last 2 stderr lines, leading 'error:' removed", "value": { "error": "<lrep init --update-tool output>" }, "x-source": "tool.ts:43" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "description": "join/route.ts:8", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "The workspace is fixed by LREP_WORKSPACE for this server. Restart without it to switch here." } } } },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/open": {
+      "post": {
+        "operationId": "setupOpen",
+        "tags": ["Setup"],
+        "summary": "Open an existing LREP workspace and remember it in Recent.",
+        "x-source": [
+          "src/app/api/setup/open/route.ts:6-12",
+          "src/app/api/setup/open/route.ts:8 (LREP_WORKSPACE → 409)",
+          "src/app/api/setup/open/route.ts:11 (thrown → 400)",
+          "src/lib/server/setup.ts:24 (projectName)",
+          "src/lib/server/setup.ts:27-33 (openWorkspace)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#open",
+          "guard": "LoopbackGuardFilter, POST. No @RequiresWorkspace; fixed-workspace 409 in the controller.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": [
+          "src/app/setup/page.tsx:22 → SetupWizard.tsx:95",
+          "src/app/(app)/projects/page.tsx:16 → ProjectsTable.tsx:17 (Projects is a later screen; the route is MVP)"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "path": { "type": "string", "description": "Absolute path of the workspace folder." } } } } } },
+        "responses": {
+          "200": { "description": "setup.ts:32", "content": { "application/json": { "schema": { "type": "object", "required": ["ws", "name"], "properties": { "ws": { "type": "string" }, "name": { "type": "string", "description": ".lrep/project.json name, else the path." } } } } } },
+          "400": {
+            "description": "open/route.ts:11",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "notFound": { "value": { "error": "Folder not found or outside your home folder." }, "x-source": "setup.ts:29" },
+              "notWorkspace": { "value": { "error": "This folder is not an LREP workspace (no .lrep/project.json). Start a new renewal from its legacy folder instead." }, "x-source": "setup.ts:30" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "description": "open/route.ts:8", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "The workspace is fixed by LREP_WORKSPACE for this server. Restart without it to switch here." } } } },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/suggest": {
+      "get": {
+        "operationId": "setupSuggest",
+        "tags": ["Setup"],
+        "summary": "Defaults for a new renewal of a source folder: project name and a free sibling workspace folder.",
+        "description": "workspace = sibling <base>-renewal, then <base>-renewal-2 … while it exists (loop stops at i < 50); name = basename with runs of '-'/'_' → space, word initials upper-cased, + ' renewal'.",
+        "x-source": [
+          "src/app/api/setup/suggest/route.ts:10-19",
+          "src/app/api/setup/suggest/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/app/api/setup/suggest/route.ts:13 (400)",
+          "src/app/api/setup/suggest/route.ts:15-17 (workspace, name)",
+          "src/lib/server/fsbrowse.ts:19-24,38-45"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#suggest",
+          "guard": "LoopbackGuardFilter, GET. No @RequiresWorkspace.",
+          "pathVariables": "none (query parameter source)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["src/app/setup/page.tsx:22 → SetupWizard.tsx:90"],
+        "parameters": [ { "name": "source", "in": "query", "required": false, "description": "Absolute path of the legacy folder.", "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "suggest/route.ts:18", "content": { "application/json": { "schema": { "type": "object", "required": ["source", "name", "workspace"], "properties": { "source": { "$ref": "#/components/schemas/FolderInfo" }, "name": { "type": "string" }, "workspace": { "type": "string" } } } } } },
+          "400": { "description": "suggest/route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Folder not found or outside your home folder." } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/setup/tool": {
+      "post": {
+        "operationId": "setupTool",
+        "tags": ["Setup"],
+        "summary": "Start a fixed setup command as a tracked run: Claude Code sign-in or install.",
+        "description": "No command text comes from the request. claude-login: <claudeBin> auth login --claudeai (claudeEnv). claude-install: npm (npm.cmd on win32) install -g @anthropic-ai/claude-code. Spawned asynchronously in the workspace with LREP_RUN_ID; output is read through the runs API (agents-runs contract). The cached Claude sign-in status is cleared first.",
+        "x-source": [
+          "src/app/api/setup/tool/route.ts:7-15",
+          "src/app/api/setup/tool/route.ts:12 (400)",
+          "src/app/api/setup/tool/route.ts:13 (201)",
+          "src/app/api/setup/tool/route.ts:14 (RunConflictError → 409, else 400)",
+          "src/lib/server/runs.ts:461-486 (TOOLS, startToolRun)",
+          "src/lib/server/runs.ts:499-503 (ENOENT messages recorded in the run)",
+          "src/lib/server/gitops.ts:149 (forgetSignIn)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#tool",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache",
+          "notes": "The run is started through com.kosign.lrep.runs (same run-file layout .lrep/runs/<id>.json + .jsonl); the response returns at once while the child continues."
+        },
+        "x-screen": ["src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:25"],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "tool": { "type": "string", "enum": ["claude-login", "claude-install"] } } } } } },
+        "responses": {
+          "201": { "description": "tool/route.ts:13", "content": { "application/json": { "schema": { "type": "object", "required": ["run"], "properties": { "run": { "$ref": "#/components/schemas/RunMeta" } } } } } },
+          "400": {
+            "description": "tool/route.ts:12,14",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "tool": { "value": { "error": "tool must be claude-login or claude-install" }, "x-source": "tool/route.ts:12" },
+              "unknown": { "value": { "error": "unknown setup step" }, "x-source": "runs.ts:471" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or the same command is already running (RunConflictError, runs.ts:473).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "running": { "summary": "Template", "value": { "error": "<program> <args> is already running." }, "x-source": "runs.ts:473" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/trust": {
+      "post": {
+        "operationId": "setupTrust",
+        "tags": ["Setup"],
+        "summary": "Answer Claude Code's one-time trust question for this workspace.",
+        "description": "Body not read. If projects[realpath(ws)|ws].hasTrustDialogAccepted is already true → {already:true}. Else parse ~/.claude.json (or $CLAUDE_CONFIG_DIR/.claude.json), back it up once to .claude.json.lrep-backup, set projects[realpath(ws)].hasTrustDialogAccepted = true keeping other keys, write tmp .claude.json.lrep-tmp and rename.",
+        "x-source": [
+          "src/app/api/setup/trust/route.ts:6-11",
+          "src/app/api/setup/trust/route.ts:10 (thrown → 400)",
+          "src/lib/server/claude-trust.ts:11-22 (file location, workspaceTrusted)",
+          "src/lib/server/claude-trust.ts:24-41 (trustWorkspace)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#trust",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:44",
+          "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:29",
+          "src/app/(app)/layout.tsx:25 → TopBar.tsx:49 → StatusChip.tsx:42 → HealthList.tsx:29"
+        ],
+        "responses": {
+          "200": { "description": "claude-trust.ts:24-41", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Already" } } } },
+          "400": {
+            "description": "trust/route.ts:10",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "invalid": { "summary": "Template", "value": { "error": "<file> is not valid JSON; LREP will not change it. Open Claude Code once to repair it." }, "x-source": "claude-trust.ts:30" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/setup/update-tool": {
+      "post": {
+        "operationId": "setupUpdateTool",
+        "tags": ["Setup"],
+        "summary": "Refresh the workspace's .lrep/tool copy and harness from this app, then trust the workspace.",
+        "description": "Body not read. node <app>/lrep/bin/lrep.mjs init <ws> --update-tool (sync, 120 s, LREP_AGENT=''), then trustWorkspace — trust errors are NOT swallowed here (→ 400).",
+        "x-source": [
+          "src/app/api/setup/update-tool/route.ts:7-13",
+          "src/app/api/setup/update-tool/route.ts:11 (updateTool + trustWorkspace)",
+          "src/app/api/setup/update-tool/route.ts:12 (thrown → 400)",
+          "src/lib/server/tool.ts:38-45 (updateTool: error = last 2 stderr lines)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.SetupController#updateTool",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:55",
+          "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:28",
+          "src/app/(app)/layout.tsx:25 → TopBar.tsx:49 → StatusChip.tsx:42 → HealthList.tsx:28"
+        ],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): the stdout text and the files written by `lrep init --update-tool` come from lrep/bin/lrep.mjs, which is not in the baseline; `output` stays an opaque string."],
+        "responses": {
+          "200": { "description": "update-tool/route.ts:11", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Output" } } } },
+          "400": { "description": "Update failure (last 2 stderr lines, 'error:' removed, tool.ts:43) or the trust failure message (claude-trust.ts:30).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/team": {
+      "get": {
+        "operationId": "teamGet",
+        "tags": ["Team"],
+        "summary": "Everything the Team page shows: roster, assignments, workload, sync, recent runs and activity.",
+        "description": "Spawns git (4 s timeout each) for the sync block and identity checks. Response includes member e-mails (personal data, ADR-002).",
+        "x-source": [
+          "src/app/api/team/route.ts:11-15",
+          "src/app/api/team/route.ts:9 (dynamic = 'force-dynamic')",
+          "src/lib/server/team.ts:13-25 (git, syncStatus)",
+          "src/lib/server/team.ts:34-44 (teamView)",
+          "lrep/lib/team.mjs:27-34 (Member, readTeam)",
+          "lrep/lib/team.mjs:97-107 (selfRestore)",
+          "lrep/lib/team.mjs:175-186 (workload)",
+          "lrep/lib/team.mjs:195-197 (leftWork)",
+          "lrep/lib/mywork.mjs:104-109 (missingRoles)",
+          "lrep/lib/runlog.mjs:11-13 (RunLogEntry)",
+          "lrep/lib/history.mjs:12-32 (HistoryEvent)",
+          "lrep/lib/identity.mjs:19-20,49-51 (readIdentity, identityProblems)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.TeamController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/team/page.tsx:21 teamView(p.ws) → TeamBoard)"],
+        "responses": {
+          "200": { "description": "team.ts:43", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeamView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "teamUpdate",
+        "tags": ["Team"],
+        "summary": "Team actions: roster, restore-me, assign, signed-commits, fetch, share, pull.",
+        "description": "Order: guard → workspace → person (400) → body → action. roster: members (array, first 100; non-array → []) of {name, roles[], email?}, handOver (=== true); first roster: anyone, added as Team Lead. restore-me. assign: kind epic|decision, id, field owner|reviewer, person (falsy → null). signed-commits: on (=== true). share: message?, includeCode (=== true) → commit records (and code) → pull --rebase --autostash → push; step failures come back as 200 with share.ok=false. pull: pull --rebase --autostash. fetch: git fetch --quiet (30 s). Agents never push; these are person-only actions (gitops.ts:4-8).",
+        "x-source": [
+          "src/app/api/team/route.ts:27-43",
+          "src/app/api/team/route.ts:17-26 (actions)",
+          "src/app/api/team/route.ts:30 (person → 400)",
+          "src/app/api/team/route.ts:33-39 (dispatch)",
+          "src/app/api/team/route.ts:37 (share response)",
+          "src/app/api/team/route.ts:39 (fetch failure → 400)",
+          "src/app/api/team/route.ts:40 (unknown action → 400)",
+          "src/app/api/team/route.ts:42 (thrown → 400)",
+          "lrep/lib/team.mjs:43-54,60-86,110-120,128-153 (roles, saveTeam, restoreSelf, assign)",
+          "lrep/lib/identity.mjs:32-41 (setSignedCommits)",
+          "src/lib/server/gitops.ts:60-120 (changedFiles, shareWork, pullTeam)",
+          "src/lib/server/team.ts:28-31 (fetchUpstream)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.starting.TeamController#update",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "Dispatch on the action string exactly as the if/else chain; share/pull/fetch are synchronous network calls (up to 120 s per git step)."
+        },
+        "x-screen": ["src/app/(app)/team/page.tsx:21 → TeamBoard.tsx:29"],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TeamAction" } } } },
+        "responses": {
+          "200": {
+            "description": "teamView(ws); for share, teamView plus the share result (team/route.ts:37,41).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/TeamView" }, { "allOf": [ { "$ref": "#/components/schemas/TeamView" }, { "type": "object", "required": ["share"], "properties": { "share": { "$ref": "#/components/schemas/ShareResult" } } } ] } ] } } }
+          },
+          "400": {
+            "description": "team/route.ts:30,39,40,42",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "who.ts:16" },
+              "fetch": { "value": { "error": "git fetch failed (no remote, no network, or no credentials on this machine)." }, "x-source": "team/route.ts:39" },
+              "action": { "value": { "error": "action must be roster, restore-me, assign, signed-commits, fetch, share or pull" }, "x-source": "team/route.ts:40" },
+              "rosterName": { "value": { "error": "Set your name first: the roster records who changed it." }, "x-source": "team.mjs:61" },
+              "rosterTwice": { "summary": "Template", "value": { "error": "<name> is in the roster twice." }, "x-source": "team.mjs:68" },
+              "rosterRole": { "summary": "Template", "value": { "error": "Unknown role <r>. Roles: <list>." }, "x-source": "team.mjs:71" },
+              "rosterLead": { "value": { "error": "The team needs at least one Team Lead." }, "x-source": "team.mjs:75" },
+              "rosterHandOver": { "summary": "Template (team.mjs:81)", "value": { "error": "This roster takes the Team Lead role from you (<by>): you could no longer change the roster or assign work; only <leads> could. Keep yourself as Team Lead, or tick \"I hand the Team Lead role over\" and save again." }, "x-source": "team.mjs:81" },
+              "restore": { "value": { "error": "Nothing to restore: ask a Team Lead to add you to the roster." }, "x-source": "team.mjs:112" },
+              "assignName": { "value": { "error": "Set your name first: an assignment records who made it." }, "x-source": "team.mjs:129" },
+              "assignNotMember": { "summary": "Template", "value": { "error": "<person> is not in the team roster." }, "x-source": "team.mjs:132" },
+              "assignEpicField": { "value": { "error": "An Epic has an owner and a reviewer." }, "x-source": "team.mjs:134" },
+              "assignNoEpic": { "summary": "Template", "value": { "error": "No Epic <id>" }, "x-source": "team.mjs:136" },
+              "assignOwnerReviewer": { "summary": "Template", "value": { "error": "<person> owns <id>; the reviewer must be someone else." }, "x-source": "team.mjs:141" },
+              "assignReviewerOwner": { "summary": "Template", "value": { "error": "<person> reviews <id>; the owner must be someone else." }, "x-source": "team.mjs:143" },
+              "assignDecisionField": { "value": { "error": "A decision has an owner." }, "x-source": "team.mjs:146" },
+              "assignNoDecision": { "summary": "Template", "value": { "error": "No decision <id>" }, "x-source": "team.mjs:148" },
+              "assignKind": { "value": { "error": "kind must be epic or decision" }, "x-source": "team.mjs:150" },
+              "signedName": { "value": { "error": "Set your name first." }, "x-source": "identity.mjs:33" },
+              "signedNoGit": { "value": { "error": "The workspace is not a git repository with a commit yet." }, "x-source": "identity.mjs:36" },
+              "signedEmails": { "value": { "error": "Add each member's e-mail (the one their signing key or allowed-signers entry names) on the Team page first." }, "x-source": "identity.mjs:37" },
+              "pullNoBranch": { "value": { "error": "No shared branch yet: connect the shared repository and share once." }, "x-source": "gitops.ts:112" },
+              "pullConflict": { "summary": "Template", "value": { "error": "The team changed the same lines as your local commits: <files>. Nothing was changed." }, "x-source": "gitops.ts:117" },
+              "role": { "summary": "Role-error template for roster, assign, owning/reviewing and signed-commits (team.mjs:53,63,130,137,139; identity.mjs:34); only when a roster exists", "value": { "error": "<what> needs the role <r1 or r2…> in the team roster; <name> does not have it." }, "x-source": "team.mjs:53" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" } } },
+      "Ok": { "type": "object", "required": ["ok"], "properties": { "ok": { "type": "boolean", "const": true } } },
+      "Already": { "type": "object", "required": ["already"], "properties": { "already": { "type": "boolean" } } },
+      "Output": { "type": "object", "required": ["output"], "properties": { "output": { "type": "string", "description": "Trimmed stdout of the lrep command." } } },
+      "CreateRequest": {
+        "type": "object",
+        "properties": {
+          "mode": { "type": "string", "description": "'evolve' → evolve; anything else → 'renew' (create/route.ts:11)." },
+          "source": { "type": "string", "description": "Absolute path of the legacy folder (String(source ?? ''))." },
+          "workspace": { "type": "string", "description": "Target folder for renew; falsy → undefined." },
+          "name": { "type": "string", "description": "Trimmed, 1..80." },
+          "userName": { "type": "string", "description": "Optional; non-blank → saved to settings (trimmed, first 80)." }
+        },
+        "x-source": "src/app/api/setup/create/route.ts:11; src/lib/server/setup.ts:35"
+      },
+      "FolderInfo": {
+        "type": "object",
+        "required": ["name", "path", "kind", "markers"],
+        "properties": {
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "kind": { "type": "string", "enum": ["workspace", "code", "folder"] },
+          "markers": { "type": "array", "items": { "type": "string" } },
+          "inPlace": { "type": "boolean", "const": true }
+        },
+        "x-source": "src/lib/server/fsbrowse.ts:36-45 (same shape as platform.json FolderInfo)"
+      },
+      "GitIdentity": {
+        "type": "object",
+        "required": ["name", "email"],
+        "description": "Read back with git config; null when unset. Personal data (ADR-002).",
+        "properties": { "name": { "type": ["string", "null"] }, "email": { "type": ["string", "null"] } },
+        "x-source": "src/lib/server/gitops.ts:48-50"
+      },
+      "RemoteResult": {
+        "type": "object",
+        "required": ["url", "fetched", "note"],
+        "properties": {
+          "url": { "type": "string", "description": "Address without any user:password part." },
+          "fetched": { "type": "boolean" },
+          "note": { "type": ["string", "null"], "description": "'Saved, but the repository could not be reached: <cleaned git stderr>' when the fetch failed." }
+        },
+        "x-source": "src/lib/server/gitops.ts:44"
+      },
+      "RunMeta": {
+        "type": "object",
+        "required": ["id", "source", "kind", "agent", "mode", "prompt", "command", "program", "status", "startedAt", "endedAt", "sessionId", "parentId", "model", "costUsd", "durationMs", "numTurns", "filesChanged", "tools", "denials", "exitCode", "error", "events"],
+        "description": "As returned at start: status 'running', counters empty. The full RunMeta type belongs to the agents-runs contract.",
+        "properties": {
+          "id": { "type": "string", "description": "cmd-<yyyymmddhhmmss>-<6 hex>" },
+          "source": { "type": "string", "const": "console" },
+          "kind": { "type": "string", "const": "command" },
+          "agent": { "type": "null" },
+          "mode": { "type": "null" },
+          "prompt": { "type": "null" },
+          "command": { "type": "array", "items": { "type": "string" } },
+          "program": { "type": "string", "enum": ["claude", "npm"] },
+          "status": { "type": "string", "const": "running" },
+          "startedAt": { "type": "string" },
+          "endedAt": { "type": "null" },
+          "sessionId": { "type": "null" },
+          "parentId": { "type": "null" },
+          "model": { "type": "null" },
+          "costUsd": { "type": "null" },
+          "durationMs": { "type": "null" },
+          "numTurns": { "type": "null" },
+          "filesChanged": { "type": "array", "maxItems": 0 },
+          "tools": { "type": "object" },
+          "denials": { "type": "array", "maxItems": 0 },
+          "exitCode": { "type": "null" },
+          "error": { "type": "null" },
+          "events": { "type": "integer" }
+        },
+        "x-source": "src/lib/server/runs.ts:475-480"
+      },
+      "Member": {
+        "type": "object",
+        "required": ["name", "roles"],
+        "properties": { "name": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }, "email": { "type": ["string", "null"], "description": "Personal data (ADR-002)." } },
+        "x-source": "lrep/lib/team.mjs:27"
+      },
+      "WorkRef": { "type": "object", "required": ["id", "title", "status"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "status": { "type": "string" } } },
+      "TeamView": {
+        "type": "object",
+        "required": ["me", "restore", "identity", "team", "roles", "missingRoles", "left", "epics", "decisions", "workload", "sync", "runs", "activity"],
+        "properties": {
+          "me": { "type": "string", "description": "whoAmI(ws); 'unknown' when no name is set." },
+          "restore": { "type": ["object", "null"], "required": ["name", "roles", "at"], "properties": { "name": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }, "at": { "type": "string" } }, "x-source": "team.mjs:97-107" },
+          "identity": {
+            "type": "object",
+            "required": ["required", "since", "by", "at", "problems"],
+            "properties": {
+              "required": { "type": "boolean" }, "since": { "type": ["string", "null"] }, "by": { "type": ["string", "null"] }, "at": { "type": ["string", "null"] },
+              "problems": { "type": "array", "items": { "type": "object", "required": ["kind", "id", "problem", "fix"], "properties": { "kind": { "type": "string", "const": "identity" }, "id": { "type": "string" }, "problem": { "type": "string" }, "fix": { "type": "string" } } } }
+            },
+            "x-source": "identity.mjs:19-20,49-51"
+          },
+          "team": { "type": "object", "required": ["members", "updatedBy", "updatedAt"], "properties": { "members": { "type": "array", "items": { "$ref": "#/components/schemas/Member" } }, "updatedBy": { "type": ["string", "null"] }, "updatedAt": { "type": ["string", "null"] } }, "x-source": "team.mjs:29-30" },
+          "roles": { "type": "array", "items": { "type": "string" }, "description": "Team Lead, PM, Architect, Tech Lead, Developer, QA, Security, Operations, Owner (team.mjs ROLES)." },
+          "missingRoles": { "type": "array", "items": { "type": "string" }, "description": "Roles among Team Lead, PM, Architect, Tech Lead, Developer, Security, Operations that no member holds; [] when there is no roster (mywork.mjs:104-109)." },
+          "left": { "type": "array", "items": { "type": "object", "required": ["kind", "id", "title", "person", "fix"], "properties": { "kind": { "type": "string", "enum": ["epic-owner", "epic-reviewer", "decision", "running-run"] }, "id": { "type": "string" }, "title": { "type": "string" }, "person": { "type": "string" }, "fix": { "type": "string" } } }, "x-source": "team.mjs:195-197" },
+          "epics": { "type": "array", "items": { "type": "object", "required": ["id", "title", "group", "status", "owner", "reviewer"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "group": { "type": "string" }, "status": { "type": "string" }, "owner": { "type": ["string", "null"] }, "reviewer": { "type": ["string", "null"] } } }, "x-source": "team.ts:36-37" },
+          "decisions": { "type": "array", "items": { "type": "object", "required": ["id", "title", "owner", "blocking"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "owner": { "type": ["string", "null"] }, "blocking": { "type": "boolean" } } }, "x-source": "team.ts:38-39" },
+          "workload": { "type": "array", "items": { "type": "object", "required": ["name", "owns", "reviews", "decisions"], "properties": { "name": { "type": "string", "description": "A member, an assigned person, or '(unassigned)' (last entry)." }, "owns": { "type": "array", "items": { "$ref": "#/components/schemas/WorkRef" } }, "reviews": { "type": "array", "items": { "$ref": "#/components/schemas/WorkRef" } }, "decisions": { "type": "array", "items": { "type": "string" } } } }, "x-source": "team.mjs:175-186" },
+          "sync": {
+            "oneOf": [
+              { "type": "object", "required": ["git"], "properties": { "git": { "type": "boolean", "const": false } } },
+              { "type": "object", "required": ["git", "branch", "upstream", "ahead", "behind", "lastUpstreamCommit", "changed"], "properties": { "git": { "type": "boolean", "const": true }, "branch": { "type": "string" }, "upstream": { "type": ["string", "null"] }, "ahead": { "type": ["number", "null"] }, "behind": { "type": ["number", "null"] }, "lastUpstreamCommit": { "type": ["string", "null"] }, "changed": { "type": "array", "items": { "type": "string" } } } }
+            ],
+            "x-source": "team.ts:16-25"
+          },
+          "runs": {
+            "type": "array", "maxItems": 40, "description": "Last 40 run-log entries, newest first, each with reviewed.",
+            "items": { "type": "object", "required": ["id", "by", "agent", "mode", "step", "target", "prompt", "status", "startedAt", "endedAt", "costUsd", "files", "machine", "parentId", "reviewed"], "properties": {
+              "id": { "type": "string" }, "by": { "type": ["string", "null"] }, "agent": { "type": ["string", "null"] }, "mode": { "type": ["string", "null"] }, "step": { "type": ["string", "null"] }, "target": { "type": ["string", "null"] }, "prompt": { "type": ["string", "null"], "description": "First 300 chars." }, "status": { "type": "string" }, "startedAt": { "type": "string" }, "endedAt": { "type": ["string", "null"] }, "costUsd": { "type": ["number", "null"] }, "files": { "type": "array", "items": { "type": "string" } }, "machine": { "type": ["string", "null"] }, "parentId": { "type": ["string", "null"] }, "summary": { "type": "string" }, "sharedBy": { "type": "string" }, "sharedAt": { "type": "string" }, "model": { "type": ["string", "null"] }, "reviewed": { "type": "boolean" }
+            } },
+            "x-source": "team.ts:40-41; runlog.mjs:11-13,21"
+          },
+          "activity": {
+            "type": "array", "maxItems": 40, "description": "Last 40 history events, newest first. Each event is {at, type, …} with the per-type fields of HistoryEvent (history.mjs:12-32) or the extra types other modules record (e.g. team, assign, models, legacy-protect).",
+            "items": { "type": "object", "required": ["at", "type"], "properties": { "at": { "type": "string" }, "type": { "type": "string" } }, "additionalProperties": true },
+            "x-source": "team.ts:42; history.mjs:12-45"
+          }
+        },
+        "x-source": "src/lib/server/team.ts:43"
+      },
+      "TeamAction": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string", "enum": ["roster", "restore-me", "assign", "signed-commits", "fetch", "share", "pull"] },
+          "members": { "type": "array", "maxItems": 100, "items": { "$ref": "#/components/schemas/Member" }, "description": "roster: first 100 kept; non-array → []." },
+          "handOver": { "description": "roster: === true.", "type": ["boolean", "string", "number", "null"] },
+          "kind": { "type": "string", "enum": ["epic", "decision"], "description": "assign" },
+          "id": { "type": "string", "description": "assign" },
+          "field": { "type": "string", "enum": ["owner", "reviewer"], "description": "assign" },
+          "person": { "type": ["string", "null"], "description": "assign: falsy → null (unassign)." },
+          "on": { "description": "signed-commits: === true.", "type": ["boolean", "string", "number", "null"] },
+          "message": { "type": "string", "description": "share: optional commit message (max 300 chars kept)." },
+          "includeCode": { "description": "share: === true.", "type": ["boolean", "string", "number", "null"] }
+        },
+        "x-source": "src/app/api/team/route.ts:17-26,33-39"
+      },
+      "ShareResult": {
+        "type": "object",
+        "required": ["ok", "steps", "conflicts"],
+        "properties": {
+          "ok": { "type": "boolean" },
+          "steps": { "type": "array", "items": { "type": "object", "required": ["step", "ok", "detail"], "properties": { "step": { "type": "string", "enum": ["identity", "remote", "commit", "code", "pull", "push"] }, "ok": { "type": "boolean" }, "detail": { "type": "string" } } } },
+          "conflicts": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "src/lib/server/gitops.ts:67,75-108"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json (even when the route reads no body).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ decisions: []
 tests: [TC-001-02, TC-001-05, TC-002-04]
 ---
 
-> Cross-cutting Epic **Platform** (REQUIREMENTS-SPEC §5.1, E-08): the Spring Boot backend behind all 65 MVP routes, the lrep CLI bridge, local interfaces and the non-functional requirements. It also owns the `platform` menu-group routes: 6 route files — Appendix C "Files" (`fs`, `files`) and "Settings and machine" (`settings`, `models`, `health`, `agents`). Legacy read through the masked copy only.
+> Cross-cutting Epic **Platform** (REQUIREMENTS-SPEC §5.1, E-08): the Spring Boot backend behind all 65 MVP routes, the lrep CLI bridge, local interfaces and the non-functional requirements. It also owns the `platform` menu-group routes: 6 route files, 8 operations — Appendix C "Files" (`fs` folder browser for the Setup page, `files` download of allow-listed evidence and renewal documents) and "Settings and machine" (`settings`, `models`, `health`, `agents`). The Files routes sit here, not in Understand (JOB-003), although REQUIREMENTS-SPEC §5.1 lists "Files (2)" under E-03 (questions-log Q-EPIC-MAP). During this renewal agents read the legacy lrep-web through the Worklyn reference under the S1 exception (AMB-009; file:line only), not through a masked copy.
 
 ## Behavior today
 
@@ -46,7 +46,7 @@ tests: [TC-001-02, TC-001-05, TC-002-04]
 
 ## Design
 
-- Spring Boot 3 / Java 21 backend, React 19 + Vite frontend served on 127.0.0.1 (ADR-001 at skill 03). Contract: `platform` (W2), 6 route files including Files (`fs`, `files`); the operation count is taken from the masked copy when the contract is written.
+- Spring Boot 3 / Java 21 backend, React 19 + Vite frontend served on 127.0.0.1 (ADR-001 at skill 03). Contract: [`design/contracts/platform.json`](../../features/lrep-web-renewal/design/contracts/platform.json) (W2): 6 route files including Files (`fs`, `files`), 8 operations (6 GET, 2 POST), checked against the legacy baseline with 0 missing and 0 extra ([parity W2](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md)); draft for G2. The `checkRequest` / `requireWorkspace` guard of all 65 MVP routes becomes `LoopbackGuardFilter` + `WorkspaceInterceptor` in `com.kosign.lrep.web` with the same codes and texts (contract `x-guard`).
 
 ## Not carried over
 
