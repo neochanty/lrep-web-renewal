@@ -6,14 +6,22 @@
 
 ## Rules for each screen
 
-Each screen has one folder, `docs/design/screens/<slug>/`, with:
+Each screen has one folder, `docs/features/lrep-web-renewal/design/screens/<slug>/`, with:
 
 - `spec.md`: purpose and persona; menu position (same section, name and order as lrep-web); every field, button, column, filter, empty, loading and error state, and dialog, each cited as a baseline `file:line` (Worklyn reference `lrep-web`, CR-001; AMB-009); the API operations it calls (path + method, matching the contract's `x-screen`); the REQ-IDs; Rebuild notes for Next.js-specific mechanisms without changing what the user sees.
 - `mock.html`: lrep-web design tokens and Tailwind preset (`design/tokens.json`, `design/tailwind.preset.cjs`, cited) through the shared base in [`_shared/`](_shared/README.md); works at 1280, 768 and 375 px; WCAG 2.1 AA; sample data only. A "Mock state" bar (not part of the screen) switches between the loaded, empty, loading, error, no-workspace, detail and dialog states.
 
 ## Status (2026-12-16)
 
-**Screens 1–11: 11 of 11 drafted** (task "Screen designs 1–11"). Screens 12–21 belong to task "Screen designs 12–21". **None is accepted**; every row stays *pending PM*.
+**21 of 21 drafted**: screens 1–11 by task "Screen designs 1–11", screens 12–21 by task "Screen designs 12–21". **None is accepted**; every row stays *pending PM*. **Legacy coverage (row 12) carries a CR-001 note**: the baseline has no `src/app/(app)/coverage/page.tsx`, so `/coverage` is served by the placeholder `src/app/(app)/[slug]/page.tsx:13-27` ("This screen exists in the design demo only"). The design follows that rendering and lists the coverage data the legacy computes elsewhere (`lrep/lib/coverage.mjs`) as context only. It must be re-checked against the newer `coverage/page.tsx` in the PM's local lrep-web, and the PM accepts it only after that re-check (CR-001 item 3).
+
+Checks run on screens 12–21 (same method as 1–11):
+- **API ↔ contract**: all 65 `/api` rows in the §6 tables match a contract operation by method, path and operationId. These screens call no later route. The Pieces panel on Gates & signatures uses the later `/api/pieces` routes, and Screen designs reads `legacyUrl` from the later `/api/preview` settings. Both are noted under **Q-MVP-CALLS-LATER**, with no contract invented. Legacy coverage calls no API.
+- **Gaps**: 15 more first-view loads with no contract read operation (Q-SCREEN-LOAD items 16–30), 6 more `x-screen` gaps (Q-SCREEN-XSCREEN), and 3 non-blocking questions (Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD).
+- **Responsive**: every mock state rendered at 1280, 768 and 375 px (in iframes, since headless Chrome has a 500 px minimum window) with no page-level horizontal overflow.
+- **Secrets**: `gitleaks dir` over the whole screens folder: no leaks. Legacy placeholders (names, hosts, home paths) are replaced by sample values and cited by line only (AMB-009).
+- **First-run Setup** is outside the `(app)` shell (`src/app/setup/`), so its mock does not load `shell.js` and has its own "Mock state" bar.
+- **Labels**: the legacy part label is "Design" (`workspace-adapter.ts:185`), and Standard check sits in section 3 Final (`:193-197`). The column below keeps the REQUIREMENTS-SPEC §5.1 labels; each spec §2 gives the legacy position.
 
 Checks run on screens 1–11:
 - **API ↔ contract**: every `/api` call in each spec's §6 table was matched by method and path against `design/contracts/*.json`. All match an operation, except `GET`/`POST /api/preview` on Menu groups & scope and Epics & jobs. That is a later route with no MVP contract (**Q-MVP-CALLS-LATER**); the mocks show the control with a note.
@@ -36,15 +44,15 @@ The earlier blockers (Q-SCREEN-ACCESS, Q-CONTRACT-ACCESS, Q-REFERENCE-STALE) are
 | 9 | Risks & security | 2 Processing · Understand | `risks-security` | REQ-F-SEC-001, REQ-F-SEC-002 | drafted — [spec](<risks-security/spec.md>) · [mock](<risks-security/mock.html>) | pending PM |
 | 10 | Owner decisions | 2 Processing · Decide & specify | `owner-decisions` | REQ-F-DEC-001, REQ-C-HUMAN-001 | drafted — [spec](<owner-decisions/spec.md>) · [mock](<owner-decisions/mock.html>) | pending PM |
 | 11 | Epics & jobs | 2 Processing · Decide & specify | `epics-jobs` | REQ-F-JOB-001, REQ-F-JOB-002 | drafted — [spec](<epics-jobs/spec.md>) · [mock](<epics-jobs/mock.html>) | pending PM |
-| 12 | Legacy coverage | 2 Processing · Decide & specify | `legacy-coverage` | REQ-F-COV-001, REQ-F-NAV-002 | blocked | pending PM |
-| 13 | Screen designs | 2 Processing · Design & gates | `screen-designs` | REQ-F-SCREEN-001 | blocked | pending PM |
-| 14 | API contracts | 2 Processing · Design & gates | `api-contracts` | REQ-F-CONTRACT-001 | blocked | pending PM |
-| 15 | Stack & plans | 2 Processing · Design & gates | `stack-plans` | REQ-F-PLAN-001 | blocked | pending PM |
-| 16 | Target architecture | 2 Processing · Design & gates | `target-architecture` | REQ-F-ARCH-001 | blocked | pending PM |
-| 17 | Gates & signatures | 2 Processing · Design & gates | `gates-signatures` | REQ-F-GATE-001…003 | blocked | pending PM |
-| 18 | Standard check | Standard check | `standard-check` | REQ-F-STD-001 | blocked | pending PM |
-| 19 | Agent console | Agents & runs | `agent-console` | REQ-F-RUN-001…003 | blocked | pending PM |
-| 20 | Runs monitor | Agents & runs | `runs-monitor` | REQ-F-RUN-002, REQ-F-RUN-004 | blocked | pending PM |
-| 21 | First-run Setup | 1 Starting | `first-run-setup` | REQ-F-SETUP-001…003 | blocked | pending PM |
+| 12 | Legacy coverage | 2 Processing · Decide & specify | `legacy-coverage` | REQ-F-COV-001, REQ-F-NAV-002 | drafted — [spec](<legacy-coverage/spec.md>) · [mock](<legacy-coverage/mock.html>) · **CR-001 note**: designed from the reference's `[slug]` rendering; re-check against the newer `src/app/(app)/coverage/page.tsx` before acceptance | pending PM (after the CR-001 re-check) |
+| 13 | Screen designs | 2 Processing · Design & gates | `screen-designs` | REQ-F-SCREEN-001 | drafted — [spec](<screen-designs/spec.md>) · [mock](<screen-designs/mock.html>) | pending PM |
+| 14 | API contracts | 2 Processing · Design & gates | `api-contracts` | REQ-F-CONTRACT-001 | drafted — [spec](<api-contracts/spec.md>) · [mock](<api-contracts/mock.html>) | pending PM |
+| 15 | Stack & plans | 2 Processing · Design & gates | `stack-plans` | REQ-F-PLAN-001 | drafted — [spec](<stack-plans/spec.md>) · [mock](<stack-plans/mock.html>) | pending PM |
+| 16 | Target architecture | 2 Processing · Design & gates | `target-architecture` | REQ-F-ARCH-001 | drafted — [spec](<target-architecture/spec.md>) · [mock](<target-architecture/mock.html>) | pending PM |
+| 17 | Gates & signatures | 2 Processing · Design & gates | `gates-signatures` | REQ-F-GATE-001…003 | drafted — [spec](<gates-signatures/spec.md>) · [mock](<gates-signatures/mock.html>) | pending PM |
+| 18 | Standard check | Standard check | `standard-check` | REQ-F-STD-001 | drafted — [spec](<standard-check/spec.md>) · [mock](<standard-check/mock.html>) | pending PM |
+| 19 | Agent console | Agents & runs | `agent-console` | REQ-F-RUN-001…003 | drafted — [spec](<agent-console/spec.md>) · [mock](<agent-console/mock.html>) | pending PM |
+| 20 | Runs monitor | Agents & runs | `runs-monitor` | REQ-F-RUN-002, REQ-F-RUN-004 | drafted — [spec](<runs-monitor/spec.md>) · [mock](<runs-monitor/mock.html>) | pending PM |
+| 21 | First-run Setup | 1 Starting | `first-run-setup` | REQ-F-SETUP-001…003 | drafted — [spec](<first-run-setup/spec.md>) · [mock](<first-run-setup/mock.html>) | pending PM |
 
-The section and part come from REQUIREMENTS-SPEC §2 and §5.1. The legacy URL of each screen is in its spec §2. Menu order and labels for rows 1–11 were checked against `src/lib/server/workspace-adapter.ts:166-204` (REQ-F-NAV-001); the slugs are the renewal's folder names, not legacy URLs.
+The section and part come from REQUIREMENTS-SPEC §2 and §5.1. The legacy URL of each screen is in its spec §2. Menu order and labels for rows 1–20 were checked (row 21, `/setup`, is not in the menu) against `src/lib/server/workspace-adapter.ts:166-204` (REQ-F-NAV-001); the slugs are the renewal's folder names, not legacy URLs.

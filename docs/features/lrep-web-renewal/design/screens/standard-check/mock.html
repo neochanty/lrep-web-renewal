@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard check · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="harness" data-states="loaded,writing,written,write-error,no-workspace,loading,error">
+<main id="main">
+
+<!-- src/app/(app)/harness/page.tsx:14-19 -->
+<div class="mx-auto max-w-5xl p-margin" data-state="loaded writing written write-error">
+  <p class="text-label-sm uppercase text-text-muted">Final</p>
+  <h1 class="mt-xs text-headline-xl text-text">Standard check</h1>
+  <p class="mb-lg mt-xs max-w-3xl text-body-md text-text-secondary">Does this renewal meet the Harness Standard? Each check names the file it looked at. The state file and the traceability matrix (REQ-ID → Epic → legacy lines → API → parity → new code) are written next to the report.</p>
+
+  <!-- StandardCheck: src/components/harness/StandardCheck.tsx:19-47 -->
+  <div class="space-y-lg">
+    <!-- Summary card: StandardCheck.tsx:20-24 -->
+    <div class="flex flex-wrap items-center gap-md rounded-lg border border-border bg-surface p-md">
+      <div class="flex gap-sm">
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">13 pass</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">7 warn</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-danger-text">6 fail</span>
+      </div>
+      <p class="min-w-0 flex-1 basis-56 text-body-sm text-text-secondary">Computed now from the workspace files. Write the report to keep a dated record for the audit.</p>
+      <!-- StandardCheck.tsx:23 — POST /api/harness; disabled while busy, same label. max-w-full added for 375 px (spec §8). -->
+      <button type="button" data-state="loaded written write-error" class="inline-flex h-control-standard max-w-full select-none items-center justify-center gap-2 whitespace-nowrap rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">fact_check</span><span class="truncate">Write report, state file and trace matrix</span></button>
+      <button type="button" data-state="writing" disabled class="inline-flex h-control-standard max-w-full cursor-not-allowed select-none items-center justify-center gap-2 whitespace-nowrap rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse opacity-50"><span class="icon text-[16px]" aria-hidden="true">fact_check</span><span class="truncate">Write report, state file and trace matrix</span></button>
+    </div>
+
+    <!-- Error: StandardCheck.tsx:25 (sample message; 400 raw message from writeHarness, src/app/api/harness/route.ts:18) -->
+    <p role="alert" data-state="write-error" class="rounded border border-danger-border bg-danger-surface p-sm text-body-sm text-danger-text">EACCES: permission denied, open '/work/sample-shop-renewal/reviews/standard-validation-20261216.md'</p>
+
+    <!-- Written card: StandardCheck.tsx:26-32; role=status added (spec §8, no visual change) -->
+    <div role="status" data-state="written" class="flex flex-wrap items-center gap-sm rounded-lg border border-border bg-surface p-md text-body-sm">
+      <span class="icon text-[18px] text-success" aria-hidden="true">task_alt</span> Written:
+      <a href="/api/files?path=docs%2F.harness-state.yaml" download class="inline-flex h-control-compact max-w-full select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">download</span><span class="truncate">docs/.harness-state.yaml</span></a>
+      <a href="/api/files?path=mapping%2Ftrace%2Frequirements-trace.csv" download class="inline-flex h-control-compact max-w-full select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">download</span><span class="truncate">mapping/trace/requirements-trace.csv</span></a>
+      <a href="/api/files?path=reviews%2Fstandard-validation-20261216.md" download class="inline-flex h-control-compact max-w-full select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">download</span><span class="truncate">reviews/standard-validation-20261216.md</span></a>
+      <span class="text-text-muted">(9 traceability rows)</span>
+    </div>
+
+    <!-- Area cards: StandardCheck.tsx:33-46. Row: :38-42. Icons get role=img + label (spec §8). The `where` path moves under the text below 1280 px (spec §8). -->
+
+    <!-- Requirements: lrep/lib/harness.mjs:105-108 -->
+    <section aria-label="Requirements" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Requirements</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Menu groups confirmed by a person</div><div class="text-body-sm text-text-secondary">3 groups, by Sample Lead</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="mapping/analysis/menu-groups.confirmed.json" aria-hidden="true">mapping/analysis/menu-groups.confirmed.json</code><span class="sr-only">Looked at mapping/analysis/menu-groups.confirmed.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Renewal scope chosen by the PM</div><div class="text-body-sm text-text-secondary">3 of 3 groups, by Sample PM</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="mapping/analysis/renewal-scope.json" aria-hidden="true">mapping/analysis/renewal-scope.json</code><span class="sr-only">Looked at mapping/analysis/renewal-scope.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Every Epic has REQ-IDs in its acceptance criteria</div><div class="text-body-sm text-text-secondary">3 Epics</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/renewal/jobs/" aria-hidden="true">docs/renewal/jobs/</code><span class="sr-only">Looked at docs/renewal/jobs/</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Traceability: harness.mjs:115,119,121,208 -->
+    <section aria-label="Traceability" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Traceability</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Every legacy function in scope is specified, or dropped by an answered owner decision</div><div class="text-body-sm text-text-secondary">41 specified, 2 dropped by decision, 0 missing of 43</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="lrep coverage" aria-hidden="true">lrep coverage</code><span class="sr-only">Looked at lrep coverage</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Every legacy route in scope is an endpoint of its contract</div><div class="text-body-sm text-text-secondary">all routes in contracts (or dropped by decision)</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="contracts/" aria-hidden="true">contracts/</code><span class="sr-only">Looked at contracts/</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Every written legacy rule cites file:line that holds the named code</div><div class="text-body-sm text-text-secondary">all citations verified</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/renewal/jobs/" aria-hidden="true">docs/renewal/jobs/</code><span class="sr-only">Looked at docs/renewal/jobs/</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Every legacy batch job is carried over in an Epic or dropped by an owner decision</div><div class="text-body-sm text-text-secondary">2/2 accounted for</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="lrep batch" aria-hidden="true">lrep batch</code><span class="sr-only">Looked at lrep batch</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Design: harness.mjs:118,142,144,146,149,154-155,196 -->
+    <section aria-label="Design" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Design</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-danger" role="img" aria-label="Fail">error</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Every screen in scope has a design a person accepted</div><div class="text-body-sm text-text-secondary">4/9 screens accepted</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/design/screens/" aria-hidden="true">docs/design/screens/</code><span class="sr-only">Looked at docs/design/screens/</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">ADR-001 compares ≥ 2 candidate stacks and records the choice</div><div class="text-body-sm text-text-secondary">2 candidates, chosen Spring Boot + React by Sample Architect</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/design/adr/ADR-001-tech-stack.md" aria-hidden="true">docs/design/adr/ADR-001-tech-stack.md</code><span class="sr-only">Looked at docs/design/adr/ADR-001-tech-stack.md</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-danger" role="img" aria-label="Fail">error</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">ADR-001, DEV-PLAN and TEST-PLAN: the sections people write are written</div><div class="text-body-sm text-text-secondary">2 to write: docs/design/TEST-PLAN.md: Test data; docs/design/DEV-PLAN.md: Rollback</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/design/" aria-hidden="true">docs/design/</code><span class="sr-only">Looked at docs/design/</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Architecture overview with diagram, sections written</div><div class="text-body-sm text-text-secondary">diagram measured, sections written</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/design/architecture-overview.md" aria-hidden="true">docs/design/architecture-overview.md</code><span class="sr-only">Looked at docs/design/architecture-overview.md</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Risk register: ≥ 10 risks, each with an owner and a mitigation</div><div class="text-body-sm text-text-secondary">8 RISK- entries, 8 with owner and mitigation</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/design/risk-register.md" aria-hidden="true">docs/design/risk-register.md</code><span class="sr-only">Looked at docs/design/risk-register.md</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-danger" role="img" aria-label="Fail">error</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">API contract per menu group reviewed by the architect</div><div class="text-body-sm text-text-secondary">not reviewed: payments</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="contracts/" aria-hidden="true">contracts/</code><span class="sr-only">Looked at contracts/</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Common design (shared style and app frame) accepted by a person</div><div class="text-body-sm text-text-secondary">Sample Lead 2026-12-12T10:05:00.000Z</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="Screens → Common design &amp; mockup prototype" aria-hidden="true">Screens → Common design &amp; mockup prototype</code><span class="sr-only">Looked at Screens → Common design &amp; mockup prototype</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Gates: harness.mjs:124-138; titles and roles lrep/lib/signoff.mjs:29-31 -->
+    <section aria-label="Gates" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Gates</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">G1 Analysis gate signed by PM</div><div class="text-body-sm text-text-secondary">PM: Sample PM 2026-12-10T09:30:00.000Z</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/gates/approvals.json" aria-hidden="true">docs/gates/approvals.json</code><span class="sr-only">Looked at docs/gates/approvals.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-danger" role="img" aria-label="Fail">error</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">G2 Design gate signed by PM + Architect</div><div class="text-body-sm text-text-secondary">not signed</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/gates/approvals.json" aria-hidden="true">docs/gates/approvals.json</code><span class="sr-only">Looked at docs/gates/approvals.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">G3 Release gate signed by PM + Security + Operations</div><div class="text-body-sm text-text-secondary">not signed</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="docs/gates/approvals.json" aria-hidden="true">docs/gates/approvals.json</code><span class="sr-only">Looked at docs/gates/approvals.json</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Implementation: harness.mjs:160-165 -->
+    <section aria-label="Implementation" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Implementation</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">New code carries <code class="font-mono">// source:</code> (legacy origin) comments</div><div class="text-body-sm text-text-secondary">no new code yet</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="backend/, frontend/" aria-hidden="true">backend/, frontend/</code><span class="sr-only">Looked at backend/, frontend/</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">New code names the requirement it implements (<code class="font-mono">// req: REQ-…</code>)</div><div class="text-body-sm text-text-secondary">no new code yet</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="mapping/trace/requirements-trace.csv" aria-hidden="true">mapping/trace/requirements-trace.csv</code><span class="sr-only">Looked at mapping/trace/requirements-trace.csv</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Conventional Commits (last 50)</div><div class="text-body-sm text-text-secondary">46/50 commits</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title=".git" aria-hidden="true">.git</code><span class="sr-only">Looked at .git</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Quality: harness.mjs:169,182-183,190-191 -->
+    <section aria-label="Quality" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Quality</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-danger" role="img" aria-label="Fail">error</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Latest quality-gate run passed</div><div class="text-body-sm text-text-secondary">never run</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title=".lrep/gates/latest.json" aria-hidden="true">.lrep/gates/latest.json</code><span class="sr-only">Looked at .lrep/gates/latest.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-danger" role="img" aria-label="Fail">error</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Parity: every contract endpoint run against legacy and new, none differing</div><div class="text-body-sm text-text-secondary">never run</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title="parity/latest.json" aria-hidden="true">parity/latest.json</code><span class="sr-only">Looked at parity/latest.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Built screens look like their accepted designs (rendered: lrep screens compare)</div><div class="text-body-sm text-text-secondary">no screen built to its design yet</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title=".lrep/screen-compare" aria-hidden="true">.lrep/screen-compare</code><span class="sr-only">Looked at .lrep/screen-compare</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Security: harness.mjs:172,175 -->
+    <section aria-label="Security" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Security</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Secret scan is a required gate step (L2)</div><div class="text-body-sm text-text-secondary">Code rules, required</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title=".lrep/gates.json" aria-hidden="true">.lrep/gates.json</code><span class="sr-only">Looked at .lrep/gates.json</span>
+        </li>
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Warn">warning</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">L1 pre-commit secret scan (gitleaks) installed</div><div class="text-body-sm text-text-secondary">not installed on this clone</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title=".git/hooks/pre-commit" aria-hidden="true">.git/hooks/pre-commit</code><span class="sr-only">Looked at .git/hooks/pre-commit</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Delivery: harness.mjs:176 -->
+    <section aria-label="Delivery" class="rounded-lg border border-border bg-surface">
+      <h2 class="border-b border-border px-md py-sm text-headline-sm text-text">Delivery</h2>
+      <ul class="divide-y divide-border">
+        <li class="flex flex-wrap items-start gap-x-sm gap-y-0.5 px-md py-sm lg:flex-nowrap">
+          <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Pass">check_circle</span>
+          <div class="min-w-0 flex-1"><div class="text-body-md text-text">Pre-push hook runs the required gates</div><div class="text-body-sm text-text-secondary">installed</div></div>
+          <code class="w-full truncate pl-[26px] font-mono text-mono-sm text-text-muted lg:w-auto lg:max-w-[16rem] lg:pl-0" title=".git/hooks/pre-push" aria-hidden="true">.git/hooks/pre-push</code><span class="sr-only">Looked at .git/hooks/pre-push</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: src/components/common/NoWorkspace.tsx:5-13; harness/page.tsx:12 ===== -->
+<div class="mx-auto max-w-2xl p-margin" data-state="no-workspace">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<!-- No ../_shared/shell.js: /setup is outside the (app) shell (src/app/layout.tsx:16-21; src/app/setup/page.tsx:16). The mock state switcher below re-implements shell.js stateBar()/setState(). -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-states="renew,renew-picked,evolve-picked,create-error,picker-empty,open,join,join-legacy-missing,analyzing,analyzed,analyze-failed,env-locked">
+
+<!-- src/app/setup/page.tsx:16-24 -->
+<main id="main" class="min-h-screen bg-canvas">
+  <div class="mx-auto max-w-4xl space-y-lg p-margin">
+    <!-- page.tsx:18-21 -->
+    <header>
+      <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> Set up LREP</h1>
+      <p class="mt-xs text-body-md text-text-secondary">Choose a folder on this machine. LREP creates the workspace, analyzes the code and opens the dashboard: no commands to type.</p>
+    </header>
+
+    <!-- ===== Workspace fixed by env: src/components/setup/SetupWizard.tsx:106-108 ===== -->
+    <div data-state="env-locked" class="rounded-lg border border-border bg-surface p-lg">
+      <p class="text-body-md text-text">This server was started with <code class="font-mono">LREP_WORKSPACE</code>, which fixes the workspace. Restart it without that variable to choose or create workspaces here.</p>
+      <a href="/" class="mt-md inline-block text-action hover:underline">Back to the dashboard</a>
+    </div>
+
+    <!-- ===== Wizard: SetupWizard.tsx:111-202 ===== -->
+    <div data-state="renew renew-picked evolve-picked create-error picker-empty open join join-legacy-missing" class="space-y-lg">
+
+      <!-- Your name: SetupWizard.tsx:113-118. Legacy placeholder (a person's name) not copied (AMB-009). -->
+      <div class="rounded-lg border border-border bg-surface p-lg">
+        <label class="block text-label-md uppercase text-text-muted" for="setup-name">Your name</label>
+        <input id="setup-name" value="Sample Lead" placeholder="e.g. Sample Lead" maxlength="80" class="mt-xs h-control-standard w-full max-w-sm rounded border border-border bg-surface px-sm text-body-md text-text">
+        <p class="mt-xs text-body-sm text-text-muted">Recorded on every decision and approval you make. Change it later in Settings.</p>
+      </div>
+
+      <!-- Mode cards: SetupWizard.tsx:13-18,120-128. aria-checked + classes set per mock state by the script below. -->
+      <div role="radiogroup" aria-label="What do you want to do?" class="grid gap-md md:grid-cols-2 xl:grid-cols-4">
+        <button type="button" role="radio" aria-checked="true" data-mode="renew" class="rounded-lg border p-md text-left transition-colors">
+          <div class="text-body-md font-semibold text-text">Renew a legacy project</div>
+          <p class="mt-1 text-body-sm text-text-secondary">Pick the old codebase. LREP creates a workspace beside it and analyzes it; the legacy folder is never changed.</p>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-mode="open" class="rounded-lg border p-md text-left transition-colors">
+          <div class="text-body-md font-semibold text-text">Open a workspace</div>
+          <p class="mt-1 text-body-sm text-text-secondary">Continue a renewal that already has an LREP workspace on this machine.</p>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-mode="join" class="rounded-lg border p-md text-left transition-colors">
+          <div class="text-body-md font-semibold text-text">Join the team’s renewal</div>
+          <p class="mt-1 text-body-sm text-text-secondary">Get the team’s workspace from the shared repository onto this machine, set up and ready.</p>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-mode="evolve" class="rounded-lg border p-md text-left transition-colors">
+          <div class="text-body-md font-semibold text-text">Improve a codebase in place</div>
+          <p class="mt-1 text-body-sm text-text-secondary">Add LREP to an existing repository (adds .lrep/ and .claude/ to it) and work on it directly.</p>
+        </button>
+      </div>
+
+      <!-- ===== Open: SetupWizard.tsx:130-147 ===== -->
+      <div data-state="open" class="space-y-md">
+        <!-- Recent workspaces: :132-144 -->
+        <div class="rounded-lg border border-border bg-surface p-lg">
+          <h2 class="text-label-md uppercase text-text-muted">Recent workspaces</h2>
+          <ul class="mt-sm divide-y divide-border">
+            <li class="flex items-center justify-between gap-sm py-2">
+              <div class="min-w-0"><div class="truncate text-body-sm font-semibold text-text">Sample Shop renewal</div><div class="truncate font-mono text-mono-sm text-text-muted">/work/sample-shop-renewal</div></div>
+              <button type="button" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open</button>
+            </li>
+            <li class="flex items-center justify-between gap-sm py-2">
+              <div class="min-w-0"><div class="truncate text-body-sm font-semibold text-text">Sample Portal renewal</div><div class="truncate font-mono text-mono-sm text-text-muted">/work/old/sample-portal-renewal</div></div>
+              <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-sans text-mono-sm font-semibold text-warning-text">Not found</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- FolderPicker want="workspace" selectLabel="Open": SetupWizard.tsx:145; src/components/setup/FolderPicker.tsx:39-81 -->
+        <div class="rounded-lg border border-border bg-surface">
+          <form class="flex items-center gap-sm border-b border-border p-sm" onsubmit="return false">
+            <button type="button" aria-label="Up one folder" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_back</span><span>Up</span></button>
+            <input value="/work" aria-label="Folder path" spellcheck="false" class="h-control-compact min-w-0 flex-1 rounded border border-border bg-surface-muted px-sm font-mono text-mono-sm text-text">
+            <button type="submit" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Go</button>
+          </form>
+          <!-- :47-54; nav renamed for screen readers (spec §8) -->
+          <nav aria-label="Folder breadcrumb" class="flex flex-wrap items-center gap-1 px-sm pt-sm font-mono text-mono-sm text-text-muted">
+            <span class="flex items-center gap-1"><button type="button" class="hover:text-text hover:underline">work</button></span>
+          </nav>
+          <!-- :56-65 current folder: a plain folder does not fit "workspace", so Open is disabled -->
+          <div class="flex items-center justify-between gap-sm px-sm py-sm">
+            <div class="flex min-w-0 items-center gap-sm"><span class="icon text-[18px] text-brand" aria-hidden="true">folder_code</span><span class="truncate text-body-sm font-semibold text-text">work</span></div>
+            <button type="button" disabled class="inline-flex h-control-compact shrink-0 cursor-not-allowed select-none items-center justify-center whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse opacity-50">Open</button>
+          </div>
+          <!-- :66-79 -->
+          <ul class="max-h-[22rem] overflow-y-auto border-t border-border" aria-busy="false">
+            <li class="flex items-center gap-sm border-b border-border px-sm py-1.5 hover:bg-surface-muted">
+              <button type="button" class="flex min-w-0 flex-1 items-center gap-sm text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">folder_code</span><span class="truncate text-body-sm text-text">old</span></button>
+            </li>
+            <li class="flex items-center gap-sm border-b border-border px-sm py-1.5 hover:bg-surface-muted">
+              <button type="button" class="flex min-w-0 flex-1 items-center gap-sm text-left"><span class="icon text-[16px] text-brand" aria-hidden="true">folder_code</span><span class="truncate text-body-sm text-text">sample-shop</span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">package.json · next.config.js</span></button>
+            </li>
+            <li class="flex items-center gap-sm px-sm py-1.5 hover:bg-surface-muted">
+              <button type="button" class="flex min-w-0 flex-1 items-center gap-sm text-left"><span class="icon text-[16px] text-brand" aria-hidden="true">folder_supervised</span><span class="truncate text-body-sm text-text">sample-shop-renewal</span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-sans text-mono-sm font-semibold text-on-brand-tint">LREP workspace</span></button>
+              <button type="button" class="inline-flex shrink-0 select-none items-center justify-center gap-1 whitespace-nowrap rounded border border-transparent bg-transparent px-0 text-body-sm font-semibold text-action underline-offset-2 hover:underline">Open</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ===== Join: SetupWizard.tsx:149-166. Legacy placeholders (company host, home path) not copied (AMB-009). ===== -->
+      <div data-state="join join-legacy-missing" class="space-y-sm rounded-lg border border-border bg-surface p-lg">
+        <h2 class="text-label-md uppercase text-text-muted">The team’s shared repository</h2>
+        <p class="text-body-sm text-text-secondary">The Team Lead gives you its address. Git signs in with this machine’s credential manager or SSH key, so no password goes here. LREP clones it, sets itself up in it (merge of LREP records, the commit check for secrets) and opens it; the rest of Starting follows on the Workflow page.</p>
+        <label class="block max-w-2xl text-body-sm text-text-secondary">Address
+          <input value="git@git.example.test:team/sample-shop-renewal.git" placeholder="git@git.example.test:team/sample-shop-renewal.git" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm font-mono text-body-md text-text">
+        </label>
+        <label class="block max-w-2xl text-body-sm text-text-secondary">New folder on this machine (full path)
+          <input value="/work/sample-shop-renewal" placeholder="/work/sample-shop-renewal" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm font-mono text-body-md text-text">
+        </label>
+        <button type="button" class="inline-flex h-control-standard max-w-full select-none items-center justify-center gap-2 whitespace-nowrap rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">download</span><span class="truncate">Join</span></button>
+        <!-- :160-164 -->
+        <div role="status" data-state="join-legacy-missing" class="rounded border border-warning-border bg-warning-surface p-sm text-body-sm text-warning-text">
+          Joined Sample Shop renewal. The legacy code is not in the repository (it holds secrets and personal data): put it at <code class="break-all font-mono">/work/sample-shop</code>, the place this workspace expects it, then <a href="/start-here" class="text-action underline">continue with Starting</a>.
+        </div>
+      </div>
+
+      <!-- ===== Renew / evolve, no folder yet: FolderPicker want="code": SetupWizard.tsx:168; FolderPicker.tsx:39-81 ===== -->
+      <div data-state="renew picker-empty" class="rounded-lg border border-border bg-surface">
+        <form class="flex items-center gap-sm border-b border-border p-sm" onsubmit="return false">
+          <button type="button" aria-label="Up one folder" data-state="renew" disabled class="inline-flex h-control-compact shrink-0 cursor-not-allowed select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary opacity-50"><span class="icon text-[16px]" aria-hidden="true">arrow_back</span><span>Up</span></button>
+          <button type="button" aria-label="Up one folder" data-state="picker-empty" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">arrow_back</span><span>Up</span></button>
+          <input value="/work" data-state="renew" aria-label="Folder path" spellcheck="false" class="h-control-compact min-w-0 flex-1 rounded border border-border bg-surface-muted px-sm font-mono text-mono-sm text-text">
+          <input value="/work/new-folder" data-state="picker-empty" aria-label="Folder path" spellcheck="false" class="h-control-compact min-w-0 flex-1 rounded border border-border bg-surface-muted px-sm font-mono text-mono-sm text-text">
+          <button type="submit" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center whitespace-nowrap rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Go</button>
+        </form>
+        <nav aria-label="Folder breadcrumb" class="flex flex-wrap items-center gap-1 px-sm pt-sm font-mono text-mono-sm text-text-muted">
+          <span class="flex items-center gap-1"><button type="button" class="hover:text-text hover:underline">work</button></span>
+          <span data-state="picker-empty" class="flex items-center gap-1"><span class="icon text-[12px]" aria-hidden="true">chevron_right</span><button type="button" class="hover:text-text hover:underline">new-folder</button></span>
+        </nav>
+        <!-- :55 error line (not in a mock state; see create-error for the wizard alert) -->
+        <div class="flex items-center justify-between gap-sm px-sm py-sm">
+          <div class="flex min-w-0 items-center gap-sm"><span class="icon text-[18px] text-brand" aria-hidden="true">folder_code</span><span class="truncate text-body-sm font-semibold text-text" data-state="renew">work</span><span class="truncate text-body-sm font-semibold text-text" data-state="picker-empty">new-folder</span></div>
+          <!-- :63 fits("code") is true for a plain folder -->
+          <button type="button" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Use as legacy</button>
+        </div>
+        <ul class="max-h-[22rem] overflow-y-auto border-t border-border" aria-busy="false">
+          <!-- :67 -->
+          <li data-state="picker-empty" class="p-sm text-body-sm text-text-muted">No sub-folders here.</li>
+          <li data-state="renew" class="flex items-center gap-sm border-b border-border px-sm py-1.5 hover:bg-surface-muted">
+            <button type="button" class="flex min-w-0 flex-1 items-center gap-sm text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">folder_code</span><span class="truncate text-body-sm text-text">old</span></button>
+          </li>
+          <li data-state="renew" class="flex items-center gap-sm border-b border-border px-sm py-1.5 hover:bg-surface-muted">
+            <button type="button" class="flex min-w-0 flex-1 items-center gap-sm text-left"><span class="icon text-[16px] text-brand" aria-hidden="true">folder_code</span><span class="truncate text-body-sm text-text">sample-shop</span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">package.json · next.config.js</span></button>
+            <button type="button" class="inline-flex shrink-0 select-none items-center justify-center gap-1 whitespace-nowrap rounded border border-transparent bg-transparent px-0 text-body-sm font-semibold text-action underline-offset-2 hover:underline">Use as legacy</button>
+          </li>
+          <li data-state="renew" class="flex items-center gap-sm px-sm py-1.5 hover:bg-surface-muted">
+            <!-- a workspace does not fit "code" (unless in place): no select button, :36,75 -->
+            <button type="button" class="flex min-w-0 flex-1 items-center gap-sm text-left"><span class="icon text-[16px] text-brand" aria-hidden="true">folder_supervised</span><span class="truncate text-body-sm text-text">sample-shop-renewal</span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-sans text-mono-sm font-semibold text-on-brand-tint">LREP workspace</span></button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- ===== Renew / evolve, folder picked: SetupWizard.tsx:170-197 ===== -->
+      <div data-state="renew-picked evolve-picked create-error" class="space-y-md rounded-lg border border-border bg-surface p-lg">
+        <div class="flex items-start justify-between gap-md">
+          <div class="min-w-0">
+            <div class="text-label-md uppercase text-text-muted" data-state="renew-picked create-error">Legacy codebase (read-only)</div>
+            <div class="text-label-md uppercase text-text-muted" data-state="evolve-picked">Codebase</div>
+            <div class="truncate font-mono text-mono-sm text-text">/work/sample-shop</div>
+            <div class="mt-1 text-body-sm text-text-muted">Found: package.json, next.config.js</div>
+          </div>
+          <button type="button" class="inline-flex h-control-compact shrink-0 select-none items-center justify-center whitespace-nowrap rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Change</button>
+        </div>
+        <div class="grid gap-md md:grid-cols-2">
+          <label class="block">
+            <span class="text-label-md uppercase text-text-muted">Project name</span>
+            <input value="Sample Shop renewal" data-state="renew-picked create-error" maxlength="80" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm text-body-md text-text">
+            <input value="sample-shop" data-state="evolve-picked" maxlength="80" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm text-body-md text-text">
+          </label>
+          <label class="block" data-state="renew-picked create-error">
+            <span class="text-label-md uppercase text-text-muted">Workspace folder (created, beside the legacy)</span>
+            <input value="/work/sample-shop-renewal" spellcheck="false" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm font-mono text-mono-sm text-text">
+          </label>
+        </div>
+        <p data-state="evolve-picked" class="text-body-sm text-text-secondary">LREP adds <code class="font-mono">.lrep/</code> and <code class="font-mono">.claude/</code> to this repository and reads its package.json scripts to set up the quality gates.</p>
+        <button type="button" data-state="renew-picked create-error" class="inline-flex h-control-standard max-w-full select-none items-center justify-center gap-2 whitespace-nowrap rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">play_arrow</span><span class="truncate">Create workspace and analyze</span></button>
+        <button type="button" data-state="evolve-picked" class="inline-flex h-control-standard max-w-full select-none items-center justify-center gap-2 whitespace-nowrap rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">play_arrow</span><span class="truncate">Add LREP and analyze</span></button>
+      </div>
+
+      <!-- Wizard error: SetupWizard.tsx:199 (sample text from src/lib/server/setup.ts:59) -->
+      <p role="alert" data-state="create-error" class="rounded border border-danger-border bg-danger-surface p-sm text-body-sm text-danger-text">That folder is not empty. Choose a new or empty folder for the workspace.</p>
+
+      <!-- :200 hasWorkspace (shown in the "open" mock state: switching from an open workspace) -->
+      <a href="/" data-state="open" class="inline-block text-body-sm text-action hover:underline">Back to the current workspace</a>
+    </div>
+
+    <!-- ===== Analysis progress: SetupWizard.tsx:23-66 (replaces the wizard after create, :109) ===== -->
+    <div data-state="analyzing analyzed analyze-failed" class="space-y-md rounded-lg border border-border bg-surface p-lg">
+      <!-- :49-56. sr-only state words added (spec §8). -->
+      <ol class="space-y-sm" aria-live="polite">
+        <li class="flex items-center gap-sm text-body-md"><span class="icon text-[18px] text-success" aria-hidden="true">check_circle</span><span>Workspace “Sample Shop renewal” created and opened<span class="sr-only"> (done)</span></span></li>
+        <li class="flex items-center gap-sm text-body-md" data-state="analyzing">
+          <span class="relative inline-flex h-2.5 w-2.5 shrink-0" aria-hidden="true"><span class="absolute inset-0 rounded-full bg-action opacity-60 motion-safe:animate-[live-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite]"></span><span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-action"></span></span>
+          <span>Analyze the legacy: stack, screens, routes, tables, data stores<span class="sr-only"> (running)</span></span>
+        </li>
+        <li class="flex items-center gap-sm text-body-md" data-state="analyzed"><span class="icon text-[18px] text-success" aria-hidden="true">check_circle</span><span>Analyze the legacy: stack, screens, routes, tables, data stores<span class="sr-only"> (done)</span></span></li>
+        <li class="flex items-center gap-sm text-body-md" data-state="analyze-failed"><span class="icon text-[18px] text-danger" aria-hidden="true">error</span><span>Analyze the legacy: stack, screens, routes, tables, data stores<span class="sr-only"> (failed)</span></span></li>
+        <li class="flex items-center gap-sm text-body-md"><span class="icon text-[18px] text-text-muted" aria-hidden="true">pending</span><span class="text-text-muted">Confirm the menu groups (your next step)<span class="sr-only"> (waiting)</span></span></li>
+      </ol>
+      <!-- :57 last 12 output/stderr lines (sample) -->
+      <pre tabindex="0" aria-label="Analysis output" class="max-h-48 overflow-auto rounded border border-border bg-surface-muted p-sm font-mono text-mono-sm text-text"><span data-state="analyzing">Reading /work/sample-shop (read-only)
+Stack: Next.js, TypeScript
+Screens: 24 found</span><span data-state="analyzed">Reading /work/sample-shop (read-only)
+Stack: Next.js, TypeScript
+Screens: 24 · routes: 58 · tables: 12 · data stores: 1
+Analysis written to mapping/analysis/</span><span data-state="analyze-failed">Reading /work/sample-shop (read-only)
+Stack: Next.js, TypeScript</span></pre>
+      <!-- :58 -->
+      <p role="alert" data-state="analyze-failed" class="text-body-sm text-danger">lrep analyze exited with code 1</p>
+      <!-- :59-64 -->
+      <div class="flex flex-wrap gap-sm">
+        <a href="/menu-groups" data-state="analyzed" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Confirm menu groups <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+        <a href="/" class="inline-flex h-control-standard items-center gap-2 rounded border border-border-strong bg-surface px-4 text-body-sm font-semibold text-text hover:bg-surface-muted">Open dashboard</a>
+        <a href="/runs/r-0101" class="inline-flex h-control-standard items-center gap-2 px-2 text-body-sm text-action hover:underline">Full log</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* Mock state switcher (not part of the screen). Same behaviour as ../_shared/shell.js stateBar() and setState(),
+   without the app shell. Also sets the selected mode card per state (SetupWizard.tsx:71,122-123). */
+(function () {
+  'use strict';
+  var MODE = { 'renew': 'renew', 'renew-picked': 'renew', 'create-error': 'renew', 'picker-empty': 'renew', 'evolve-picked': 'evolve', 'open': 'open', 'join': 'join', 'join-legacy-missing': 'join' };
+  var ON = ['border-brand', 'bg-brand-tint/40', 'ring-1', 'ring-brand'];
+  var OFF = ['border-border', 'bg-surface', 'hover:bg-surface-muted'];
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function stateBar(states) {
+    var html = '<div class="mock-bar flex flex-wrap items-center gap-sm border-b border-dashed border-border-strong bg-surface-muted px-lg py-xs text-text-secondary" role="group" aria-label="Mock state switcher (not part of the screen)"><span>Mock state:</span>';
+    states.forEach(function (s, i) {
+      html += '<button type="button" data-mock-state="' + esc(s) + '" aria-pressed="' + (i === 0) + '" class="rounded border border-border-strong bg-surface px-sm py-0.5 text-text aria-pressed:border-action aria-pressed:bg-action-tint">' + esc(s) + '</button>';
+    });
+    return html + '</div>';
+  }
+  function setState(name) {
+    document.querySelectorAll('[data-state]').forEach(function (el) { el.hidden = el.getAttribute('data-state').split(/\s+/).indexOf(name) < 0; });
+    document.querySelectorAll('[data-mock-state]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mock-state') === name)); });
+    document.querySelectorAll('[role="radio"][data-mode]').forEach(function (r) {
+      var on = r.getAttribute('data-mode') === MODE[name];
+      r.setAttribute('aria-checked', String(on));
+      r.tabIndex = on ? 0 : -1; /* roving tabindex (spec §8 fix) */
+      ON.forEach(function (c) { r.classList.toggle(c, on); });
+      OFF.forEach(function (c) { r.classList.toggle(c, !on); });
+    });
+  }
+  function init() {
+    var states = (document.body.getAttribute('data-states') || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    document.body.insertAdjacentHTML('afterbegin', stateBar(states));
+    setState(states[0]);
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-mock-state]');
+      if (t) setState(t.getAttribute('data-mock-state'));
+    });
+    window.mockSetState = setState;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>

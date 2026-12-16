@@ -360,6 +360,8 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Proposal**: trace them in S5 when the service layer is designed.
 - **Until answered**: noted in the operation's `x-open-question`.
 
+> **Screen designs 12–21 (2026-12-16)**: all 10 specs and mocks are drafted, acceptance pending PM; the index shows 21/21 drafted. All 65 `/api` rows match a contract operation. Items 16–30 below and six more `x-screen` callers in Q-SCREEN-XSCREEN are new, plus three non-blocking questions (Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD) after Q-SCREEN-XSCREEN. Legacy coverage carries the CR-001 note (re-check against the newer `coverage/page.tsx` before the PM accepts it).
+
 > **Screen designs 1–11 (2026-12-16)**: all 11 specs and mocks are drafted, acceptance pending PM ([screens index](../features/lrep-web-renewal/design/screens/README.md)). Every browser `/api` call in them matches a contract operation, except `/api/preview` (Q-MVP-CALLS-LATER). Q-W3-NEXTSTEP, Q-W3-UPCOMING-CALLER and Q-BASELINE-FILTER D5 are referenced, not changed. The two questions below are new.
 
 #### Q-SCREEN-LOAD — server-rendered screen data with no contract read operation `[OPEN — PM / Architect]` · `CQ3`
@@ -384,6 +386,21 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
   | 13 | Q-SCREEN-EPICS-JOBS-1 | Epics & jobs (list) | the Epic list with progress, evidence, live work and the G2 state (`src/app/(app)/business-jobs-explorer/page.tsx:31-48,76-82`); there is no `GET /api/jobs` |
   | 14 | Q-SCREEN-EPICS-JOBS-2 | Epics & jobs (detail) | the legacy coverage banner (`business-jobs-explorer/[id]/page.tsx:30,36-40`); same root as the Legacy coverage screen (CR-001 item 3) |
   | 15 | Q-SCREEN-EPICS-JOBS-3 | Epics & jobs (detail) | the out-of-scope message (`[id]/page.tsx:29`) and "Agent runs on this Epic" with review verdicts (`[id]/page.tsx:55-72`) |
+  | 16 | Q-SCREEN-LEGACY-COVERAGE-1 | Legacy coverage | the legacy coverage matrix `coverage(ws, group)` (`lrep/lib/coverage.mjs:83-149`). The baseline page is only the `[slug]` placeholder (`src/app/(app)/[slug]/page.tsx:13-27`), but REQ-F-COV-001 and the newer `coverage/page.tsx` (CR-001 item 3) need a read operation; same root as item 14 |
+  | 17 | Q-SCREEN-GATES-SIGNATURES-1 | Gates & signatures | Pieces panel data `piecesOverview(p.ws)` and its show condition `loadMapAnalysis(p.ws)?.confirmed` (`src/app/(app)/gates/page.tsx:22`). `gatesGet` has neither; only the later `GET /api/pieces` (`src/app/api/pieces/route.ts:9-13`) returns it (Q-MVP-CALLS-LATER) |
+  | 18 | Q-SCREEN-TARGET-ARCHITECTURE-1 | Target architecture | status of `docs/renewal/architecture.md` (missing / invalid / status / draft, via `loadArchitecture`) and its body without frontmatter (`src/app/(app)/target-architecture-draft/page.tsx:16,22,26`; `lrep/lib/workspace.mjs:358-364`). `filesDownload` serves only the raw file (Q-W2-WINPATH applies) |
+  | 19 | Q-SCREEN-SCREEN-DESIGNS-1 | Screen designs (list) | modern-style card `screenStyle` → `{style, modernAvailable}` (`src/app/(app)/screens/page.tsx:52`; `lrep/lib/screens.mjs:645-655`); only inside the heavy `styleGet` |
+  | 20 | Q-SCREEN-SCREEN-DESIGNS-2 | Screen designs (list) | queue resume on page load and its `{waiting, error}` (`screens/page.tsx:29-30,50`; `src/lib/server/screen-queue.ts:102-106`). Only POST `pump` returns it; until answered the spec posts `pump` when the page opens |
+  | 21 | Q-SCREEN-SCREEN-DESIGNS-3 (minor) | Screen designs (list) | `parallelScreenRuns()` in the DesignGroupButton tooltip (`screens/page.tsx:79`; `screen-queue.ts:13`) |
+  | 22 | Q-SCREEN-API-CONTRACTS-1 | API contracts (list) | contract list `contractList` in `workOrder` order (`src/app/(app)/contracts/page.tsx:19-20`; `src/lib/server/contracts.ts:37-43`) |
+  | 23 | Q-SCREEN-API-CONTRACTS-2 (minor) | API contracts (detail) | out-of-scope card vs "Page not found" (`contracts/[group]/page.tsx:18-25`; `lrep/lib/workspace.mjs:267-271`); `contractGet` answers both with 404, told apart only by message text |
+  | 24 | Q-SCREEN-AGENT-CONSOLE-1 | Agent console | Claude Code check (`bin`, `version`, `error`) for the "Agent runs are off" banner (`src/app/(app)/console/page.tsx:15-16`; `src/lib/server/claude-version.ts:7-21`); `healthGet` has the version only in free-text `detail` |
+  | 25 | Q-SCREEN-AGENT-CONSOLE-2 | Agent console (also Epic detail) | workspace `project.mode === 'evolve'`, which picks the first suggestion card and the Edit-mode footer (`console/page.tsx:14`; `AgentConsole.tsx:152,216`) |
+  | 26 | Q-SCREEN-RUNS-MONITOR-1 | Runs monitor (detail) | review panel data: target Epic, latest review, artifact sentence, `computeState().next`, agents-enabled flag (`src/app/(app)/runs/[id]/page.tsx:39-46`); `reviewsGet` looks up only by kind/target |
+  | 27 | Q-SCREEN-RUNS-MONITOR-2 | Runs monitor (detail) | the run's team run-log entry, which decides the share card (`runs/[id]/page.tsx:43-45`; `lrep/lib/runlog.mjs:26`) |
+  | 28 | Q-SCREEN-RUNS-MONITOR-3 (minor) | Runs monitor (detail) | whether the run's copy folder still exists (`runs/[id]/page.tsx:36`; `lrep/lib/worktree.mjs:86-88`); `runGet` already returns `copy` and `merge` |
+  | 29 | Q-SCREEN-FIRST-RUN-SETUP-1 | First-run Setup | whether each recent workspace is still valid and whether a workspace is open (`src/app/setup/page.tsx:14,22`; `src/lib/server/config.ts:15,22-27`); `settingsGet` returns neither |
+  | 30 | Q-SCREEN-FIRST-RUN-SETUP-2 | First-run Setup | default name: `LREP_USER`, then `settings.userName`, then `git config user.name` (`src/app/setup/page.tsx:22`; `src/lib/server/who.ts:4-6`); `settingsGet` has only `settings.userName` and a boolean (limited PII, ADR-002) |
 
 - **Options**: (A) add read-only `GET` operations for these view models (new routes with no legacy route, so they are a deliberate addition that the parity table lists as "renewal-only, no legacy route", with the response shape taken from the legacy view function); (B) extend existing GETs where they fit (e.g. items 4, 6, 15 into `myWorkGet`, `settingsGet`, `jobGet`), which changes those legacy JSON shapes; (C) serve these first views from Spring as rendered data in the page shell, with no new JSON API.
 - **Recommendation**: (A). It keeps all 86 legacy operations byte-identical and puts the additions in one visible list.
@@ -393,7 +410,32 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 
 - **Raised by**: Frontend Developer, task "Screen designs 1–11", 2026-12-16.
 - **Finding**: the operations are correct, but some callers found by the screen specs are not named in `x-screen`. `runDiff` and `runRevert` list only `runs/[id]`, but DecisionAdvisor's RunTranscript on the Owner decisions detail page also shows DiffView (Q-SCREEN-OWNER-DECISIONS-2). `runsList`/`runsStart` cover ScreenPreview, InventoryExplorer, RoutesExplorer and SecurityLeads only through "and others" (Q-SCREEN-MENU-GROUPS-SCOPE-3).
+- **Added by "Screen designs 12–21"**:
+  - Q-SCREEN-STACK-PLANS-1: `designGet` says "none in baseline"; Stack & plans (`src/app/(app)/design/page.tsx`) is its caller in the renewal.
+  - Q-SCREEN-TARGET-ARCHITECTURE-2: `runsList`/`runsStart` cover `target-architecture-draft/page.tsx:25` only through "and others".
+  - Q-SCREEN-SCREEN-DESIGNS-4: `screensAction` says `pump` has no baseline caller, but `BulkScreenActions.tsx:36` ("Start now") posts it.
+  - Q-SCREEN-API-CONTRACTS-3: `activityGet` also feeds the API contracts list's live chips and auto-refresh (`src/app/api/activity/route.ts:13`); x-screen names only the TopBar.
+  - Q-SCREEN-AGENT-CONSOLE-3: `runDiff`/`runRevert` should also name `console/page.tsx:16 → AgentConsole.tsx:169 → RunTranscript.tsx:130`.
+  - Q-SCREEN-FIRST-RUN-SETUP-3: `settingsGet` does not list `src/app/setup/page.tsx:13`.
 - **Proposal**: add these callers to `x-screen` at the next contract revision. No path, method, field or status changes.
+
+#### Q-SCREEN-STANDARD-CHECK-1 — Standard check version and exceptions `[OPEN — PM, not blocking]`
+
+- **Raised by**: Frontend Developer, task "Screen designs 12–21", 2026-12-16.
+- **Finding**: REQ-F-STD-001 says the check runs against coach v1.20 and shows approved exceptions as WARN. The baseline checks a fixed list for harness version 1.5 and has no exception handling (`lrep/lib/harness.mjs:23,118`). The screen design follows the legacy.
+- **Needed**: confirm whether REQ-F-STD-001 changes the legacy behaviour (a CR) or the requirement text follows the legacy.
+
+#### Q-SCREEN-FIRST-RUN-SETUP-4 — no loading or error view outside the shell `[OPEN — PM, not blocking]`
+
+- **Raised by**: Frontend Developer, task "Screen designs 12–21", 2026-12-16.
+- **Finding**: `/setup` is outside `(app)`, and the baseline has no root `loading.tsx` or `error.tsx`, so a render error shows the Next.js built-in page. The mock draws neither.
+- **Needed**: choose what the rebuild shows (proposal: reuse the `(app)` error and loading texts without the shell).
+
+#### Q-SCREEN-FLOW-KEYBOARD — Flow map links need a mouse `[OPEN — PM, not blocking]`
+
+- **Raised by**: Frontend Developer, task "Screen designs 12–21", 2026-12-16.
+- **Finding**: on Screen designs › Flow (`/screens/flow`), drawing a link between screens works only by mouse drag, with no keyboard way (WCAG 2.1.1). "Follow the legacy exactly" and WCAG 2.1 AA conflict here.
+- **Needed**: PM decision whether the rebuild adds a keyboard way (e.g. a "Link to…" select) with no visual change to the mouse path. Recorded for skill 05.
 
 ## Closed — contract and screen access (2026-12-16)
 

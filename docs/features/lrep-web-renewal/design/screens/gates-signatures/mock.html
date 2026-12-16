@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gates &amp; signatures · LREP (screen mock)</title>
+<!-- A person signs. This mock draws the legacy signing UI only; no agent signs, accepts or approves anything (lrep/lib/signoff.mjs:4). Sample data only. -->
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="gates" data-states="loaded,ready-to-sign,confirm,sign-error,changed,not-role-holder,no-name,all-signed,pieces-current,loading,error,no-workspace">
+<main id="main">
+
+<!-- ===== Page: src/app/(app)/gates/page.tsx:16-24 ===== -->
+<div class="mx-auto max-w-5xl p-margin" data-state="loaded ready-to-sign confirm sign-error changed not-role-holder no-name all-signed pieces-current">
+  <p class="text-label-sm uppercase text-text-muted">Design</p>
+  <h1 class="mt-xs text-headline-xl text-text">Gates &amp; signatures</h1>
+  <p class="mb-lg mt-xs max-w-3xl text-body-md text-text-secondary">Three approvals only people give: finish what each needs, check it, sign. If a signed document changes, that sign-off is signed again.</p>
+
+  <!-- GatesBoard: src/components/design/GatesBoard.tsx:53-120 -->
+  <div class="space-y-md">
+    <!-- GatesBoard.tsx:55 (me === 'unknown') -->
+    <p class="rounded border border-warning-border bg-warning-surface p-sm text-body-sm text-warning-text" data-state="no-name">Set your name in <a href="/settings" class="underline">Settings</a> first: a signature records who signed.</p>
+    <!-- GatesBoard.tsx:56 error box; text from lrep/lib/signoff.mjs:391 (409) -->
+    <p role="alert" class="whitespace-pre-line rounded border border-danger-border bg-danger-surface p-sm text-body-sm text-danger-text" data-state="sign-error">The documents of G2 changed since you opened the page. Reload and look at what changed before signing.</p>
+
+    <!-- ========== G1 — signed, collapsed (GatesBoard.tsx:63-70) ========== -->
+    <section aria-labelledby="G1-h" class="rounded-lg border border-l-4 border-border border-l-success bg-surface" data-state="loaded ready-to-sign confirm sign-error not-role-holder no-name all-signed pieces-current">
+      <!-- a11y fix: h2 wraps the toggle button (legacy nests h2 inside button, GatesBoard.tsx:64-65) -->
+      <h2 id="G1-h"><button type="button" aria-expanded="false" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Scope sign-off (G1)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">signed</span>
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: ✓ Sample Lead</span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_more</span>
+      </button></h2>
+    </section>
+
+    <!-- ========== G1 — changed since signing, open (state "changed"; next = G1) ========== -->
+    <section aria-labelledby="G1c-h" class="rounded-lg border border-l-4 border-border border-l-warning bg-surface" data-state="changed">
+      <h2 id="G1c-h"><button type="button" aria-expanded="true" aria-controls="G1c-steps" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Scope sign-off (G1)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">changed since signing — sign again</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">sign this next</span>
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: —</span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_less</span>
+      </button></h2>
+      <ol id="G1c-steps" class="space-y-md border-t border-border px-md py-md">
+        <li class="flex gap-sm">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success text-label-md font-semibold text-white"><span aria-hidden="true">✓</span><span class="sr-only">Step 1, done</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Everything it needs is done</div><div class="mt-xs"><p class="text-body-sm text-text-secondary">LREP checked every item.</p></div></div>
+        </li>
+        <li class="flex gap-sm">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success text-label-md font-semibold text-white"><span aria-hidden="true">✓</span><span class="sr-only">Step 2, done</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Check what you approve</div><div class="mt-xs">
+            <p class="text-body-sm text-text-secondary">The renewal scope and the Epic jobs (requirements) of every menu group in it.</p>
+            <div class="mt-xs flex flex-wrap gap-sm"><a href="/business-jobs-explorer" class="text-body-sm text-action hover:underline">Epic jobs →</a><a href="/unknowns-and-decisions" class="text-body-sm text-action hover:underline">Owner decisions →</a></div>
+          </div></div>
+        </li>
+        <li class="flex gap-sm">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-label-md font-semibold text-white"><span aria-hidden="true">3</span><span class="sr-only">Step 3</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Sign</div><div class="mt-xs">
+            <!-- GatesBoard.tsx:93-101 signed but no longer valid -->
+            <ul class="mb-sm space-y-0.5 text-body-sm">
+              <li class="flex flex-wrap items-center gap-sm">
+                <span class="w-24 font-semibold text-text">PM</span>
+                <span><span class="icon text-[16px] text-warning-text" aria-hidden="true">history</span> Sample Lead · 2026-12-14<span class="text-warning-text"> — the documents changed since; sign again</span></span>
+                <!-- ChangesSince.tsx:23-45, opened -->
+                <div class="mt-xs w-full">
+                  <button type="button" aria-expanded="true" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">difference</span>What changed</button>
+                  <div class="mt-xs space-y-xs">
+                    <div class="rounded border border-border bg-surface">
+                      <div class="flex items-center gap-sm px-sm py-1"><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">docs/renewal/jobs/JOB-001-orders.md</span><span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-action-hover">modified</span></div>
+                      <pre tabindex="0" aria-label="Diff of docs/renewal/jobs/JOB-001-orders.md" class="max-h-[24rem] overflow-auto border-t border-border bg-surface-muted p-sm font-mono text-mono-sm leading-5"><div class="text-text-secondary">@@ -12,3 +12,3 @@</div><div class="text-text-secondary"> ## Behavior today</div><div class="bg-danger-surface-soft text-danger-text">- An order can be cancelled within 24 hours.</div><div class="bg-success-surface text-success-text">+ An order can be cancelled within 48 hours.</div></pre>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <div class="flex flex-wrap items-center gap-sm">
+              <input aria-label="Scope sign-off (G1) note" placeholder="note (optional)" class="w-56 max-w-full rounded border border-border bg-surface px-2 py-1 text-body-sm">
+              <button type="button" class="inline-flex h-control-standard items-center gap-1.5 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">draw</span>Sign as PM</button>
+            </div>
+          </div></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ========== G2 — open, the gate to sign next (states loaded / ready / not holder / no name) ========== -->
+    <section aria-labelledby="G2-h" class="rounded-lg border border-l-4 border-border border-l-brand bg-surface" data-state="loaded ready-to-sign confirm sign-error not-role-holder no-name pieces-current">
+      <h2 id="G2-h"><button type="button" aria-expanded="true" aria-controls="G2-steps" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Design sign-off (G2)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not signed</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">sign this next</span>
+        <!-- GatesBoard.tsx:68 -->
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: — · Architect: —<span data-state="loaded pieces-current"> · 3 to finish</span></span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_less</span>
+      </button></h2>
+      <ol id="G2-steps" class="space-y-md border-t border-border px-md py-md">
+        <!-- Step 1, not ready: GatesBoard.tsx:73-86 -->
+        <li class="flex gap-sm" data-state="loaded pieces-current">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-label-md font-semibold text-white"><span aria-hidden="true">1</span><span class="sr-only">Step 1</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Finish what it needs (3)</div><div class="mt-xs">
+            <ul class="divide-y divide-border rounded border border-border">
+              <li class="flex flex-wrap items-center gap-sm px-sm py-1.5 text-body-sm">
+                <span class="min-w-0 flex-1 basis-56 whitespace-pre-line text-text"><b>Write the API contract of Orders</b><span class="block text-text-muted">Draft the API contract of "Orders" (the contract is drafted after G1).</span></span>
+                <!-- AgentStepButton compact, idle: AgentStepButton.tsx:69 -->
+                <span class="inline-flex flex-col items-start gap-1"><button type="button" title="/contract orders" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Do it with agent</button></span>
+                <a href="/contracts/orders" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">open_in_new</span>Open</a>
+              </li>
+              <li class="flex flex-wrap items-center gap-sm px-sm py-1.5 text-body-sm">
+                <span class="min-w-0 flex-1 basis-56 whitespace-pre-line text-text"><b>Accept the screen designs of Customers</b><span class="block text-text-muted">Accept the screen designs of "Customers" after review.</span></span>
+                <!-- GatesBoard.tsx:80 ACTION_LABEL['accept-screens'] -->
+                <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Accept the designs</button>
+                <a href="/screens?group=customers" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">open_in_new</span>Open</a>
+              </li>
+              <li class="flex flex-wrap items-center gap-sm px-sm py-1.5 text-body-sm">
+                <span class="min-w-0 flex-1 basis-56 whitespace-pre-line text-text"><b>Cover every legacy function in JOB-002</b><span class="block text-text-muted">JOB-002 (Customers): 2 legacy functions are neither in Behavior today nor dropped by an owner decision.</span></span>
+                <span class="inline-flex flex-col items-start gap-1"><button type="button" title="/job-spec JOB-002" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Do it with agent</button></span>
+                <!-- href from lrep/lib/nextstep.mjs:61 -->
+                <a href="/coverage" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">open_in_new</span>Open</a>
+              </li>
+            </ul>
+          </div></div>
+        </li>
+        <!-- Step 1, ready: GatesBoard.tsx:73-74 -->
+        <li class="flex gap-sm" data-state="ready-to-sign confirm sign-error not-role-holder no-name">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success text-label-md font-semibold text-white"><span aria-hidden="true">✓</span><span class="sr-only">Step 1, done</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Everything it needs is done</div><div class="mt-xs"><p class="text-body-sm text-text-secondary">LREP checked every item.</p></div></div>
+        </li>
+        <!-- Step 2: GatesBoard.tsx:87-91; approves text signoff.mjs:30; links gates.ts:12 -->
+        <li class="flex gap-sm">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-label-md font-semibold text-white bg-brand" data-state="loaded pieces-current"><span aria-hidden="true">2</span><span class="sr-only">Step 2</span></span>
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-label-md font-semibold text-white bg-success" data-state="ready-to-sign confirm sign-error not-role-holder no-name"><span aria-hidden="true">✓</span><span class="sr-only">Step 2, done</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Check what you approve</div><div class="mt-xs">
+            <p class="text-body-sm text-text-secondary">ADR-001, DEV-PLAN, TEST-PLAN, the API contracts and the accepted screen designs.</p>
+            <div class="mt-xs flex flex-wrap gap-sm"><a href="/design" class="text-body-sm text-action hover:underline">Stack &amp; plans →</a><a href="/contracts" class="text-body-sm text-action hover:underline">API contracts →</a><a href="/screens" class="text-body-sm text-action hover:underline">Screen designs →</a></div>
+            <details class="mt-xs text-body-sm text-text-muted"><summary class="cursor-pointer">5 files covered by the signature (fingerprint sample-hash-g2)</summary>
+              <ul class="mt-xs break-all font-mono text-mono-sm"><li>docs/design/ADR-001-tech-stack.md</li><li>docs/design/DEV-PLAN.md</li><li>docs/design/TEST-PLAN.md</li><li>contracts/orders.openapi.json</li><li>design/screens/orders/list.html</li></ul>
+            </details>
+          </div></div>
+        </li>
+        <!-- Step 3: GatesBoard.tsx:92-113 -->
+        <li class="flex gap-sm">
+          <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-label-md font-semibold text-white"><span aria-hidden="true">3</span><span class="sr-only">Step 3</span></span>
+          <div class="min-w-0 flex-1"><div class="text-headline-sm text-text">Sign</div><div class="mt-xs">
+            <ul class="mb-sm space-y-0.5 text-body-sm">
+              <li class="flex flex-wrap items-center gap-sm"><span class="w-24 font-semibold text-text">PM</span><span class="text-text-muted">not signed · can sign: Sample Lead</span></li>
+              <li class="flex flex-wrap items-center gap-sm"><span class="w-24 font-semibold text-text">Architect</span><span class="text-text-muted">not signed · can sign: Sample Architect</span></li>
+            </ul>
+            <!-- not ready: :104 -->
+            <p class="text-body-sm text-text-muted" data-state="loaded pieces-current">The Sign button appears when step 1 is done.</p>
+            <!-- ready, I hold PM: :105-109, :112 -->
+            <div data-state="ready-to-sign confirm sign-error">
+              <div class="flex flex-wrap items-center gap-sm">
+                <input aria-label="Design sign-off (G2) note" placeholder="note (optional)" value="Checked contracts and screens with the team" class="w-56 max-w-full rounded border border-border bg-surface px-2 py-1 text-body-sm">
+                <button type="button" class="inline-flex h-control-standard items-center gap-1.5 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">draw</span>Sign as PM</button>
+              </div>
+              <p class="mt-xs text-body-sm text-text-muted">Still to sign after you: Architect (Sample Architect).</p>
+            </div>
+            <!-- I hold none: :110 -->
+            <p class="text-body-sm text-text-secondary" data-state="not-role-holder">You (Sample Dev) hold none of the roles still to sign. Ask PM: Sample Lead; Architect: Sample Architect.</p>
+            <!-- no name: whoAmI() = 'unknown' (who.ts:10) holds no role, so the same line appears (gates.ts:21; GatesBoard.tsx:110) -->
+            <p class="text-body-sm text-text-secondary" data-state="no-name">You (unknown) hold none of the roles still to sign. Ask PM: Sample Lead; Architect: Sample Architect.</p>
+          </div></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- G2 collapsed, not signed (state changed: next is G1) -->
+    <section aria-labelledby="G2c-h" class="rounded-lg border border-l-4 border-border border-l-border bg-surface" data-state="changed">
+      <h2 id="G2c-h"><button type="button" aria-expanded="false" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Design sign-off (G2)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not signed</span>
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: — · Architect: — · 1 to finish</span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_more</span>
+      </button></h2>
+    </section>
+
+    <!-- G2 signed (all-signed) -->
+    <section aria-labelledby="G2s-h" class="rounded-lg border border-l-4 border-border border-l-success bg-surface" data-state="all-signed">
+      <h2 id="G2s-h"><button type="button" aria-expanded="false" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Design sign-off (G2)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">signed</span>
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: ✓ Sample Lead · Architect: ✓ Sample Architect</span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_more</span>
+      </button></h2>
+    </section>
+
+    <!-- ========== G3 — not signed, collapsed ========== -->
+    <section aria-labelledby="G3-h" class="rounded-lg border border-l-4 border-border border-l-border bg-surface" data-state="loaded ready-to-sign confirm sign-error changed not-role-holder no-name pieces-current">
+      <h2 id="G3-h"><button type="button" aria-expanded="false" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Release sign-off (G3)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not signed</span>
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: — · Security: — · Operations: — · 4 to finish</span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_more</span>
+      </button></h2>
+    </section>
+    <section aria-labelledby="G3s-h" class="rounded-lg border border-l-4 border-border border-l-success bg-surface" data-state="all-signed">
+      <h2 id="G3s-h"><button type="button" aria-expanded="false" class="flex w-full flex-wrap items-center gap-sm px-md py-sm text-left">
+        <span class="text-headline-sm text-text">Release sign-off (G3)</span>
+        <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">signed</span>
+        <span class="ml-auto text-body-sm font-normal text-text-muted">PM: ✓ Sample Lead · Security: ✓ Sample Security · Operations: ✓ Sample Ops</span>
+        <span class="icon text-[18px]" aria-hidden="true">expand_more</span>
+      </button></h2>
+    </section>
+  </div>
+
+  <!-- ===== PiecesPanel: src/components/design/PiecesPanel.tsx:48-92 (gates/page.tsx:22, only when groups are confirmed). Drawn in loaded and pieces-current only, to keep the other states short. ===== -->
+  <div class="mt-lg" data-state="loaded pieces-current">
+    <p class="mock-bar mb-xs rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary" role="note">Mock note (not part of the screen): <code class="font-mono">POST /api/pieces</code> and <code class="font-mono">POST /api/pieces/accept</code> are later routes with no MVP contract (Q-MVP-CALLS-LATER); the panel's data has no MVP read operation (Q-SCREEN-GATES-SIGNATURES-1).</p>
+    <section aria-labelledby="pieces-h" class="mb-lg rounded-lg border border-border bg-surface p-lg">
+      <div class="flex flex-wrap items-start justify-between gap-md">
+        <div class="max-w-3xl">
+          <h2 id="pieces-h" class="text-headline-md text-text">Pieces</h2>
+          <p class="mt-xs text-body-sm text-text-secondary">Build the renewal one piece at a time. Piece 1 is the foundation: sign-in, the app frame and the left menu, where every entry opens a placeholder until its own piece is built. Each piece has its own G1 and G2 below, is built and tested, and the PM accepts it before the next one starts.</p>
+          <p class="mt-xs text-body-sm text-text-muted">Decided by Sample Lead on 2026-12-12.</p>
+        </div>
+      </div>
+      <ol class="mt-md space-y-xs">
+        <li class="rounded border border-border px-sm py-xs">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="font-mono text-mono-sm text-text-muted">P1</span>
+            <span class="min-w-0 flex-1 basis-48 text-body-md text-text">Foundation</span>
+            <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">accepted by Sample Lead 2026-12-13</span>
+          </div>
+        </li>
+        <li class="rounded border border-border px-sm py-xs">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="font-mono text-mono-sm text-text-muted">P2</span>
+            <span class="min-w-0 flex-1 basis-48 text-body-md text-text">Orders</span>
+            <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">working on it</span>
+            <a href="/business-jobs-explorer/JOB-001" class="font-mono text-mono-sm text-action hover:underline">JOB-001 specified</a>
+            <span class="flex gap-xs">
+              <button type="button" aria-label="Move Orders up" disabled class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:cursor-not-allowed disabled:opacity-50">↑</button>
+              <button type="button" aria-label="Move Orders down" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">↓</button>
+              <button type="button" title="Build together with the piece above" disabled class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:cursor-not-allowed disabled:opacity-50">Join above</button>
+            </span>
+          </div>
+          <!-- current piece, order unchanged: PiecesPanel.tsx:75-86 -->
+          <div class="mt-xs space-y-xs">
+            <ul class="list-disc pl-md text-body-sm text-text-secondary" data-state="loaded"><li>JOB-001 is not verified yet.</li><li>Parity has not run on the Orders contract.</li></ul>
+            <p class="text-body-sm text-success-text" data-state="pieces-current">Built, tested and verified: test it yourself, then accept it.</p>
+            <div class="flex flex-wrap items-center gap-sm">
+              <label for="accept-note" class="sr-only">Note</label>
+              <input id="accept-note" maxlength="300" placeholder="What you tested (optional)" class="min-w-0 flex-1 rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text sm:min-w-[16rem]">
+              <button type="button" class="inline-flex h-control-standard items-center gap-1.5 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container disabled:cursor-not-allowed disabled:opacity-50" data-state="loaded" disabled><span class="icon text-[16px]" aria-hidden="true">check_circle</span>Accept P2</button>
+              <button type="button" class="inline-flex h-control-standard items-center gap-1.5 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container" data-state="pieces-current"><span class="icon text-[16px]" aria-hidden="true">check_circle</span>Accept P2</button>
+            </div>
+          </div>
+        </li>
+        <li class="rounded border border-border px-sm py-xs">
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="font-mono text-mono-sm text-text-muted">P3</span>
+            <span class="min-w-0 flex-1 basis-48 text-body-md text-text">Customers</span>
+            <span class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">waiting</span>
+            <a href="/business-jobs-explorer/JOB-002" class="font-mono text-mono-sm text-action hover:underline">JOB-002 discovered</a>
+            <span class="flex gap-xs">
+              <button type="button" aria-label="Move Customers up" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">↑</button>
+              <button type="button" aria-label="Move Customers down" disabled class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:cursor-not-allowed disabled:opacity-50">↓</button>
+              <button type="button" title="Build together with the piece above" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted">Join above</button>
+            </span>
+          </div>
+        </li>
+      </ol>
+      <p class="mt-sm text-body-sm text-text-secondary">G1 and G2 below are for <strong>P2</strong>.</p>
+    </section>
+  </div>
+</div>
+
+<!-- ===== Confirm: native window.confirm, GatesBoard.tsx:41 (drawn for the mock; the rebuild keeps the native dialog, spec §7.4) ===== -->
+<div class="fixed inset-0 z-modal flex items-center justify-center bg-scrim p-md" data-state="confirm">
+  <div role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-text" class="w-full max-w-md rounded-lg border border-border bg-surface p-lg shadow-modal">
+    <p class="mock-bar mb-sm text-body-sm text-text-muted">Browser confirm dialog (window.confirm), drawn for the mock</p>
+    <h2 id="cf-title" class="text-headline-sm text-text">Sign Design sign-off (G2) as PM, as Sample Lead?</h2>
+    <p id="cf-text" class="mt-sm whitespace-pre-line text-body-sm text-text-secondary">You approve: ADR-001, DEV-PLAN, TEST-PLAN, the API contracts and the accepted screen designs.
+Your name, today's date and a fingerprint of the approved documents are recorded.</p>
+    <div class="mt-lg flex flex-wrap justify-end gap-sm">
+      <button type="button" class="inline-flex h-control-standard items-center rounded border border-border-strong bg-surface px-4 text-body-sm font-semibold text-text hover:bg-surface-muted">Cancel</button>
+      <button type="button" class="inline-flex h-control-standard items-center rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: src/components/common/NoWorkspace.tsx:5-13 (gates/page.tsx:15) ===== -->
+<div class="mx-auto max-w-2xl p-margin" data-state="no-workspace">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

@@ -103,7 +103,7 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md) — W2 contract ↔ legacy parity: 28 route files, 35 operations, 0 missing, 0 extra
 - [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md) — W3 contract ↔ legacy parity: 37 route files, 51 operations, 0 missing, 0 extra
 - [docs/design/sprint-1-tasks.md](docs/design/sprint-1-tasks.md) — sprint 1 task list (after G2)
-- [docs/features/lrep-web-renewal/design/screens/README.md](docs/features/lrep-web-renewal/design/screens/README.md) — index of the 21 MVP screen designs; screens 1–11 drafted (spec.md + mock.html each, shared mock base in `_shared/`), acceptance pending PM; data-load gaps in questions-log Q-SCREEN-LOAD
+- [docs/features/lrep-web-renewal/design/screens/README.md](docs/features/lrep-web-renewal/design/screens/README.md) — index of the 21 MVP screen designs; 21/21 drafted (spec.md + mock.html each, shared mock base in `_shared/`), acceptance pending PM; Legacy coverage carries a CR-001 note (re-check against the newer `coverage/page.tsx` before acceptance); data-load gaps in questions-log Q-SCREEN-LOAD (items 1–30)
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)
 - [README.md](README.md)
 - [ONBOARDING.md](ONBOARDING.md)
