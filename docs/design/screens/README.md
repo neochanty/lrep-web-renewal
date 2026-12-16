@@ -13,7 +13,7 @@ Each screen has one folder, `docs/design/screens/<slug>/`, with:
 
 ## Status (2026-12-16)
 
-**0 of 21 designed.** Screens 1–11 are **blocked**:
+**0 of 21 designed.** All 21 screens are **blocked** (screens 1–11 on 2026-12-16 by task "Screen designs 1–11"; screens 12–21 on the same day by task "Screen designs 12–21", which re-checked and found nothing changed: still no `lrep-web-scan` folder, the only Worklyn reference is the unmasked `lrep-web`, and no contract file exists in the repository):
 
 1. The masked copy `lrep-web-scan/.lrep/legacy-safe/` does not exist on this machine (only `lrep-web`, `lrep-web-renewal` and `lrep-web-master.zip` are under `D:\Real Projects COOCON\irep-web\`). Every spec item needs a masked-copy `file:line`, and EGRESS rule S1 forbids reading the unmasked `lrep-web`.
 2. There are 0 contract operations (W2 and W3 are blocked by the same cause), so no API call in a spec can be matched to a contract.
@@ -33,15 +33,15 @@ Details and options: Q-SCREEN-ACCESS and Q-CONTRACT-ACCESS in [questions-log](..
 | 9 | Risks & security | 2 Processing · Understand | `risks-security` | REQ-F-SEC-001, REQ-F-SEC-002 | blocked | pending PM |
 | 10 | Owner decisions | 2 Processing · Decide & specify | `owner-decisions` | REQ-F-DEC-001, REQ-C-HUMAN-001 | blocked | pending PM |
 | 11 | Epics & jobs | 2 Processing · Decide & specify | `epics-jobs` | REQ-F-JOB-001, REQ-F-JOB-002 | blocked | pending PM |
-| 12 | Legacy coverage | 2 Processing · Decide & specify | `legacy-coverage` | REQ-F-COV-001, REQ-F-NAV-002 | not started (other task) | pending PM |
-| 13 | Screen designs | 2 Processing · Design & gates | `screen-designs` | REQ-F-SCREEN-001 | not started (other task) | pending PM |
-| 14 | API contracts | 2 Processing · Design & gates | `api-contracts` | REQ-F-CONTRACT-001 | not started (other task) | pending PM |
-| 15 | Stack & plans | 2 Processing · Design & gates | `stack-plans` | REQ-F-PLAN-001 | not started (other task) | pending PM |
-| 16 | Target architecture | 2 Processing · Design & gates | `target-architecture` | REQ-F-ARCH-001 | not started (other task) | pending PM |
-| 17 | Gates & signatures | 2 Processing · Design & gates | `gates-signatures` | REQ-F-GATE-001…003 | not started (other task) | pending PM |
-| 18 | Standard check | Standard check | `standard-check` | REQ-F-STD-001 | not started (other task) | pending PM |
-| 19 | Agent console | Agents & runs | `agent-console` | REQ-F-RUN-001…003 | not started (other task) | pending PM |
-| 20 | Runs monitor | Agents & runs | `runs-monitor` | REQ-F-RUN-002, REQ-F-RUN-004 | not started (other task) | pending PM |
-| 21 | First-run Setup | 1 Starting | `first-run-setup` | REQ-F-SETUP-001…003 | not started (other task) | pending PM |
+| 12 | Legacy coverage | 2 Processing · Decide & specify | `legacy-coverage` | REQ-F-COV-001, REQ-F-NAV-002 | blocked | pending PM |
+| 13 | Screen designs | 2 Processing · Design & gates | `screen-designs` | REQ-F-SCREEN-001 | blocked | pending PM |
+| 14 | API contracts | 2 Processing · Design & gates | `api-contracts` | REQ-F-CONTRACT-001 | blocked | pending PM |
+| 15 | Stack & plans | 2 Processing · Design & gates | `stack-plans` | REQ-F-PLAN-001 | blocked | pending PM |
+| 16 | Target architecture | 2 Processing · Design & gates | `target-architecture` | REQ-F-ARCH-001 | blocked | pending PM |
+| 17 | Gates & signatures | 2 Processing · Design & gates | `gates-signatures` | REQ-F-GATE-001…003 | blocked | pending PM |
+| 18 | Standard check | Standard check | `standard-check` | REQ-F-STD-001 | blocked | pending PM |
+| 19 | Agent console | Agents & runs | `agent-console` | REQ-F-RUN-001…003 | blocked | pending PM |
+| 20 | Runs monitor | Agents & runs | `runs-monitor` | REQ-F-RUN-002, REQ-F-RUN-004 | blocked | pending PM |
+| 21 | First-run Setup | 1 Starting | `first-run-setup` | REQ-F-SETUP-001…003 | blocked | pending PM |
 
 The section and part come from REQUIREMENTS-SPEC §2 and §5.1. The exact menu order and labels must be re-checked against the masked copy when each spec is written (REQ-F-NAV-001). The slugs are proposals until then.
