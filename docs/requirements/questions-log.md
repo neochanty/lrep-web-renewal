@@ -226,6 +226,7 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 
 - **Raised by**: Frontend Developer agent, task "Screen designs 1–11" (2026-12-16, after AMB-009). The W3 contracts task found the same thing the same day.
 - **Check** (file search in the Worklyn reference project, read-only): `src/app/api/**/route.ts` = **77** (current legacy: 78); `src/app/api/build/route.ts` **missing**; `src/app/**/page.tsx` = **37** (current legacy: 39), so `(app)/build` and `(app)/coverage` are missing.
+- **Re-checked** 2026-12-16 by task "Screen designs 12–21" (after AMB-009): unchanged. The reference copy's last commit is `5e92767` (2026-12-14 08:28 +0700); 77 routes, no `api/build`, 37 pages, no `(app)/build` or `(app)/coverage`. Screens 12–21 not drafted.
 - **Effect**: the brief says to stop on a stale copy. 0 of 65 MVP route files contracted, no `design/contracts/` folder exists, so no screen API call can be matched to a contract operation. 0 of 21 screens drafted.
 - **Needed from the PM**: (1) refresh the lrep-web reference project in Worklyn so it matches `D:\Real Projects COOCON\irep-web\lrep-web` (78 routes, 39 pages); (2) re-run the contract tasks (W2, W3), then the screen tasks (1–11, 12–21); (3) the location question in Q-SCREEN-ACCESS item (3) still stands.
 
