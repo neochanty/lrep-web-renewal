@@ -35,7 +35,7 @@ tests: [TC-001-04, TC-001-05]
 
 ## Design
 
-- Pages: Owner decisions, Epics & jobs, Legacy coverage. Contracts: 12 routes (skill 03 / G2).
+- Pages: Owner decisions, Epics & jobs, Legacy coverage. Contract: [`design/contracts/decide-specify.json`](../../features/lrep-web-renewal/design/contracts/decide-specify.json) (W3). It covers 11 route files and 12 operations (3 GET, 9 POST): Decisions ×5 (`decisions/[id]/advise`, `defer`, `reopen`, `resolve`; `decisions/upcoming`) and Jobs ×6 (`jobs/[id]`, `ask`, `check`, `reopen`, `sections`, `status`). Checked against the legacy baseline with 0 missing and 0 extra ([parity W3](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md)); draft for G2 (skill 03). The Legacy coverage page is not in the baseline (CR-001), so its calls are re-checked after the refresh.
 
 ## Not carried over
 

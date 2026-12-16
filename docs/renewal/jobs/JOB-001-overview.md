@@ -36,7 +36,7 @@ tests: [TC-001-01, TC-001-05]
 
 ## Design
 
-- Pages: Workflow, Status report, My work. Contracts: the 6 "Start and overview" routes (written at skill 03 / G2).
+- Pages: Workflow, Status report, My work. Contract: [`design/contracts/overview.json`](../../features/lrep-web-renewal/design/contracts/overview.json) (W3). It covers 5 MVP route files and 7 operations (5 GET, 2 POST): `start`, `next`, `activity`, `changes`, `my-work`. Appendix C's sixth "Start and overview" route, `team`, is contracted in `starting.json` (JOB-002, DEV-PLAN §5). Checked against the legacy baseline with 0 missing and 0 extra ([parity W3](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md)); draft for G2 (skill 03).
 
 ## Not carried over
 

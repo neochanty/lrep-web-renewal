@@ -37,7 +37,7 @@ tests: [TC-002-01, TC-002-02, TC-002-03, TC-002-04]
 
 ## Design
 
-- Pages: Screen designs, API contracts, Stack & plans, Target architecture, Gates & signatures. Contracts: 11 routes (skill 03 / G2).
+- Pages: Screen designs, API contracts, Stack & plans, Target architecture, Gates & signatures. Contract: [`design/contracts/design.json`](../../features/lrep-web-renewal/design/contracts/design.json) (W3). It covers 10 MVP route files and 17 operations (10 GET, 7 POST): `design`, `contracts/[group]`, Screens ×7 (`screens`, `flows`, `reference/[name]/[...path]`, `render`, `shot`, `style`; `prototype`) and `gates`. Checked against the legacy baseline with 0 missing and 0 extra ([parity W3](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md)); draft for G2 (skill 03). `gate-steps` is a later route and is not contracted.
 
 ## Not carried over
 

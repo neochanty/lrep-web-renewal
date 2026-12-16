@@ -1,0 +1,980 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — decide-specify (JOB-004)",
+    "version": "0.1.0-draft",
+    "summary": "Decisions and Jobs (Epic spec) routes of lrep-web, contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W3 contract, menu group `decide-specify` (JOB-004): 11 route files, 12 operations (3 GET, 9 POST). Made from the legacy baseline route files (x-source = reference file:line), not from what lrep/lib/contract.mjs declares. Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept (defer/resolve map every library error to 409, decisions/reopen and jobs/reopen to 400; advise answers a duplicate run with 200 {existing:true}, jobs/ask does not). Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w3.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-004",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/5-routes-decide-design.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (Next.js default 3000 or PORT; legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:9 (whoAmI)",
+      "src/lib/server/who.ts:14-17 (person)",
+      "src/lib/server/config.ts:30 (agentsEnabled)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter (OncePerRequestFilter on /api/**), same as platform.json: every method checks the Host header (403 'LREP only accepts requests on localhost.'); every POST here calls checkRequest(req,true), so Origin must equal Host (403 'Cross-origin request refused.') and Content-Type must contain application/json (415 'JSON body required.'), then the view generation is bumped (guard.ts:23). GET: Host check only.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor: every operation in this file calls requireWorkspace(), so every controller method is annotated @RequiresWorkspace → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}.",
+      "body": "com.kosign.lrep.web.JsonBodyReader: missing, unparsable, null or array body → {} (never a 400 from the JSON parser). Field coercion (String(x ?? ''), typeof checks, === true, Number()) is done in the controller exactly as each route does.",
+      "person": "Two name checks exist and their texts differ: Who#person (who.ts:14-17) → 400 'Set your name in Settings first: LREP records who made each change.' (jobs/reopen, jobs/sections, jobs/status); Who#whoAmI === 'unknown' checked in the route → 400 'Set your name in Settings first: a decision records who made it.' (decisions/defer, decisions/resolve). decisions/reopen passes whoAmI to the library, which throws 'Set your name first.' (→ 400).",
+      "agents": "com.kosign.lrep.service.Config#agentsEnabled: env LREP_ENABLE_AGENTS === '1' or settings agentsEnabled (config.ts:30). Checked inside the controller where the route checks it (advise POST after the id check; jobs/ask before params/body); the 403 texts differ per route.",
+      "pathVariables": "[id] → @PathVariable String id. decisions/[id]/* validate it with ^DEC-\\d{3,}$ (→ 400 'invalid id'); jobs/[id]/* do not validate it (exact match on the job frontmatter id); jobs/[id]/check declares it but never reads it.",
+      "order": "filter → interceptor → (per route) id check / agents check / person check → body → route logic, in the order of each route file (cited per operation).",
+      "cache": "No route in this file is cached on the server: advise and upcoming and jobs/[id] are force-dynamic, the others are POST or request-reading handlers (legacy-analysis 7c C.3.1). Only headers the route sets explicitly are part of the contract (none here)."
+    }
+  },
+  "paths": {
+    "/api/decisions/{id}/advise": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "description": "Decision id; must match ^DEC-\\d{3,}$ else 400 'invalid id' (advise/route.ts:14,23).", "schema": { "type": "string" } }
+      ],
+      "get": {
+        "operationId": "decisionAdviseThreads",
+        "tags": ["Decisions"],
+        "summary": "The read-only advisor conversations about one decision.",
+        "description": "Agent runs with agent 'decision-advisor' whose root prompt starts with '/decision-brief <id>' (not followed by a digit); each thread is a root run plus its follow-ups (parentId chain, up to 30 hops). Threads newest root first; runs inside a thread oldest first.",
+        "x-source": [
+          "src/app/api/decisions/[id]/advise/route.ts:10-16",
+          "src/app/api/decisions/[id]/advise/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/app/api/decisions/[id]/advise/route.ts:14 (id check)",
+          "src/lib/server/decision-advice.ts:3 (briefPrompt)",
+          "src/lib/server/decision-advice.ts:6-15 (advisorThreads)",
+          "src/lib/server/runs.ts:48-64 (RunStatus, RunMeta)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.DecisionsController#adviseThreads",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "@PathVariable id, validated ^DEC-\\d{3,}$ in the controller → 400 'invalid id'",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no server-side cache"
+        },
+        "x-screen": ["src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:29 → DecisionAdvisor.tsx:26"],
+        "responses": {
+          "200": { "description": "advise/route.ts:15", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdvisorThreads" } } } },
+          "400": { "$ref": "#/components/responses/InvalidDecisionId" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "decisionAdviseAsk",
+        "tags": ["Decisions"],
+        "summary": "Ask the read-only advisor agent: a new explanation, or a follow-up in an existing conversation.",
+        "description": "Order: guard → workspace → id check (400) → agents on (403) → body → askAdvisor. question: non-string → ''; whitespace collapsed, trimmed, max 2000 chars. parentId: non-string → null. With parentId: the thread containing it must be about this decision, the question must be non-empty, and the last run of the thread must not be running; then a plan-mode run continues the last run's session. Without parentId: a plan-mode run with prompt '/decision-brief <id>' or '/decision-brief <id> — <question>'. The run keeps going after the response.",
+        "x-source": [
+          "src/app/api/decisions/[id]/advise/route.ts:19-33",
+          "src/app/api/decisions/[id]/advise/route.ts:23 (id check)",
+          "src/app/api/decisions/[id]/advise/route.ts:24 (agents off → 403)",
+          "src/app/api/decisions/[id]/advise/route.ts:27 (body coercion)",
+          "src/app/api/decisions/[id]/advise/route.ts:28 (201)",
+          "src/app/api/decisions/[id]/advise/route.ts:30 (RunDuplicateError → 200 existing)",
+          "src/app/api/decisions/[id]/advise/route.ts:31 (RunConflictError → 409, else 400)",
+          "src/lib/server/decision-advice.ts:18-29 (askAdvisor)",
+          "src/lib/server/runs.ts:267-300 (startAgentRun checks)",
+          "src/lib/server/runs.ts:171,177 (RunConflictError, RunDuplicateError)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.DecisionsController#adviseAsk",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). Config#agentsEnabled → 403 after the id check.",
+          "pathVariables": "@PathVariable id, validated ^DEC-\\d{3,}$ → 400 'invalid id'",
+          "contentType": "application/json",
+          "cache": "POST → no cache",
+          "notes": "The Claude CLI is spawned by com.kosign.lrep.service.runs.AgentRunService#start (process gateway), mode plan; the HTTP response returns as soon as the run is registered."
+        },
+        "x-screen": ["src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:29 → DecisionAdvisor.tsx:40"],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdviseAsk" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "An identical advisor run is already going (RunDuplicateError, advise/route.ts:30).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunExisting" } } }
+          },
+          "201": { "description": "Run started (advise/route.ts:28).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunStarted" } } } },
+          "400": {
+            "description": "Invalid id, or any non-conflict error thrown by askAdvisor / startAgentRun (advise/route.ts:23,31).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "invalidId": { "value": { "error": "invalid id" }, "x-source": "advise/route.ts:23" },
+              "otherThread": { "value": { "error": "That conversation is not about this decision." }, "x-source": "decision-advice.ts:22" },
+              "noQuestion": { "value": { "error": "Write your question." }, "x-source": "decision-advice.ts:23" },
+              "stillAnswering": { "value": { "error": "The advisor is still answering. Wait for it, then ask." }, "x-source": "decision-advice.ts:25" },
+              "unknownAgent": { "value": { "error": "unknown agent: decision-advisor" }, "x-source": "runs.ts:271" },
+              "noSession": { "value": { "error": "parent run has no session to continue" }, "x-source": "runs.ts:293" }
+            } } }
+          },
+          "403": {
+            "description": "Guard (Host / Origin), or agent runs are off (advise/route.ts:24).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+              "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" },
+              "agentsOff": { "value": { "error": "Agent runs are off. Turn them on in Settings (AI agents)." }, "x-source": "advise/route.ts:24" }
+            } } }
+          },
+          "409": {
+            "description": "No workspace (guard), or RunConflictError from startAgentRun (advise/route.ts:31; runs.ts:292,300). The conflict text is built by runs.ts (editConflict / runConflict).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/decisions/{id}/defer": {
+      "post": {
+        "operationId": "decisionDefer",
+        "tags": ["Decisions"],
+        "summary": "A person formally defers an open decision, with a reason.",
+        "description": "Order (defer/route.ts:11-20): body read first; then id check → reason ≥ 10 chars (trimmed) → decision exists (404) → whoAmI not 'unknown' (400) → deferDecision (every thrown error → 409). The reason is whitespace-collapsed and cut to 500 chars. expect is passed only when it is a string; consulted keeps only ids of succeeded advisor runs about this decision (dedup, max 20). Writes the decision file frontmatter (status deferred, resolved, decision 'Deferred: <reason>', resolved_by, consulted) and its ## Decision section, and appends a history event. Extra body keys (the UI also sends understood) are ignored.",
+        "x-source": [
+          "src/app/api/decisions/[id]/defer/route.ts:8-22",
+          "src/app/api/decisions/[id]/defer/route.ts:13 (reason)",
+          "src/app/api/decisions/[id]/defer/route.ts:14 (id check)",
+          "src/app/api/decisions/[id]/defer/route.ts:15 (reason length)",
+          "src/app/api/decisions/[id]/defer/route.ts:16-17 (not found)",
+          "src/app/api/decisions/[id]/defer/route.ts:18-19 (name)",
+          "src/app/api/decisions/[id]/defer/route.ts:20 (deferDecision, every error → 409)",
+          "src/lib/server/decision-advice.ts:32-36 (validConsulted)",
+          "lrep/lib/workspace.mjs:845-864 (deferDecision)",
+          "lrep/lib/team.mjs:50-54 (requireRole)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.DecisionsController#defer",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI checked in the controller after the 404 check.",
+          "pathVariables": "@PathVariable id, validated ^DEC-\\d{3,}$ → 400 'invalid id' (after the body is read)",
+          "contentType": "application/json",
+          "cache": "POST → no cache"
+        },
+        "x-screen": ["src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:42 → ResolveDecisionForm.tsx:28 (path 'defer')"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Decision id; ^DEC-\\d{3,}$ (defer/route.ts:14).", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DeferRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "defer/route.ts:21", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DeferResult" } } } },
+          "400": {
+            "description": "Route checks (defer/route.ts:14,15,19).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "invalidId": { "value": { "error": "invalid id" }, "x-source": "defer/route.ts:14" },
+              "reason": { "value": { "error": "Say why and until when it is deferred (at least 10 characters)." }, "x-source": "defer/route.ts:15" },
+              "name": { "value": { "error": "Set your name in Settings first: a decision records who made it." }, "x-source": "defer/route.ts:19" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFoundShort" },
+          "409": {
+            "description": "No workspace (guard), or any error thrown by deferDecision (defer/route.ts:20): 'No decision <id>' (workspace.mjs:847), the ConflictError '<id> is <status> now…; it was <expect> when you opened it. Reload and read it first.' (workspace.mjs:848), the requireRole error (workspace.mjs:850; team.mjs:53), '<id> is already resolved.' (workspace.mjs:852).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "resolved": { "value": { "error": "DEC-001 is already resolved." }, "x-source": "lrep/lib/workspace.mjs:852" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/decisions/{id}/reopen": {
+      "post": {
+        "operationId": "decisionReopen",
+        "tags": ["Decisions"],
+        "summary": "Answer a resolved or deferred decision again: back to open, with the reason recorded.",
+        "description": "Order: guard → workspace → id check → body → reopenDecision(ws, id, whoAmI(ws), String(why ?? '')). Every thrown error → 400 (also no-name and not-found, unlike defer/resolve). Writes frontmatter status open, replaces ## Decision with the reopen note (why ≤ 300, earlier answer ≤ 200), appends history {type:'decision', to:'open'}.",
+        "x-source": [
+          "src/app/api/decisions/[id]/reopen/route.ts:7-15",
+          "src/app/api/decisions/[id]/reopen/route.ts:11 (id check)",
+          "src/app/api/decisions/[id]/reopen/route.ts:13-14 (call, every error → 400)",
+          "lrep/lib/decisionassist.mjs:95-108 (reopenDecision)",
+          "lrep/lib/team.mjs:50-54 (requireRole)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.DecisionsController#reopen",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). No route-level name check (the library throws 'Set your name first.').",
+          "pathVariables": "@PathVariable id, validated ^DEC-\\d{3,}$ → 400 'invalid id' (before the body)",
+          "contentType": "application/json",
+          "cache": "POST → no cache"
+        },
+        "x-screen": ["src/app/(app)/unknowns-and-decisions/[id]/page.tsx:38 → ReopenDecision.tsx:19"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Decision id; ^DEC-\\d{3,}$ (reopen/route.ts:11).", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DecisionReopenRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "reopen/route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } },
+          "400": {
+            "description": "Invalid id, or any error thrown by reopenDecision (reopen/route.ts:11,14).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "invalidId": { "value": { "error": "invalid id" }, "x-source": "reopen/route.ts:11" },
+              "name": { "value": { "error": "Set your name first." }, "x-source": "lrep/lib/decisionassist.mjs:96" },
+              "why": { "value": { "error": "Say why it is answered again (at least 10 characters)." }, "x-source": "lrep/lib/decisionassist.mjs:97" },
+              "missing": { "value": { "error": "No decision DEC-999" }, "x-source": "lrep/lib/decisionassist.mjs:99" },
+              "open": { "value": { "error": "DEC-001 is open already." }, "x-source": "lrep/lib/decisionassist.mjs:100" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/decisions/{id}/resolve": {
+      "post": {
+        "operationId": "decisionResolve",
+        "tags": ["Decisions"],
+        "summary": "A person records the answer to an open decision (own words, or the suggested answer).",
+        "description": "Order (resolve/route.ts:12-30): body read; id check → summary = String(summary ?? '').trim(); if accept === 'suggestion': the decision must be open and have a suggested answer (409 otherwise) and summary becomes suggestionSummary(s) → summary ≥ 10 chars (400) → understood === true (400) → decision exists (404) → whoAmI not 'unknown' (400) → resolveDecision with the summary whitespace-collapsed and cut to 500 (every thrown error → 409). expect only when a string; consulted filtered as in defer. Writes frontmatter status resolved, resolved, decision, resolved_by, consulted, the ## Decision section, and a history event. The route has no agent check (agents are blocked by the CLI hooks, comment resolve/route.ts:8).",
+        "x-source": [
+          "src/app/api/decisions/[id]/resolve/route.ts:9-32",
+          "src/app/api/decisions/[id]/resolve/route.ts:14 (id check)",
+          "src/app/api/decisions/[id]/resolve/route.ts:16-22 (summary, accept suggestion)",
+          "src/app/api/decisions/[id]/resolve/route.ts:23 (summary length)",
+          "src/app/api/decisions/[id]/resolve/route.ts:25 (understood)",
+          "src/app/api/decisions/[id]/resolve/route.ts:26-27 (not found)",
+          "src/app/api/decisions/[id]/resolve/route.ts:28-29 (name)",
+          "src/app/api/decisions/[id]/resolve/route.ts:30 (resolveDecision, every error → 409)",
+          "lrep/lib/decisionassist.mjs:56-74 (suggestedAnswer)",
+          "lrep/lib/decisionassist.mjs:77 (suggestionSummary)",
+          "src/lib/server/decision-advice.ts:32-36 (validConsulted)",
+          "lrep/lib/workspace.mjs:759-781 (resolveDecision)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.DecisionsController#resolve",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#whoAmI checked in the controller after the 404 check.",
+          "pathVariables": "@PathVariable id, validated ^DEC-\\d{3,}$ → 400 'invalid id' (after the body is read)",
+          "contentType": "application/json",
+          "cache": "POST → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:42 → ResolveDecisionForm.tsx:28 (path 'resolve'; body summary, understood, consulted, expect 'open')",
+          "accept: 'suggestion' has no caller in the baseline src/ (only the route reads it, resolve/route.ts:17)"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Decision id; ^DEC-\\d{3,}$ (resolve/route.ts:14).", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResolveRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "resolve/route.ts:31", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResolveResult" } } } },
+          "400": {
+            "description": "Route checks (resolve/route.ts:14,23,25,29).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "invalidId": { "value": { "error": "invalid id" }, "x-source": "resolve/route.ts:14" },
+              "summary": { "value": { "error": "Write the decision in a sentence (at least 10 characters)." }, "x-source": "resolve/route.ts:23" },
+              "understood": { "value": { "error": "Read what this decision affects and tick \"I understand what this decision changes\" first." }, "x-source": "resolve/route.ts:25" },
+              "name": { "value": { "error": "Set your name in Settings first: a decision records who made it." }, "x-source": "resolve/route.ts:29" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFoundShort" },
+          "409": {
+            "description": "No workspace (guard); no suggested answer to accept (resolve/route.ts:20); or any error thrown by resolveDecision (resolve/route.ts:30): 'No decision <id>' (workspace.mjs:761), ConflictError (workspace.mjs:762), requireRole (workspace.mjs:764), '<id> is already resolved.' (workspace.mjs:766).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "noSuggestion": { "value": { "error": "DEC-001 has no suggested answer to accept (or it is answered already). Answer it on its page." }, "x-source": "resolve/route.ts:20" },
+              "resolved": { "value": { "error": "DEC-001 is already resolved." }, "x-source": "lrep/lib/workspace.mjs:766" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/decisions/upcoming": {
+      "get": {
+        "operationId": "decisionsUpcoming",
+        "tags": ["Decisions"],
+        "summary": "Open decisions of the piece built now and of the next pieces, each with its suggested answer.",
+        "description": "Only decisions with status open and no frontmatter errors. Sorted: the current piece first, then pieces in plan order, blocking first within a piece, then by id (upcoming.mjs:31-32). category defaults to 'business'.",
+        "x-source": [
+          "src/app/api/decisions/upcoming/route.ts:8-12",
+          "src/app/api/decisions/upcoming/route.ts:5 (dynamic = 'force-dynamic')",
+          "lrep/lib/upcoming.mjs:12-33 (upcomingDecisions)",
+          "lrep/lib/upcoming.d.mts:2 (UpcomingDecision)",
+          "lrep/lib/decisionassist.d.mts:6 (SuggestedAnswer)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.DecisionsController#upcoming",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (no page calls the route and no page renders upcomingDecisions on the server either; the only other user is lrep/test/upcoming-decisions.test.mjs:29). legacy-analysis §9.5 / D5: the missing src/components/build/NextStep may be its caller."],
+        "x-open-question": [
+          "Q-W2-500: no try/catch (upcoming/route.ts:11); an exception becomes a Next.js 500 with no fixed body.",
+          "Q-W3-UPCOMING-CALLER: no screen of the baseline uses this operation; which MVP screen shows it is open until D5 is resolved."
+        ],
+        "responses": {
+          "200": { "description": "upcoming/route.ts:11", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpcomingList" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/jobs/{id}": {
+      "get": {
+        "operationId": "jobGet",
+        "tags": ["Jobs"],
+        "summary": "Everything the Epic (job) page needs, read from the job file now.",
+        "description": "Every thrown error (e.g. 'No job <id>') → 404 with the message. code = legacy lines cited by 'Behavior today' (read-only from the evidence root; skips absolute and '..' paths, .env/.pem/.key/.p12/.jks files, files over 2 MB; at most 60 snippets; 3 lines of context; lines cut to 400 chars). mtimeMs is the optimistic-concurrency token for /sections.",
+        "x-source": [
+          "src/app/api/jobs/[id]/route.ts:7-12",
+          "src/app/api/jobs/[id]/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/jobs/[id]/route.ts:11 (every error → 404)",
+          "src/lib/server/jobdoc.ts:14-18 (find)",
+          "src/lib/server/jobdoc.ts:20-47 (CodeSnippet, citedCode)",
+          "src/lib/server/jobdoc.ts:50-67 (loadJobDoc)",
+          "lrep/lib/sections.mjs:6-32 (Section, splitSections)",
+          "lrep/lib/evidence.mjs:49,126 (checkEvidence result)",
+          "lrep/lib/evidence.mjs:133-139 (specProblems)",
+          "src/lib/server/preview.ts:60-63 (groupScreens)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.JobsController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "@PathVariable id, not validated (exact match on the job frontmatter id, jobdoc.ts:15)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache (checkEvidence keeps its in-process result cache keyed by legacy file signatures, evidence.mjs:50-62)"
+        },
+        "x-screen": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:54 (reload), :55 (after an Ask-Claude run)",
+          "first load is server-rendered: src/app/(app)/business-jobs-explorer/[id]/page.tsx:27 loadJobDoc()"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Job id as in the job file frontmatter (e.g. JOB-001); no format check.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "jobs/[id]/route.ts:10", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobDoc" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "Any thrown error (jobs/[id]/route.ts:11).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No job JOB-999" } } },
+            "x-source": "src/lib/server/jobdoc.ts:16"
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/jobs/{id}/ask": {
+      "post": {
+        "operationId": "jobAsk",
+        "tags": ["Jobs"],
+        "summary": "Ask Claude (edit-mode agent run) to write or change part of a job spec.",
+        "description": "Order: guard → workspace → agents on (403, before params and body) → body → instruction = String(instruction ?? '').trim().slice(0, 4000), empty → 400 → loadJobDoc (error → 404) → if section is given it must be an unlocked section id (400) → prompt built by the route (file, request, scope, evidence rules, REQ-ID pattern REQ-F-<GROUP>-001, run ./.lrep/lrep check) → startAgentRun({agent:'main', mode:'edit', prompt}). RunDuplicateError is not special-cased (→ 400 with its message).",
+        "x-source": [
+          "src/app/api/jobs/[id]/ask/route.ts:11-37",
+          "src/app/api/jobs/[id]/ask/route.ts:14 (agents off → 403)",
+          "src/app/api/jobs/[id]/ask/route.ts:17-18 (instruction)",
+          "src/app/api/jobs/[id]/ask/route.ts:20 (loadJobDoc → 404)",
+          "src/app/api/jobs/[id]/ask/route.ts:21-22 (section)",
+          "src/app/api/jobs/[id]/ask/route.ts:23-32 (prompt)",
+          "src/app/api/jobs/[id]/ask/route.ts:34-36 (start, 201, 409/400)",
+          "src/lib/server/runs.ts:267-300 (startAgentRun checks)",
+          "src/lib/server/runs.ts:177,282 (RunDuplicateError)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.JobsController#ask",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Config#agentsEnabled → 403 first in the controller.",
+          "pathVariables": "@PathVariable id, not validated (404 from the job lookup)",
+          "contentType": "application/json",
+          "cache": "POST → no cache",
+          "notes": "The prompt text is part of the behaviour: build it with the same lines and order as ask/route.ts:26-32 (a parity test can compare the run's recorded prompt)."
+        },
+        "x-screen": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:87 → AskClaude.tsx:56 (whole job, section null)",
+          "JobWorkbench.tsx:156 → SectionCard.tsx:104 → AskClaude.tsx:56 (one section)"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Job id; no format check.", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobAskRequest" } } }
+        },
+        "responses": {
+          "201": { "description": "ask/route.ts:35", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunStarted" } } } },
+          "400": {
+            "description": "Validation, or any non-conflict error thrown by startAgentRun (ask/route.ts:18,22,36).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "instruction": { "value": { "error": "Write what Claude should do." }, "x-source": "ask/route.ts:18" },
+              "section": { "value": { "error": "That section cannot be edited." }, "x-source": "ask/route.ts:22" },
+              "duplicate": { "value": { "error": "This step is already running (<run id>)." }, "x-source": "src/lib/server/runs.ts:177,282" }
+            } } }
+          },
+          "403": {
+            "description": "Guard (Host / Origin), or agent runs are off (ask/route.ts:14).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+              "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" },
+              "agentsOff": { "value": { "error": "Agent runs are off. Turn them on in Settings or the Agent Console." }, "x-source": "ask/route.ts:14" }
+            } } }
+          },
+          "404": {
+            "description": "loadJobDoc error (ask/route.ts:20).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No job JOB-999" } } },
+            "x-source": "src/lib/server/jobdoc.ts:16"
+          },
+          "409": {
+            "description": "No workspace (guard), or RunConflictError (ask/route.ts:36; runs.ts:292,300).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/jobs/{id}/check": {
+      "post": {
+        "operationId": "jobCheckEvidence",
+        "tags": ["Jobs"],
+        "summary": "Check 'Behavior today' text against the legacy without saving it (live feedback while typing).",
+        "description": "The handler takes only the request (check/route.ts:8): the [id] path segment is required by the URL but never read, so any value gives the same answer. text = String(text ?? '').slice(0, 200000), wrapped as '## Behavior today\\n\\n<text>\\n'. Read-only; nothing is written. A POST is used for a read-only computation, so the Origin and JSON guard apply.",
+        "x-source": [
+          "src/app/api/jobs/[id]/check/route.ts:8-15",
+          "src/app/api/jobs/[id]/check/route.ts:8 (no params argument)",
+          "src/app/api/jobs/[id]/check/route.ts:12 (text wrap)",
+          "src/app/api/jobs/[id]/check/route.ts:13 (checkEvidence)",
+          "src/app/api/jobs/[id]/check/route.ts:14 (response)",
+          "lrep/lib/evidence.mjs:49-127 (checkEvidence, ruleResults, citations)",
+          "lrep/lib/workspace.mjs:739-743 (evidenceRoot)",
+          "src/lib/server/jobdoc.ts:29-47 (citedCode)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.JobsController#checkEvidence",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409).",
+          "pathVariables": "@PathVariable id declared for the mapping /api/jobs/{id}/check but unused and not validated (as the legacy)",
+          "contentType": "application/json",
+          "cache": "POST → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:156 → SectionCard.tsx:60 (debounced 500 ms)",
+          "SectionCard.tsx:103 → RuleBuilder.tsx:31"
+        ],
+        "x-open-question": ["Q-W2-500: no try/catch (check/route.ts:13-14); an exception (e.g. an unreadable legacy file) becomes a Next.js 500 with no fixed body."],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Ignored by the handler (check/route.ts:8).", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobCheckRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "check/route.ts:14", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobCheckResult" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/jobs/{id}/reopen": {
+      "post": {
+        "operationId": "jobReopen",
+        "tags": ["Jobs"],
+        "summary": "Reopen a built Epic (in progress, implemented or verified) for a change request; it goes back to specified.",
+        "description": "Order: guard → workspace → person (400) → body → reopenJob(ws, id, String(reason ?? '').slice(0, 1000), by). Every thrown error → 400. Appends '- <date> by <by> (was <from>): <why>' under ## Change requests, sets frontmatter status specified, status_by, status_at, and appends history job-status and job-reopen events.",
+        "x-source": [
+          "src/app/api/jobs/[id]/reopen/route.ts:7-15",
+          "src/app/api/jobs/[id]/reopen/route.ts:10 (person → 400)",
+          "src/app/api/jobs/[id]/reopen/route.ts:12-13 (call, every error → 400)",
+          "lrep/lib/lifecycle.mjs:95-118 (reopenJob)",
+          "lrep/lib/team.mjs:50-54 (requireRole)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.JobsController#reopen",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400 before the body.",
+          "pathVariables": "@PathVariable id, not validated (library: 'No job <id>' → 400)",
+          "contentType": "application/json",
+          "cache": "POST → no cache"
+        },
+        "x-screen": ["src/app/(app)/business-jobs-explorer/[id]/page.tsx:50 → ChangeRequest.tsx:22"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Job id; no format check.", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobReopenRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "reopen/route.ts:12 (lifecycle.mjs:117)", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobReopenResult" } } } },
+          "400": {
+            "description": "Person check, or any error thrown by reopenJob (reopen/route.ts:10,13).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "src/lib/server/who.ts:16" },
+              "reason": { "value": { "error": "Say what has to change and why (at least 10 characters)." }, "x-source": "lrep/lib/lifecycle.mjs:99" },
+              "missing": { "value": { "error": "No job JOB-999" }, "x-source": "lrep/lib/lifecycle.mjs:101" },
+              "notBuilt": { "value": { "error": "JOB-001 is specified: a change request reopens work that was built (in progress, implemented or verified). Edit the spec instead." }, "x-source": "lrep/lib/lifecycle.mjs:105" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/jobs/{id}/sections": {
+      "post": {
+        "operationId": "jobSectionEdit",
+        "tags": ["Jobs"],
+        "summary": "Edit one section of a job doc (update, add or delete); frontmatter and the measured block are never touched.",
+        "description": "Order: guard → workspace → person (400) → body → op check (400) → saveJobSection(ws, id, Number(mtimeMs), edit): StaleEditError when |file mtime − mtimeMs| > 1 (→ 409; a missing or non-numeric mtimeMs gives NaN and therefore always 409); editSections keeps the required sections 'Behavior today', 'Acceptance criteria', 'Tests', 'Design'; then a history event {type:'edit', what:'epic section <op>', target:id, detail: heading or null, by}. Other errors → 400.",
+        "x-source": [
+          "src/app/api/jobs/[id]/sections/route.ts:8-21",
+          "src/app/api/jobs/[id]/sections/route.ts:11 (person → 400)",
+          "src/app/api/jobs/[id]/sections/route.ts:13-18 (op and edit coercion)",
+          "src/app/api/jobs/[id]/sections/route.ts:19 (save, history, response)",
+          "src/app/api/jobs/[id]/sections/route.ts:20 (StaleEditError → 409, else 400)",
+          "src/lib/server/jobdoc.ts:10 (REQUIRED_SECTIONS)",
+          "src/lib/server/jobdoc.ts:69-82 (SectionEdit, saveJobSection)",
+          "lrep/lib/history.mjs:39-44 (recordHistory)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.JobsController#editSection",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400 before the body.",
+          "pathVariables": "@PathVariable id, not validated ('No job <id>' → 400)",
+          "contentType": "application/json",
+          "cache": "POST → no cache",
+          "notes": "mtimeMs compares with the file's mtime in milliseconds as a JSON number with fraction (Node statSync().mtimeMs); Java must expose the same value (e.g. FileTime to fractional ms) in JobDoc.mtimeMs and use the same tolerance of 1."
+        },
+        "x-screen": ["src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:53 (edit; mtimeMs from the loaded doc)"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Job id; no format check.", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobSectionEdit" } } }
+        },
+        "responses": {
+          "200": { "description": "The full job doc after the write (jobdoc.ts:81), same shape as GET /api/jobs/{id}.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobDoc" } } } },
+          "400": {
+            "description": "Person, op, or any non-stale error (sections/route.ts:11,18,20).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "src/lib/server/who.ts:16" },
+              "op": { "value": { "error": "op must be update, add or delete" }, "x-source": "sections/route.ts:18" },
+              "missing": { "value": { "error": "No job JOB-999" }, "x-source": "src/lib/server/jobdoc.ts:16" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or StaleEditError (sections/route.ts:20; jobdoc.ts:77).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "stale": { "value": { "error": "This job changed on disk since you opened it (an agent run or another editor). Reload to see the latest version; your text is still in the editor." }, "x-source": "src/lib/server/jobdoc.ts:77" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/jobs/{id}/status": {
+      "post": {
+        "operationId": "jobSetStatus",
+        "tags": ["Jobs"],
+        "summary": "Move a job to another status; the readiness checks in setJobStatus decide whether it may.",
+        "description": "Order: guard → workspace → person (400) → body → setJobStatus(ws, id, String(status ?? ''), by, from only when a string) → if a piece plan exists, writeMenuManifest → loadJobDoc. ConflictError (status changed since the page loaded) → 409; every other error → 400. For implemented / verified the history event records git commit, branch and uncommitted state (runs git rev-parse HEAD, rev-parse --abbrev-ref HEAD, status --porcelain).",
+        "x-source": [
+          "src/app/api/jobs/[id]/status/route.ts:9-17",
+          "src/app/api/jobs/[id]/status/route.ts:12 (person → 400)",
+          "src/app/api/jobs/[id]/status/route.ts:15 (setJobStatus, writeMenuManifest, loadJobDoc)",
+          "src/app/api/jobs/[id]/status/route.ts:16 (ConflictError → 409, else 400)",
+          "lrep/lib/workspace.mjs:21 (JOB_STATUSES)",
+          "lrep/lib/workspace.mjs:672-676 (git facts)",
+          "lrep/lib/workspace.mjs:684-696 (jobStatusProblems)",
+          "lrep/lib/workspace.mjs:700-720 (setJobStatus)",
+          "lrep/lib/pieces.mjs:28 (readPieces)",
+          "lrep/lib/pieces.mjs:247 (writeMenuManifest)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.decide.JobsController#setStatus",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400 before the body.",
+          "pathVariables": "@PathVariable id, not validated ('No job <id>' → 400)",
+          "contentType": "application/json",
+          "cache": "POST → no cache"
+        },
+        "x-screen": ["src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:56 (body status, from = current status)"],
+        "x-open-question": ["Q-W3-MANIFEST: the file writeMenuManifest writes (lrep/lib/pieces.mjs:247) was not traced line by line in the analysis (legacy-analysis 5 open item 6); it is a side effect, not part of the response."],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Job id; no format check.", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobStatusRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "The full job doc after the change (status/route.ts:15).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobDoc" } } } },
+          "400": {
+            "description": "Person, or any non-conflict error (status/route.ts:12,16): bad status, no job, out of scope, readiness problems from jobStatusProblems.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "src/lib/server/who.ts:16" },
+              "status": { "value": { "error": "status must be one of discovered, specified, in_progress, implemented, verified" }, "x-source": "lrep/lib/workspace.mjs:701" },
+              "missing": { "value": { "error": "No job JOB-999" }, "x-source": "lrep/lib/workspace.mjs:703" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or ConflictError (status/route.ts:16; workspace.mjs:704).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "changed": { "value": { "error": "JOB-001 changed from specified to in_progress (by <name>) since you opened it. Reload and look again." }, "x-source": "lrep/lib/workspace.mjs:704" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "x-source": "NextResponse.json({ error }) in every route of this file"
+      },
+      "Ok": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean", "const": true } },
+        "x-source": "src/app/api/decisions/[id]/reopen/route.ts:13"
+      },
+      "RunStarted": {
+        "type": "object",
+        "required": ["runId"],
+        "properties": { "runId": { "type": "string" } },
+        "x-source": "src/app/api/decisions/[id]/advise/route.ts:28; src/app/api/jobs/[id]/ask/route.ts:35"
+      },
+      "RunExisting": {
+        "type": "object",
+        "required": ["runId", "existing"],
+        "properties": { "runId": { "type": "string", "description": "Id of the run already going (e.run.id)." }, "existing": { "type": "boolean", "const": true } },
+        "x-source": "src/app/api/decisions/[id]/advise/route.ts:30"
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": ["running", "succeeded", "failed", "cancelled", "interrupted", "idle", "ended"],
+        "x-source": "src/lib/server/runs.ts:48"
+      },
+      "AdvisorRun": {
+        "type": "object",
+        "required": ["id", "status", "prompt", "startedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/RunStatus" },
+          "prompt": { "type": ["string", "null"] },
+          "startedAt": { "type": "string", "description": "ISO timestamp string as stored in the run meta." }
+        },
+        "x-source": "src/app/api/decisions/[id]/advise/route.ts:15; src/lib/server/runs.ts:50-61"
+      },
+      "AdvisorThreads": {
+        "type": "object",
+        "required": ["threads", "agentsEnabled"],
+        "properties": {
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["root", "runs"],
+              "properties": {
+                "root": { "type": "string", "description": "Id of the thread's first run." },
+                "runs": { "type": "array", "items": { "$ref": "#/components/schemas/AdvisorRun" }, "description": "Oldest first; includes the root run." }
+              }
+            }
+          },
+          "agentsEnabled": { "type": "boolean" }
+        },
+        "x-source": "src/app/api/decisions/[id]/advise/route.ts:15; src/lib/server/decision-advice.ts:6-15"
+      },
+      "AdviseAsk": {
+        "type": "object",
+        "properties": {
+          "question": { "description": "Non-string → ''. Collapsed whitespace, trimmed, max 2000 chars (decision-advice.ts:19). Required (non-empty) only with parentId.", "type": ["string", "number", "boolean", "null", "object", "array"] },
+          "parentId": { "description": "Run id inside an existing thread about this decision; non-string → null (advise/route.ts:27).", "type": ["string", "null"] }
+        },
+        "x-source": "src/app/api/decisions/[id]/advise/route.ts:27"
+      },
+      "DeferRequest": {
+        "type": "object",
+        "properties": {
+          "reason": { "description": "String(reason ?? '').trim(); fewer than 10 chars → 400; stored whitespace-collapsed, max 500.", "type": ["string", "number", "null"] },
+          "expect": { "description": "Status the person saw; passed only when a string; mismatch → 409 ConflictError.", "type": "string" },
+          "consulted": { "description": "Advisor run ids; non-array → []; only succeeded advisor runs of this decision kept, dedup, max 20.", "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "src/app/api/decisions/[id]/defer/route.ts:13,20; src/lib/server/decision-advice.ts:32-36"
+      },
+      "DeferResult": {
+        "type": "object",
+        "required": ["ok", "id", "deferredBy"],
+        "properties": { "ok": { "type": "boolean", "const": true }, "id": { "type": "string" }, "deferredBy": { "type": "string" } },
+        "x-source": "src/app/api/decisions/[id]/defer/route.ts:21"
+      },
+      "DecisionReopenRequest": {
+        "type": "object",
+        "properties": {
+          "why": { "description": "String(why ?? ''); trimmed length < 10 → 400 (decisionassist.mjs:97); stored whitespace-collapsed, max 300.", "type": ["string", "number", "null"] }
+        },
+        "x-source": "src/app/api/decisions/[id]/reopen/route.ts:13"
+      },
+      "ResolveRequest": {
+        "type": "object",
+        "properties": {
+          "summary": { "description": "String(summary ?? '').trim(); fewer than 10 chars → 400; ignored when accept is 'suggestion'; stored whitespace-collapsed, max 500.", "type": ["string", "number", "null"] },
+          "accept": { "description": "Exactly 'suggestion' to record the suggested answer (suggestionSummary); any other value ignored.", "type": "string" },
+          "understood": { "description": "Must be the boolean true, else 400.", "type": ["boolean", "string", "number", "null"] },
+          "expect": { "description": "Status the person saw; passed only when a string; mismatch → 409 ConflictError.", "type": "string" },
+          "consulted": { "description": "As in DeferRequest.", "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "src/app/api/decisions/[id]/resolve/route.ts:16-30"
+      },
+      "ResolveResult": {
+        "type": "object",
+        "required": ["ok", "id", "resolvedBy"],
+        "properties": { "ok": { "type": "boolean", "const": true }, "id": { "type": "string" }, "resolvedBy": { "type": "string" } },
+        "x-source": "src/app/api/decisions/[id]/resolve/route.ts:31"
+      },
+      "SuggestedAnswer": {
+        "type": "object",
+        "required": ["option", "text", "why", "from"],
+        "properties": {
+          "option": { "type": ["integer", "null"] },
+          "text": { "type": "string" },
+          "why": { "type": "string" },
+          "from": { "type": "string", "enum": ["agent", "rule"] }
+        },
+        "x-source": "lrep/lib/decisionassist.d.mts:6; lrep/lib/decisionassist.mjs:56-74"
+      },
+      "UpcomingDecision": {
+        "type": "object",
+        "required": ["id", "title", "blocking", "category", "file", "piece", "now", "options", "suggestion", "waits"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "blocking": { "type": "boolean" },
+          "category": { "type": "string", "description": "Frontmatter category, default 'business'." },
+          "file": { "type": "string", "description": "Workspace-relative path of the decision file." },
+          "piece": { "type": ["string", "null"] },
+          "now": { "type": "boolean" },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "suggestion": { "oneOf": [{ "$ref": "#/components/schemas/SuggestedAnswer" }, { "type": "null" }] },
+          "waits": { "type": "array", "items": { "type": "string" }, "description": "Job ids that wait on this decision." }
+        },
+        "x-source": "lrep/lib/upcoming.d.mts:2; lrep/lib/upcoming.mjs:24-28"
+      },
+      "UpcomingList": {
+        "type": "object",
+        "required": ["decisions"],
+        "properties": { "decisions": { "type": "array", "items": { "$ref": "#/components/schemas/UpcomingDecision" } } },
+        "x-source": "src/app/api/decisions/upcoming/route.ts:11"
+      },
+      "JobData": {
+        "type": "object",
+        "description": "The job file's frontmatter as parsed; keys beyond these (e.g. status_by, status_at) pass through unchanged.",
+        "required": ["id", "title", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "string", "enum": ["discovered", "specified", "in_progress", "implemented", "verified"] },
+          "source": { "type": ["string", "null"] },
+          "domain": { "type": ["string", "null"] },
+          "owner": { "type": ["string", "null"] },
+          "reviewer": { "type": ["string", "null"] },
+          "routes": { "type": "array", "items": { "type": "string" } },
+          "tables": { "type": "array", "items": { "type": "string" } },
+          "decisions": { "type": "array", "items": { "type": "string" } },
+          "tests": { "type": "array", "items": { "type": "string" } },
+          "group": { "type": "string" }
+        },
+        "additionalProperties": true,
+        "x-source": "lrep/lib/types.d.ts:8-13; lrep/lib/workspace.mjs:21"
+      },
+      "Section": {
+        "type": "object",
+        "required": ["id", "kind", "heading", "text", "locked", "required"],
+        "properties": {
+          "id": { "type": "string", "description": "'preamble', 'text-<n>', 'measured', or the heading slug (with -2, -3 for repeats)." },
+          "kind": { "type": "string", "enum": ["preamble", "measured", "section"] },
+          "heading": { "type": ["string", "null"] },
+          "text": { "type": "string" },
+          "locked": { "type": "boolean" },
+          "required": { "type": "boolean", "description": "Heading is one of Behavior today, Acceptance criteria, Tests, Design." }
+        },
+        "x-source": "lrep/lib/sections.mjs:6,20-28; src/lib/server/jobdoc.ts:10,60"
+      },
+      "RuleResult": {
+        "type": "object",
+        "required": ["text", "errors", "warnings"],
+        "properties": {
+          "text": { "type": "string" },
+          "errors": { "type": "array", "items": { "type": "string" } },
+          "warnings": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "lrep/lib/evidence.mjs:80-86"
+      },
+      "Evidence": {
+        "type": "object",
+        "required": ["rules", "citations", "behaviorWritten", "acceptanceWritten", "reqIds", "errors", "warnings", "ruleResults"],
+        "properties": {
+          "rules": { "type": "integer" },
+          "citations": { "type": "integer" },
+          "behaviorWritten": { "type": "boolean" },
+          "acceptanceWritten": { "type": "boolean" },
+          "reqIds": { "type": "array", "items": { "type": "string" } },
+          "errors": { "type": "array", "items": { "type": "string" } },
+          "warnings": { "type": "array", "items": { "type": "string" } },
+          "ruleResults": { "type": "array", "items": { "$ref": "#/components/schemas/RuleResult" } }
+        },
+        "x-source": "lrep/lib/evidence.mjs:47,126; lrep/lib/workspace.d.mts:35"
+      },
+      "CodeSnippet": {
+        "type": "object",
+        "required": ["rule", "ref", "file", "from", "to", "lines"],
+        "properties": {
+          "rule": { "type": "integer", "description": "1-based rule number in Behavior today." },
+          "ref": { "type": "string", "description": "The citation as written, e.g. path/file.ext:12-14." },
+          "file": { "type": "string" },
+          "from": { "type": "integer" },
+          "to": { "type": "integer" },
+          "lines": { "type": "array", "items": { "type": "object", "required": ["n", "text", "cited"], "properties": { "n": { "type": "integer" }, "text": { "type": "string", "description": "Cut to 400 chars." }, "cited": { "type": "boolean" } } } }
+        },
+        "x-source": "src/lib/server/jobdoc.ts:20,43"
+      },
+      "JobDoc": {
+        "type": "object",
+        "required": ["data", "errors", "file", "mtimeMs", "sections", "evidence", "decisions", "code", "screens", "readiness"],
+        "properties": {
+          "data": { "$ref": "#/components/schemas/JobData" },
+          "errors": { "type": "array", "items": { "type": "string" }, "description": "Frontmatter validation errors of the job file." },
+          "file": { "type": "string", "description": "Workspace-relative path (path.relative)." },
+          "mtimeMs": { "type": "number", "description": "File mtime in ms (may have a fraction); the concurrency token for /sections." },
+          "sections": { "type": "array", "items": { "$ref": "#/components/schemas/Section" } },
+          "evidence": { "$ref": "#/components/schemas/Evidence" },
+          "decisions": { "type": "array", "items": { "type": "object", "required": ["id", "title", "status"], "properties": { "id": { "type": "string" }, "title": { "type": "string", "description": "'(missing)' when the decision file is absent." }, "status": { "type": "string", "description": "Decision status, or 'unknown' when absent." } } } },
+          "code": { "type": "array", "items": { "$ref": "#/components/schemas/CodeSnippet" } },
+          "screens": { "type": "array", "items": { "type": "string" }, "description": "Screens of the job's confirmed group ([] when no group)." },
+          "readiness": { "type": "array", "items": { "type": "string" }, "description": "'<DEC-id> is still open: a person records or defers it' lines, then specProblems." }
+        },
+        "x-source": "src/lib/server/jobdoc.ts:50-67"
+      },
+      "JobAskRequest": {
+        "type": "object",
+        "properties": {
+          "instruction": { "description": "String(instruction ?? '').trim().slice(0, 4000); empty → 400.", "type": ["string", "number", "null"] },
+          "section": { "description": "Optional section id; when truthy it must name an unlocked section, else 400.", "type": ["string", "null"] }
+        },
+        "x-source": "src/app/api/jobs/[id]/ask/route.ts:17-22"
+      },
+      "JobCheckRequest": {
+        "type": "object",
+        "properties": {
+          "text": { "description": "Behavior today rules as typed; String(text ?? '').slice(0, 200000).", "type": ["string", "number", "null"] }
+        },
+        "x-source": "src/app/api/jobs/[id]/check/route.ts:12"
+      },
+      "JobCheckResult": {
+        "type": "object",
+        "required": ["ruleResults", "citations", "code"],
+        "properties": {
+          "ruleResults": { "type": "array", "items": { "$ref": "#/components/schemas/RuleResult" } },
+          "citations": { "type": "integer", "description": "Number of citations found." },
+          "code": { "type": "array", "items": { "$ref": "#/components/schemas/CodeSnippet" } }
+        },
+        "x-source": "src/app/api/jobs/[id]/check/route.ts:14; lrep/lib/evidence.mjs:126"
+      },
+      "JobReopenRequest": {
+        "type": "object",
+        "properties": {
+          "reason": { "description": "String(reason ?? '').slice(0, 1000); whitespace-collapsed and trimmed by the library; < 10 chars → 400.", "type": ["string", "number", "null"] }
+        },
+        "x-source": "src/app/api/jobs/[id]/reopen/route.ts:12; lrep/lib/lifecycle.mjs:98-99"
+      },
+      "JobReopenResult": {
+        "type": "object",
+        "required": ["id", "from", "to"],
+        "properties": {
+          "id": { "type": "string" },
+          "from": { "type": "string", "enum": ["in_progress", "implemented", "verified"] },
+          "to": { "type": "string", "const": "specified" }
+        },
+        "x-source": "lrep/lib/lifecycle.mjs:117"
+      },
+      "JobSectionEdit": {
+        "type": "object",
+        "required": ["op"],
+        "properties": {
+          "op": { "type": "string", "enum": ["update", "add", "delete"], "description": "Anything else → 400." },
+          "mtimeMs": { "description": "Number(mtimeMs) compared with the file mtime (tolerance 1); missing → NaN → 409.", "type": ["number", "string", "null"] },
+          "id": { "description": "update / delete: section id, String(id ?? '').", "type": "string" },
+          "text": { "description": "update / add: String(text ?? '').slice(0, 200000).", "type": "string" },
+          "heading": { "description": "update: optional (null/undefined → unchanged); add: String(heading ?? '').", "type": ["string", "null"] },
+          "after": { "description": "add: section id to insert after, or null.", "type": ["string", "null"] }
+        },
+        "x-source": "src/app/api/jobs/[id]/sections/route.ts:13-19; src/lib/server/jobdoc.ts:69-72"
+      },
+      "JobStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": { "description": "String(status ?? ''); must be one of JOB_STATUSES else 400.", "type": "string", "enum": ["discovered", "specified", "in_progress", "implemented", "verified"] },
+          "from": { "description": "Status the person saw; passed only when a string; mismatch → 409.", "type": "string" }
+        },
+        "x-source": "src/app/api/jobs/[id]/status/route.ts:15; lrep/lib/workspace.mjs:21,701,704"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      },
+      "InvalidDecisionId": {
+        "description": "The path id does not match ^DEC-\\d{3,}$.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "invalid id" } } },
+        "x-source": "src/app/api/decisions/[id]/advise/route.ts:14"
+      },
+      "NotFoundShort": {
+        "description": "The decision does not exist (checked in the route before the name check).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "not found" } } },
+        "x-source": "src/app/api/decisions/[id]/defer/route.ts:17; src/app/api/decisions/[id]/resolve/route.ts:27"
+      }
+    }
+  }
+}
