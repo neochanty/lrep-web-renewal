@@ -238,7 +238,7 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 #### CR-001 — The legacy baseline is the Worklyn copy; the PM's local legacy is newer `[OPEN — re-check on refresh]`
 
 - **PM decision (2026-12-16)**: "Use the Worklyn copy as the baseline now." The legacy baseline is the Worklyn reference project `lrep-web` **as it is**: **77** `src/app/api/**/route.ts` files and **37** `src/app/**/page.tsx` files.
-- **Baseline**: date, counts and SHA-256 in [EGRESS-20261216-01 §5](../security/EGRESS-20261216-01.md), the state file `legacy_baseline`, and RISK-019. Check on 2026-12-16: all **65** MVP route files of PROPOSAL appendix C (with `protect`) are present; of the 13 later routes, 12 are present and `build` is absent.
+- **Baseline**: 2026-12-16, 665 files, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8`; full record in [EGRESS-20261216-01 §5](../security/EGRESS-20261216-01.md), the state file `legacy_baseline`, and RISK-019. Check on 2026-12-16: all **65** MVP route files of PROPOSAL appendix C (with `protect`) are present; of the 13 later routes, 12 are present and `build` is absent.
 - **The 3 known differences** — `D:\Real Projects COOCON\irep-web\lrep-web` (78 routes, 39 pages) is newer:
 
   | # | File (in the local legacy, not in the baseline) | What it is | Effect on this phase |

@@ -66,7 +66,7 @@ backlog:
 legacy_baseline:
   date: 2026-12-16
   source: "Worklyn reference project lrep-web (main)"
-  sha256: "BASELINE_HASH"
+  sha256: "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8"
   method: "sha256 over the LC_ALL=C path-sorted lines '<sha256(content)>  <relative path>' of every file; .git, node_modules, .next excluded"
   files: 665
   route_files: 77               # src/app/api/**/route.ts — 65 MVP (all present) + 12 later; api/build absent
