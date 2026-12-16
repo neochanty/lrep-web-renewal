@@ -250,6 +250,29 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Re-check rule**: when the Worklyn reference is refreshed, (1) recompute the baseline hash with the method in EGRESS-20261216-01 §5 and list every differing file; (2) re-check the 3 items above, the Legacy coverage screen design first; (3) any other difference is a new change request for the PM (CQ3); (4) re-stamp contracts and parity tables with the new hash only after the PM accepts the change.
 - **Acceptance**: the **Legacy coverage** screen design carries a CR-001 note, and the PM accepts it only after that re-check. All other screens and contracts proceed on the baseline.
 - **Closes**: Q-REFERENCE-STALE (the stale copy is now the chosen baseline, not a blocker).
+- **Re-check note (2026-12-16, legacy analysis)**: the analysis found evidence that the 3 differences come from how the Worklyn copy was made, not from a newer legacy. See Q-BASELINE-FILTER below and [legacy-analysis §10](../features/lrep-web-renewal/mapping/legacy-analysis.md).
+
+#### Q-BASELINE-FILTER — the Worklyn copy is missing every folder named `build`, `bin` or `coverage` `[OPEN — PM]` · `CQ3`
+
+- **Raised by**: Architect, task "Full legacy analysis of the reference (77 routes, 37 pages)", 2026-12-16. Details: [legacy-analysis §10](../features/lrep-web-renewal/mapping/legacy-analysis.md).
+- **Finding**: the baseline has no folder named `build`, `bin`, `dist`, `out`, `target` or `coverage` anywhere. Its own test imports the missing build route (`src/app/api/__tests__/screens-legacy.routes.test.ts:29`), so that route existed at the baseline commit. CR-001 items 1–3 are therefore most likely copy losses, not newer legacy work (item 3, `coverage`, stays "probable": no test proves it).
+- **Two new differences** (CR-001's re-check rule makes them a change request for the PM):
+  - **D4** `lrep/bin/` (the CLI entry `lrep/bin/lrep.mjs`; `package.json:22`, `src/lib/server/tool.ts:14`): high impact. Every route that runs `lrep` spawns it. The analysis rebuilt 41 subcommands from callers (10 inferred).
+  - **D5** `src/components/build/` (`NextStep`, `GateSteps`; `src/app/(app)/renewal-start/page.tsx:6`, `src/app/(app)/ci-cd-pipelines/page.tsx:2`): medium impact. The API calls of the NextStep widget on the MVP "12 start questions" screen cannot be read.
+- **Options**: (A) refresh the Worklyn reference with a copy that keeps these folders, then run the CR-001 re-check (new hash; D4, D5 and CR-001 items 1–3 should resolve together); (B) keep this baseline and raise **CR-002** for D4 and D5, with `x-open-question` on every contract and screen that depends on them.
+- **Until answered**: contracts and screens proceed on the current baseline, and anything that depends on D4 or D5 carries an open question.
+
+#### Q-MVP-CALLS-LATER — MVP screens call 3 later routes `[OPEN — PM]` · `CQ3`
+
+- **Raised by**: Architect, legacy analysis, 2026-12-16 ([legacy-analysis §9.5](../features/lrep-web-renewal/mapping/legacy-analysis.md)).
+- **Finding**: `GET`/`POST /api/preview` is called from Menu groups & scope and from the Epic detail page (`ComparePopup.tsx:90-91,98`). `POST /api/pieces` and `POST /api/pieces/accept` are called from Gates & signatures (`PiecesPanel.tsx:42,45,83`). All three routes are **later** (PROPOSAL appendix C, REQ-F-LATER-003).
+- **Options**: (A) the MVP screen designs show these controls hidden or disabled, and the routes stay later (no contract); (B) move `preview`, `pieces` and `pieces/accept` to MVP (68 MVP routes; contracts and parity added).
+- **Until answered**: the screen specs show the control with a note, and the contracts leave the three routes out.
+
+#### Q-EPIC-MAP — REQUIREMENTS-SPEC §5.1 and DEV-PLAN §5 assign 4 route areas to different Epics `[OPEN — PM, optional]`
+
+- **Finding**: `fs`/`files` (E-03 vs JOB-008), `team` (E-01 vs JOB-002), `reviews` (E-04 vs JOB-007) and `harness` (E-05/E-06 vs JOB-006). Same 65 routes; only the Epic label differs. The analysis and the contracts follow DEV-PLAN §5, with Files in JOB-008 ([legacy-analysis §9.2](../features/lrep-web-renewal/mapping/legacy-analysis.md)).
+- **Ask**: align REQUIREMENTS-SPEC §5.1 at its next revision. This does not block contracts.
 
 ## Closed — contract and screen access (2026-12-16)
 
