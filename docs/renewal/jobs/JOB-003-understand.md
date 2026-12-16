@@ -12,7 +12,7 @@ decisions: []
 tests: [TC-001-01, TC-001-03, TC-001-05]
 ---
 
-> Epic for the menu group **2 Processing · Understand** (REQUIREMENTS-SPEC §5.1, E-03). Screens: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Routes: 부록 C "Legacy" (5), "Groups and scope" (2), "Files" (2), "Security" (2) + `protect` (AMB-001). Legacy read through the masked copy only.
+> Epic for the menu group **2 Processing · Understand** (REQUIREMENTS-SPEC §5.1, E-03). Screens: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Routes: 10 route files — Appendix C "Legacy" (5), "Groups and scope" (2) and "Security" (3, including `protect`, AMB-001). The "Files" routes (`fs`, `files`) are not part of this Epic; they belong to Platform (JOB-008). Legacy read through the masked copy only.
 
 ## Behavior today
 
@@ -35,11 +35,11 @@ tests: [TC-001-01, TC-001-03, TC-001-05]
 
 ## Tests
 
-- TC-001-01, TC-001-03 (agent run refused before the masked copy exists), TC-001-05 (parity of the 12 routes).
+- TC-001-01, TC-001-03 (agent run refused before the masked copy exists), TC-001-05 (parity of the 10 route files).
 
 ## Design
 
-- Pages: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Contracts: 12 routes (skill 03 / G2).
+- Pages: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Contract: `understand` (W2), 10 route files; the operation count is taken from the masked copy when the contract is written (skill 03 / G2).
 
 ## Not carried over
 

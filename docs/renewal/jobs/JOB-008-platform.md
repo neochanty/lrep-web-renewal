@@ -12,7 +12,7 @@ decisions: []
 tests: [TC-001-02, TC-001-05, TC-002-04]
 ---
 
-> Cross-cutting Epic **Platform** (REQUIREMENTS-SPEC §5.1, E-08): the Spring Boot backend behind all 65 MVP routes, the lrep CLI bridge, local interfaces and the non-functional requirements. Legacy read through the masked copy only.
+> Cross-cutting Epic **Platform** (REQUIREMENTS-SPEC §5.1, E-08): the Spring Boot backend behind all 65 MVP routes, the lrep CLI bridge, local interfaces and the non-functional requirements. It also owns the `platform` menu-group routes: 6 route files — Appendix C "Files" (`fs`, `files`) and "Settings and machine" (`settings`, `models`, `health`, `agents`). Legacy read through the masked copy only.
 
 ## Behavior today
 
@@ -46,7 +46,7 @@ tests: [TC-001-02, TC-001-05, TC-002-04]
 
 ## Design
 
-- Spring Boot 3 / Java 21 backend, React 19 + Vite frontend served on 127.0.0.1 (ADR-001 at skill 03).
+- Spring Boot 3 / Java 21 backend, React 19 + Vite frontend served on 127.0.0.1 (ADR-001 at skill 03). Contract: `platform` (W2), 6 route files including Files (`fs`, `files`); the operation count is taken from the masked copy when the contract is written.
 
 ## Not carried over
 
