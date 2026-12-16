@@ -21,7 +21,7 @@ REQ-F-JOB-001,F,JOB,One Epic per in-scope menu group with REQ-IDs,BR-048; lrep/l
 REQ-F-JOB-002,F,JOB,Tech Lead accepts each Epic spec before G1,BR-048; README.md:32; lrep/lib/signoff.mjs:222-234,UC-001; UC-002,Must,test,E-04 Decide & specify
 REQ-F-COV-001,F,COV,Legacy coverage gates G1 and G2,BR-055; README.md:34,UC-001; UC-002,Must,test,E-04 Decide & specify
 REQ-F-SCREEN-001,F,SCREEN,Screen designs drawn from legacy and accepted,BR-009; README.md:35,UC-002,Must,test,E-05 Design
-REQ-F-CONTRACT-001,F,CONTRACT,One API contract per in-scope route,BR-009; BR-016; README.md:34,UC-002,Must,test,E-05 Design
+REQ-F-CONTRACT-001,F,CONTRACT,One API contract per in-scope route; 0 differences in the legacy-vs-contract check,BR-009; BR-016; KPI 3; README.md:34,UC-002,Must,test,E-05 Design
 REQ-F-PLAN-001,F,PLAN,Stack & plans: ADR-001 / DEV-PLAN / TEST-PLAN,BR-009; BR-049,UC-002,Must,review,E-05 Design
 REQ-F-ARCH-001,F,ARCH,Target architecture page,BR-012; workspace-adapter.ts:188,UC-002,Must,test,E-05 Design
 REQ-F-GATE-001,F,GATE,G1 by PM; G2 by PM + Architect,BR-048; BR-049; lrep/lib/signoff.mjs:29-30,UC-001; UC-002,Must,test,E-05 Design
@@ -32,20 +32,22 @@ REQ-F-RUN-001,F,RUN,Claude Code CLI runs with per-run budget,BR-020; src/lib/ser
 REQ-F-RUN-002,F,RUN,Agent console and Runs monitor with spend,BR-012; BR-039; README.md:11,UC-001; UC-002,Must,test,E-07 Agents & runs
 REQ-F-RUN-003,F,RUN,Every run has a review,BR-012; README.md:32,UC-001; UC-002,Must,test,E-07 Agents & runs
 REQ-F-RUN-004,F,RUN,Append-only run ledger / history / blocked,BR-030; docs/OPERATING_MODEL.md:176;184;188-189,UC-001; UC-002,Must,test,E-07 Agents & runs
-REQ-F-API-001,F,API,65 MVP routes as Spring Boot controllers with contract and parity,BR-016; BR-046; AMB-001,UC-001; UC-002,Must,test,E-08 Platform
+REQ-F-API-001,F,API,65 MVP routes (of 78) as Spring Boot controllers with contract and parity,BR-016; BR-046; AMB-001; AMB-004,UC-001; UC-002,Must,test,E-08 Platform
 REQ-F-API-002,F,API,Backend calls lrep CLI as local process,BR-024; README.md:28,UC-001; UC-002,Must,test,E-08 Platform
 REQ-F-API-003,F,API,Workspace shared through git,BR-021; README.md:31,UC-001,Must,test,E-08 Platform
 REQ-F-API-004,F,API,Chromium via playwright-core,BR-023; lrep/lib/screencompare.mjs:503-519,UC-002,Must,test,E-08 Platform
 REQ-F-LATER-001,F,LATER,Scenario 3 build / parity / release to G3,BR-010; BR-050; lrep/lib/signoff.mjs:31,UC-003,Won't,review,later
 REQ-F-LATER-002,F,LATER,7 later screens,BR-013,UC-003,Won't,review,later
-REQ-F-LATER-003,F,LATER,12 later routes incl. autopilot,BR-017; AMB-001,UC-003,Won't,review,later
+REQ-F-LATER-003,F,LATER,12 of the 13 later routes incl. autopilot,BR-017; AMB-001,UC-003,Won't,review,later
 REQ-F-LATER-004,F,LATER,Team chat webhook and parity HTTP,BR-025; lrep/lib/digest.mjs:60-66; lrep/lib/parity.mjs:223,UC-003,Won't,review,later
+REQ-F-LATER-005,F,LATER,build route (13th later route),AMB-004; RISK-019,UC-003,Won't,review,later
 REQ-NF-PERF-001,NF,PERF,API P95 < 1 s,BR-026; questions-log A1,UC-001; UC-002,Must,measure,E-08 Platform
 REQ-NF-PERF-002,NF,PERF,Page load P95 < 2 s,BR-026; questions-log A1,UC-001; UC-002,Must,measure,E-08 Platform
 REQ-NF-SEC-001,NF,SEC,127.0.0.1 only; loopback Host; same-origin JSON writes,BR-032; docs/OPERATING_MODEL.md:161,UC-001; UC-002,Must,test,E-08 Platform
 REQ-NF-SEC-002,NF,SEC,Guardrails kept 1:1,BR-035; docs/OPERATING_MODEL.md:151-162,UC-001; UC-002,Must,test,E-08 Platform
 REQ-NF-SEC-003,NF,SEC,Secrets/PII masked; outputs re-scanned before gate and commit,BR-037; lrep/lib/sensitive.mjs:7-17,UC-001; UC-002,Must,test,E-08 Platform
-REQ-NF-SEC-004,NF,SEC,Security profile standard (13 items; CVSS >= 7 block),BR-034,UC-001; UC-002,Must,review,E-08 Platform
+REQ-NF-SEC-004,NF,SEC,Security profile standard (13 items; CVSS >= 7 block; sensitive_data team-identity),BR-034; AMB-008,UC-001; UC-002,Must,review,E-08 Platform
+REQ-NF-SEC-005,NF,SEC,Limited team identity PII handled per ADR-002,AMB-008; ADR-002; lrep/lib/identity.mjs:37;66; lrep/lib/piececommit.mjs:37,UC-001; UC-002,Must,test,E-08 Platform
 REQ-NF-AVAIL-001,NF,AVAIL,Availability: not applicable (local tool),BR-029; questions-log A4,UC-001,Must,review,E-08 Platform
 REQ-NF-SCALE-001,NF,SCALE,~5000-file analysis <= 10 min with progress,BR-027; questions-log A2,UC-001,Must,measure,E-08 Platform
 REQ-NF-USE-001,NF,USE,First workspace <= 15 min via ONBOARDING,BR-028; questions-log A3,UC-001,Must,review,E-08 Platform
@@ -53,15 +55,15 @@ REQ-NF-COMPAT-001,NF,COMPAT,Windows 11 + macOS 14+; Chrome/Edge; JDK 21; Node >=
 REQ-NF-OPS-001,NF,OPS,Git backup pushed at least daily,BR-030; questions-log A5,UC-001,Must,review,E-08 Platform
 REQ-NF-OPS-002,NF,OPS,Run logs kept in git for project life,BR-030; questions-log A5,UC-001,Must,review,E-08 Platform
 REQ-NF-OPS-AUDIT-001,NF,OPS,Legal audit-log retention: not applicable,BR-030; skill 02 §7,UC-001,Must,review,E-08 Platform
-REQ-C-PRIO-001,C,PRIO,lrep-web wins structure/features; coach governs process,BR-002; questions-log C1,UC-001; UC-002,Must,review,E-08 Platform
-REQ-C-STRUCT-001,C,STRUCT,lrep-web folder structure; only docs/requirements added,BR-003; BR-004; questions-log C1,UC-001,Must,review,E-06 Standard check
+REQ-C-PRIO-001,C,PRIO,lrep-web wins product behaviour; coach governs process and repo document structure,BR-002; questions-log C1; AMB-006,UC-001; UC-002,Must,review,E-08 Platform
+REQ-C-STRUCT-001,C,STRUCT,Repo documents follow §5.3.1 under docs/features/lrep-web-renewal,BR-003; BR-004; questions-log C1; AMB-006,UC-001,Must,review,E-06 Standard check
 REQ-C-KIT-001,C,KIT,Agent kit copy kept (approved exception),BR-005; questions-log C2,UC-001,Must,test,E-02 Starting
 REQ-C-START-001,C,START,12-question screen kept,BR-015; questions-log C3,UC-001,Must,test,E-03 Understand
 REQ-C-GATE-001,C,GATE,G1 = scope + Epics with REQ-IDs,BR-048; questions-log C4; lrep/lib/signoff.mjs:29; lrep/lib/harness.mjs:108,UC-001,Must,review,E-05 Design
-REQ-C-ROUTE-001,C,ROUTE,Keep/drop only for 65 MVP routes; rest later,BR-016; BR-017; questions-log C5; AMB-001,UC-002,Must,review,E-08 Platform
+REQ-C-ROUTE-001,C,ROUTE,Keep/drop only for 65 MVP routes; 13 later,BR-016; BR-017; questions-log C5; AMB-001; AMB-004,UC-002,Must,review,E-08 Platform
 REQ-C-HUMAN-001,C,HUMAN,Human-only actions stay human-only,BR-007; docs/OPERATING_MODEL.md:145,UC-001; UC-002,Must,test,E-04 Decide & specify
 REQ-C-EGRESS-001,C,EGRESS,AI egress approval before G1; AI reads masked copy only,BR-036; docs/security/EGRESS-20261214-01.md,UC-001,Must,review,E-08 Platform
-REQ-C-TECH-001,C,TECH,Preferred stack Spring Boot 3 + React 19; no Next.js; no DB,BR-046; BR-047,UC-002,Should,review,E-08 Platform
+REQ-C-TECH-001,C,TECH,Stack Spring Boot 3.5 + React 19 (ADR-001); no Next.js; no DB,BR-046; BR-047; ADR-001,UC-002,Should,review,E-08 Platform
 REQ-C-COST-001,C,COST,USD 5 per run; no monthly cap,BR-031; BR-039; src/lib/server/config.ts:12,UC-001; UC-002,Must,test,E-07 Agents & runs
 REQ-C-OPS-001,C,OPS,Legacy lrep-web runs until G3,BR-041,UC-002,Must,review,E-08 Platform
 REQ-C-SCHED-001,C,SCHED,G2 target 2027-01-25,BR-038,UC-002,Must,review,E-08 Platform
