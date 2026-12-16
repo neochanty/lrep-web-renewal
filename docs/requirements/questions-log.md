@@ -220,7 +220,16 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 
 ## Open — contract work blocked (2026-12-16)
 
-#### Q-CONTRACT-ACCESS — agent sessions cannot read the masked legacy copy `[OPEN]`
+> **2026-12-16 — AMB-009 (S1 exception, PM Neo Chanthy, signed as PM and InfoSec; samePerson WARN)**: agents may read the original `lrep-web` through the Worklyn reference project, citing file:line only and never copying flagged or secret-looking values; gitleaks (L1) stays on. Per the PM, this **closes Q-CONTRACT-ACCESS and Q-SCREEN-ACCESS** below. The work is still blocked by **Q-REFERENCE-STALE**.
+
+#### Q-REFERENCE-STALE — the Worklyn reference copy of lrep-web is out of date `[OPEN]`
+
+- **Raised by**: Frontend Developer agent, task "Screen designs 1–11" (2026-12-16, after AMB-009). The W3 contracts task found the same thing the same day.
+- **Check** (file search in the Worklyn reference project, read-only): `src/app/api/**/route.ts` = **77** (current legacy: 78); `src/app/api/build/route.ts` **missing**; `src/app/**/page.tsx` = **37** (current legacy: 39), so `(app)/build` and `(app)/coverage` are missing.
+- **Effect**: the brief says to stop on a stale copy. 0 of 65 MVP route files contracted, no `design/contracts/` folder exists, so no screen API call can be matched to a contract operation. 0 of 21 screens drafted.
+- **Needed from the PM**: (1) refresh the lrep-web reference project in Worklyn so it matches `D:\Real Projects COOCON\irep-web\lrep-web` (78 routes, 39 pages); (2) re-run the contract tasks (W2, W3), then the screen tasks (1–11, 12–21); (3) the location question in Q-SCREEN-ACCESS item (3) still stands.
+
+#### Q-CONTRACT-ACCESS — agent sessions cannot read the masked legacy copy `[CLOSED 2026-12-16 by AMB-009]`
 
 - **Raised by**: Architect agent, task "W3 contracts" (the same block stopped W2).
 - **Problem**: every contract operation needs `x-source` as a masked-copy file:line, and every parity table needs `sourceSig` from `lrep-web-scan/.lrep/protect.json`. Worklyn agent sessions can open only the worktree and the reference folder. The reference folder is the **unmasked** `lrep-web`, which EGRESS rule S1 forbids reading. Opening `lrep-web-scan/.lrep/legacy-safe/` is refused.
@@ -228,7 +237,7 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Options for the PM**: (A) attach `lrep-web-scan/.lrep/legacy-safe` and `protect.json` as the Worklyn reference project in place of `lrep-web` (recommended); (B) copy the masked tree into a read-only folder in the renewal repo, after an EGRESS check that `verify.clean` is true; (C) give a written S1 exception to read `lrep-web` (not recommended).
 - **Also open**: where the contracts go.
 
-#### Q-SCREEN-ACCESS — screen designs 1–11 blocked; the masked copy does not exist `[OPEN]`
+#### Q-SCREEN-ACCESS — screen designs 1–11 blocked; the masked copy does not exist `[CLOSED 2026-12-16 by AMB-009; location item (3) still open]`
 
 - **Raised by**: Frontend Developer agent, task "Screen designs 1–11 of 21" (2026-12-16).
 - **New finding**: `D:\Real Projects COOCON\irep-web\` contains only `lrep-web`, `lrep-web-renewal` and `lrep-web-master.zip`. There is **no `lrep-web-scan` folder**, so there is no `.lrep/legacy-safe/` and no `protect.json`. Option A of Q-CONTRACT-ACCESS therefore needs a step first: someone must run `lrep protect` on the legacy so the masked copy exists and `verify.clean` is true.
