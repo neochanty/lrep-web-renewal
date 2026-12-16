@@ -91,6 +91,7 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/requirements/questions-log.md](docs/requirements/questions-log.md) — open questions log
 - [docs/gates/G1-2026-12-14.md](docs/gates/G1-2026-12-14.md) — G1 record (signed 2026-12-14)
 - [docs/design/adr/ADR-001-tech-stack.md](docs/design/adr/ADR-001-tech-stack.md) — ADR-001 target stack (skill 03; G2)
+- [docs/design/adr/ADR-002-security.md](docs/design/adr/ADR-002-security.md) — ADR-002 security, limited team-identity PII (skill 03; Proposed, final at G2)
 - [docs/design/DEV-PLAN.md](docs/design/DEV-PLAN.md) — 개발계획서 (skill 03; G2)
 - [docs/design/TEST-PLAN.md](docs/design/TEST-PLAN.md) — 테스트계획서 (skill 03; G2)
 - [docs/design/architecture-overview.md](docs/design/architecture-overview.md) — architecture overview (living)
