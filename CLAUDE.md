@@ -98,6 +98,7 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/design/threat-model.md](docs/design/threat-model.md) — threat model, STRIDE + attack surface
 - [docs/design/risk-register.md](docs/design/risk-register.md) — risk register RISK-001..018 (living)
 - [docs/design/sprint-1-tasks.md](docs/design/sprint-1-tasks.md) — sprint 1 task list (after G2)
+- [docs/design/screens/README.md](docs/design/screens/README.md) — index of the 21 MVP screen designs (status, acceptance pending PM)
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)
 - [README.md](README.md)
 - [ONBOARDING.md](ONBOARDING.md)
