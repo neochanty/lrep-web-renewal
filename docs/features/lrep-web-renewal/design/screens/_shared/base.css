@@ -1,0 +1,51 @@
+/*
+ * Base styles shared by every screen mock (design only, no app code).
+ * Source: lrep-web src/styles/globals.css:15-81 (base + components layers), re-expressed in plain CSS
+ * so the mocks work with the Tailwind Play CDN and no build step.
+ * Icon font: the legacy ships a local subset "LREP Icons" (globals.css:7-13, public/fonts/lrep-icons.woff2)
+ * built from Material Symbols Outlined; the mocks load Material Symbols Outlined from Google Fonts instead.
+ * The ligature names are the same IconName values the legacy uses (src/components/ui/icon-names.ts).
+ */
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font: var(--type-body-md);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  margin: 0;
+}
+.font-mono, .tabular { font-feature-settings: var(--font-numeric-features); }
+:focus-visible { outline: 2px solid var(--color-action); outline-offset: 2px; border-radius: var(--radius-sm); }
+code { font-family: var(--font-mono); }
+
+.icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal; font-style: normal; line-height: 1;
+  display: inline-block; flex-shrink: 0; white-space: nowrap;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  -webkit-font-smoothing: antialiased; user-select: none;
+  /* reserve the glyph box so text does not jump while the font loads */
+  width: 1em; overflow: hidden;
+}
+.icon[data-filled='true'] { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-skeleton-from) 25%, var(--color-skeleton-to) 50%, var(--color-skeleton-from) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius);
+}
+.restricted-hatch {
+  background-color: var(--color-canvas);
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--color-surface-strong) 6px 7px);
+}
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0;
+}
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes live-ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+
+/* Mock-only: the state switcher bar. It is not part of the designed screen. */
+.mock-bar { font: var(--type-label-md); }
+[data-state][hidden] { display: none !important; }

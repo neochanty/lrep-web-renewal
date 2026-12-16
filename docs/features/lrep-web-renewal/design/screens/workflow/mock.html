@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="start-here" data-states="loaded,running,form-open,action-error,empty,loading,error,no-workspace">
+<main id="main">
+
+<!-- ===== Loaded / running / form states: src/app/(app)/start-here/page.tsx:99-173 ===== -->
+<div class="mx-auto max-w-5xl p-margin" data-state="loaded running form-open action-error empty">
+  <p class="text-label-sm uppercase text-text-muted">Overview</p>
+  <h1 class="mt-xs text-headline-xl text-text">Workflow</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">Three phases, in order. Every step is read from the workspace and this machine, so this page always shows where you are; everything is done here with buttons.</p>
+
+  <!-- Phase cards: page.tsx:107-126 -->
+  <ol class="mt-lg grid gap-sm md:grid-cols-3" aria-label="Phases">
+    <li>
+      <a href="#starting" class="block h-full rounded-lg border border-brand bg-surface p-md shadow-sm hover:bg-surface-muted">
+        <div class="flex items-center gap-sm">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-label-md font-bold text-text-inverse" aria-hidden="true">1</span>
+          <span class="text-headline-sm text-text">Starting</span>
+          <span class="ml-auto font-mono text-mono-sm text-text-muted">10/11</span>
+        </div>
+        <p class="mt-xs text-body-sm text-text-secondary">Set up this machine, the workspace and the team: every step is a button here.</p>
+        <div role="progressbar" aria-label="Starting progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="91" aria-valuetext="91%" class="mt-sm flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-action" style="width:91%"></div></div>
+        <p class="mt-xs text-label-sm uppercase text-text-muted">now</p>
+      </a>
+    </li>
+    <li>
+      <a href="#processing" class="block h-full rounded-lg border border-brand bg-surface p-md shadow-sm hover:bg-surface-muted">
+        <div class="flex items-center gap-sm">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-label-md font-bold text-text-inverse" aria-hidden="true">2</span>
+          <span class="text-headline-sm text-text">Processing</span>
+          <span class="ml-auto font-mono text-mono-sm text-text-muted">4/13</span>
+        </div>
+        <p class="mt-xs text-body-sm text-text-secondary">The development work: understand the legacy, decide and specify, design, build.</p>
+        <div role="progressbar" aria-label="Processing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="31" aria-valuetext="31%" class="mt-sm flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-action" style="width:31%"></div></div>
+        <p class="mt-xs text-label-sm uppercase text-text-muted">now</p>
+      </a>
+    </li>
+    <li>
+      <a href="#final" class="block h-full rounded-lg border border-border bg-surface p-md hover:bg-surface-muted">
+        <div class="flex items-center gap-sm">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full border border-border-strong text-label-md font-bold text-text-muted" aria-hidden="true">3</span>
+          <span class="text-headline-sm text-text">Final</span>
+          <span class="ml-auto font-mono text-mono-sm text-text-muted">0/6</span>
+        </div>
+        <p class="mt-xs text-body-sm text-text-secondary">The delivery with its proof: verified, tested, audited, signed, released, in the shared repository.</p>
+        <div role="progressbar" aria-label="Final progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%" class="mt-sm flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-action" style="width:0%"></div></div>
+        <p class="mt-xs text-label-sm uppercase text-text-muted">after the phase before</p>
+      </a>
+    </li>
+  </ol>
+
+  <!-- Totals + LiveChips: page.tsx:127-130; LiveChips.tsx:16-31 -->
+  <div class="mt-sm flex flex-wrap items-center gap-md text-body-sm text-text-secondary">
+    <span class="tabular">14 of 30 steps done</span>
+    <span data-state="running">Running now:
+      <span class="inline-flex flex-wrap items-center gap-xs">
+        <a href="/runs/r-0412" title="Open the live run" class="inline-flex items-center gap-1 rounded border border-transparent bg-action px-1.5 py-0.5 text-label-md text-text-inverse hover:opacity-90"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-current" aria-hidden="true"></span>Writing the spec JOB-003 · 4m · Sample Lead</a>
+        <a href="/team" title="A teammate's run, from the team run log after your last pull; the transcript is on their machine" class="inline-flex items-center gap-1 rounded border border-dashed border-action bg-surface px-1.5 py-0.5 text-label-md text-action-hover hover:opacity-90"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-current" aria-hidden="true"></span>Building JOB-002 · 12m · Sample Dev on host-b</a>
+      </span>
+    </span>
+  </div>
+
+  <!-- Setup-left warning: page.tsx:132-136 -->
+  <p role="status" class="mt-md rounded border border-warning-border bg-warning-surface px-sm py-xs text-body-sm text-warning-text" data-state="running">
+    Starting has 1 setup step left (Shared repository (the team's central copy)). The work goes on meanwhile; finish them in <a href="#starting" class="underline">1. Starting</a>.
+  </p>
+
+  <!-- Next step card: page.tsx:137-146 (not shown when there is no next step) -->
+  <section class="mt-lg rounded-lg border border-border border-l-4 border-l-brand bg-surface p-lg" aria-labelledby="next-title" data-state="loaded running form-open action-error">
+    <p class="text-label-sm uppercase text-brand">Processing · your next step · Tech Lead · PM</p>
+    <h2 id="next-title" class="mt-xs text-headline-md text-text">Confirm the menu groups</h2>
+    <p class="mt-xs text-body-md text-text-secondary">Each confirmed group becomes one Epic; nothing is specified before a person confirms the groups.</p>
+    <ol class="mt-sm list-decimal space-y-0.5 pl-6 text-body-md text-text">
+      <li>Open Menu groups &amp; scope.</li>
+      <li>Check each group's screens and rename or merge where needed.</li>
+      <li>Press Confirm groups.</li>
+    </ol>
+    <p class="mt-xs font-mono text-mono-sm text-text">6 groups · 41 screens · 0 confirmed</p>
+    <div class="mt-md">
+      <a href="/menu-groups" class="inline-flex h-control-compact items-center justify-center gap-1.5 whitespace-nowrap rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span>Menu groups &amp; scope</span><span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+    </div>
+  </section>
+
+  <!-- Phase sections: page.tsx:148-160; Steps :39-78; StartAction.tsx -->
+  <section id="starting" class="mt-xl scroll-mt-20" aria-labelledby="h-starting">
+    <details open class="group">
+      <summary class="flex cursor-pointer list-none items-center gap-sm">
+        <span class="icon text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+        <h2 id="h-starting" class="text-headline-md text-text">1. Starting</h2>
+        <span class="inline-flex shrink-0 items-center whitespace-nowrap rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">now · 10/11</span>
+      </summary>
+      <div class="mt-sm rounded-lg border border-border bg-surface p-md">
+        <ol class="mt-sm divide-y divide-border">
+          <!-- profile (done; still shows Change): StartAction.tsx:27,32-39 -->
+          <li class="flex flex-wrap items-start gap-md py-sm">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success text-label-md text-text-inverse" aria-hidden="true"><span class="icon text-[16px]">check</span></span>
+            <div class="min-w-[16rem] flex-1">
+              <div class="flex flex-wrap items-center gap-xs">
+                <a href="/settings" class="text-body-md font-semibold text-text hover:underline">Your name and e-mail</a>
+                <span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">done</span>
+                <span class="text-body-sm text-text-muted">· You</span>
+              </div>
+              <p class="mt-0.5 text-body-sm text-text-secondary">Your name goes on signatures, reviews and runs; your e-mail on your commits.</p>
+              <p class="mt-0.5 font-mono text-mono-sm text-text">Sample Lead &lt;lead@example.test&gt;</p>
+            </div>
+            <div class="shrink-0 self-center">
+              <span class="flex flex-col items-end gap-0.5">
+                <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text" data-state="loaded running action-error empty"><span class="icon text-[16px]" aria-hidden="true">edit</span>Change</button>
+                <!-- Inline form (open): StartAction.tsx:34-38 -->
+                <form class="flex flex-wrap items-center gap-xs" data-state="form-open" onsubmit="return false">
+                  <input class="h-control-compact max-w-full rounded border border-border-strong bg-surface px-2 text-body-sm" value="Sample Lead" placeholder="Your name" maxlength="80" aria-label="Your name" required>
+                  <input class="h-control-compact max-w-full rounded border border-border-strong bg-surface px-2 text-body-sm" type="email" value="lead@example.test" placeholder="name@example.test" maxlength="120" aria-label="Your e-mail" required>
+                  <button type="submit" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Save</button>
+                </form>
+              </span>
+            </div>
+          </li>
+          <!-- remote (to do): StartAction.tsx:47-54 -->
+          <li class="flex flex-wrap items-start gap-md rounded bg-action-tint/40 px-xs py-sm">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-label-md text-text-inverse" aria-hidden="true">8</span>
+            <div class="min-w-[16rem] flex-1">
+              <div class="flex flex-wrap items-center gap-xs">
+                <a href="/team" class="text-body-md font-semibold text-text hover:underline">Shared repository (the team's central copy)</a>
+                <span class="inline-flex items-center rounded border border-brand bg-brand px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-inverse">do this now</span>
+                <span class="text-body-sm text-text-muted">· Team Lead once; each developer clones it</span>
+              </div>
+              <p class="mt-0.5 text-body-sm text-text-secondary">The team shares specs, decisions and signatures through one central repository.</p>
+              <details open class="mt-xs text-body-sm">
+                <summary class="cursor-pointer text-action">How</summary>
+                <ol class="mt-0.5 list-decimal space-y-0.5 pl-6 text-text"><li>Create an empty repository on your git server.</li><li>Press Connect and paste its address.</li></ol>
+              </details>
+            </div>
+            <div class="shrink-0 self-center">
+              <span class="flex flex-col items-end gap-0.5">
+                <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container" data-state="loaded running form-open empty"><span class="icon text-[16px]" aria-hidden="true">hub</span>Connect</button>
+                <form class="flex flex-wrap items-center gap-xs" data-state="action-error" onsubmit="return false">
+                  <input class="h-control-compact w-[22rem] max-w-full rounded border border-border-strong bg-surface px-2 text-body-sm" value="git@git.example.test:team/renewal.git" placeholder="git@git.example.test:team/repo.git" aria-label="Shared repository address" required>
+                  <button type="submit" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Connect</button>
+                </form>
+                <span role="alert" class="max-w-[24rem] whitespace-pre-wrap text-body-sm text-danger-text" data-state="action-error">Not a git address: use https://… or git@host:path.</span>
+              </span>
+            </div>
+          </li>
+          <!-- analyze (running): StartAction.tsx:28 -->
+          <li class="flex flex-wrap items-start gap-md py-sm">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-strong text-label-md text-text-secondary" aria-hidden="true">11</span>
+            <div class="min-w-[16rem] flex-1">
+              <div class="flex flex-wrap items-center gap-xs">
+                <a href="/menu-groups" class="text-body-md font-semibold text-text hover:underline">Legacy analyzed</a>
+                <span class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">running</span>
+                <span class="text-body-sm text-text-muted">· Tech Lead</span>
+              </div>
+              <p class="mt-0.5 text-body-sm text-text-secondary">LREP reads the legacy and proposes menu groups, routes and call chains.</p>
+            </div>
+            <div class="shrink-0 self-center"><a href="/runs/r-0410" class="text-body-sm text-action hover:underline">Running — open its output →</a></div>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <section id="processing" class="mt-xl scroll-mt-20" aria-labelledby="h-processing">
+    <details open class="group">
+      <summary class="flex cursor-pointer list-none items-center gap-sm">
+        <span class="icon text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+        <h2 id="h-processing" class="text-headline-md text-text">2. Processing</h2>
+        <span class="inline-flex shrink-0 items-center whitespace-nowrap rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">now · 4/13</span>
+      </summary>
+      <div class="mt-sm rounded-lg border border-border bg-surface p-md">
+        <ol class="mt-sm divide-y divide-border">
+          <li aria-hidden="true" class="pb-0.5 pt-md text-label-sm font-semibold uppercase tracking-wide text-text-muted">Understand · 3/4</li>
+          <li class="flex flex-wrap items-start gap-md rounded bg-action-tint/40 px-xs py-sm">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-label-md text-text-inverse" aria-hidden="true">4</span>
+            <div class="min-w-[16rem] flex-1">
+              <div class="flex flex-wrap items-center gap-xs">
+                <a href="/menu-groups" class="text-body-md font-semibold text-text hover:underline">Confirm the menu groups</a>
+                <span class="inline-flex items-center rounded border border-brand bg-brand px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-inverse">do this now</span>
+                <span class="text-body-sm text-text-muted">· Tech Lead · PM</span>
+              </div>
+              <p class="mt-0.5 text-body-sm text-text-secondary">Each confirmed group becomes one Epic.</p>
+              <ul class="mt-0.5 list-disc pl-5 text-body-sm text-warning-text"><li>2 screens are in no group.</li></ul>
+            </div>
+            <div class="shrink-0 self-center"><a href="/menu-groups" class="text-body-sm text-action hover:underline">Menu groups &amp; scope →</a></div>
+          </li>
+          <li aria-hidden="true" class="pb-0.5 pt-md text-label-sm font-semibold uppercase tracking-wide text-text-muted">Decide &amp; specify · 0/3</li>
+          <li class="flex flex-wrap items-start gap-md py-sm">
+            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-strong text-label-md text-text-secondary" aria-hidden="true">5</span>
+            <div class="min-w-[16rem] flex-1">
+              <div class="flex flex-wrap items-center gap-xs">
+                <a href="/unknowns-and-decisions" class="text-body-md font-semibold text-text hover:underline">Owner decisions answered</a>
+                <span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">waits</span>
+                <span class="text-body-sm text-text-muted">· Owner</span>
+              </div>
+              <p class="mt-0.5 text-body-sm text-text-secondary">Questions only the business owner can answer.</p>
+              <p class="mt-0.5 text-body-sm text-text-muted">Waits for: Confirm the menu groups</p>
+            </div>
+            <div class="shrink-0 self-center"><a href="/unknowns-and-decisions" class="text-body-sm text-action hover:underline">Owner decisions →</a></div>
+          </li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <section id="final" class="mt-xl scroll-mt-20" aria-labelledby="h-final">
+    <details class="group">
+      <summary class="flex cursor-pointer list-none flex-wrap items-center gap-sm">
+        <span class="icon text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+        <h2 id="h-final" class="text-headline-md text-text">3. Final</h2>
+        <span class="inline-flex shrink-0 items-center whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">later · 0/6</span>
+        <a href="/delivery" class="ml-auto text-body-sm text-action hover:underline">Delivery &amp; proof →</a>
+      </summary>
+      <div class="mt-sm rounded-lg border border-border bg-surface p-md"><p class="text-body-sm text-text-secondary">(Final steps: same row layout; the reason line is prefixed "Proof:".)</p></div>
+    </details>
+  </section>
+
+  <!-- Glossary: page.tsx:161-171 -->
+  <details class="group mt-xl rounded-lg border border-border bg-surface p-md">
+    <summary class="flex cursor-pointer list-none items-center gap-sm">
+      <span class="icon text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+      <h2 class="text-headline-md text-text">Words used in LREP</h2>
+    </summary>
+    <dl class="mt-sm grid gap-x-md gap-y-sm text-body-sm sm:grid-cols-[12rem_1fr]">
+      <dt class="font-semibold text-text">Epic</dt><dd class="text-text-secondary">One menu group's work in the renewal: its spec, its build and its tests.</dd>
+      <dt class="font-semibold text-text">REQ-ID</dt><dd class="text-text-secondary">The ID of one requirement in an Epic spec, used to trace it to the legacy lines, the API, the parity cases and the new code.</dd>
+      <dt class="font-semibold text-text">Owner decision</dt><dd class="text-text-secondary">A question about the legacy only the business owner can answer (keep, change or drop something); it is answered or deferred before the Scope sign-off (G1).</dd>
+      <dt class="font-semibold text-text">…</dt><dd class="text-text-secondary">(10 terms in all: page.tsx:26-37.)</dd>
+    </dl>
+  </details>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg">
+    <div class="skeleton mb-sm h-3 w-48"></div>
+    <div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div>
+  </div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">Reference: 1a2b3c4d</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: src/components/common/NoWorkspace.tsx:5-13 ===== -->
+<div class="mx-auto max-w-2xl p-margin" data-state="no-workspace">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

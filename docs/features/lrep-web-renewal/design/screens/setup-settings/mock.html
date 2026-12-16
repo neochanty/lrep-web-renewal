@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="settings" data-states="loaded,no-workspace,env-locked,saving,loading,error">
+<main id="main">
+
+<!-- Route skeleton: src/app/(app)/loading.tsx:4-20 -->
+<div data-state="loading" aria-busy="true" aria-label="Loading dashboard">
+  <div class="border-b border-border bg-surface px-lg py-lg">
+    <div class="skeleton mb-sm h-3 w-48"></div>
+    <div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div>
+  </div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- Route error: src/app/(app)/error.tsx:5-14 -->
+<div data-state="error" class="p-margin">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span> This page couldn’t load</div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- Page: src/app/(app)/settings/page.tsx:31-92 -->
+<div data-state="loaded no-workspace env-locked saving" class="space-y-lg p-margin">
+  <header>
+    <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">settings</span> Settings</h1>
+    <p class="mt-xs text-body-md text-text-secondary">The essentials come first; everything else is under Advanced.</p>
+  </header>
+
+  <section aria-labelledby="essentials-title" class="space-y-lg">
+    <h2 id="essentials-title" class="text-headline-md text-text">Essentials</h2>
+
+    <!-- SettingsForm part="essentials": src/components/setup/SettingsForm.tsx:40-85 -->
+    <section aria-labelledby="you-title" class="space-y-sm">
+      <h3 id="you-title" class="text-headline-sm text-text">You and AI agents</h3>
+      <div class="space-y-md rounded-lg border border-border bg-surface p-lg">
+        <label class="block max-w-sm">
+          <span class="text-label-md uppercase text-text-muted">Your name</span>
+          <span data-state="env-locked" class="ml-2 text-body-sm text-warning-text">set by LREP_USER for this server</span>
+          <input data-state="loaded no-workspace saving" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm text-body-md text-text" value="Sample Lead" maxlength="80">
+          <input data-state="env-locked" class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm text-body-md text-text disabled:opacity-60" value="Sample Lead" disabled>
+          <span class="mt-1 block text-body-sm text-text-muted">Recorded on decisions, deferrals and group confirmations. Empty = your git user.name.</span>
+        </label>
+        <label class="block max-w-sm">
+          <span class="text-label-md uppercase text-text-muted">Your e-mail</span>
+          <input class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm text-body-md text-text" type="email" value="lead@example.test" maxlength="120">
+          <span class="mt-1 block text-body-sm text-text-muted">For your commits (Workflow → Starting → Commit identity) and signed commits.</span>
+        </label>
+        <div>
+          <label class="flex flex-wrap items-center gap-sm">
+            <input type="checkbox" class="h-4 w-4" checked>
+            <span class="text-body-md font-semibold text-text">Allow AI agent runs from the Agent Console</span>
+          </label>
+          <p class="mt-1 text-body-sm text-text-muted">Runs Claude Code on this machine inside the open workspace. The workspace guard still blocks writes to the legacy, secrets and gate results, and every run is logged under Runs.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button data-state="loaded no-workspace env-locked" type="button" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Save</button>
+          <span data-state="loaded" role="status" class="text-body-sm text-success">Saved.</span>
+          <button data-state="saving" type="button" disabled class="inline-flex h-control-compact cursor-not-allowed items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse opacity-50">Saving…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace card: settings/page.tsx:46-53 -->
+    <section aria-labelledby="ws-title" class="space-y-sm rounded-lg border border-border bg-surface p-lg">
+      <h3 id="ws-title" class="text-headline-sm text-text">Workspace</h3>
+      <p data-state="loaded env-locked saving" class="break-all font-mono text-mono-sm text-text">/home/sample/work/sample-shop-renewal</p>
+      <p data-state="no-workspace" class="font-mono text-mono-sm text-text">none open</p>
+      <p data-state="env-locked" class="text-body-sm text-warning-text">Fixed by LREP_WORKSPACE for this server. Restart without it to switch workspaces here.</p>
+      <a data-state="loaded no-workspace saving" href="/setup" class="inline-flex h-control-compact items-center gap-1 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Switch, open or start another <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+
+      <!-- Essentials HealthList (trust, tool, format, app-build): page.tsx:18,30,52; src/components/setup/HealthList.tsx:36-54 -->
+      <div data-state="loaded env-locked saving" class="pt-xs">
+        <ul class="divide-y divide-border">
+          <li class="flex flex-wrap items-start gap-sm py-3">
+            <span class="icon mt-0.5 text-[18px] text-action" role="img" aria-label="To do">pending</span>
+            <div class="min-w-0 flex-1 basis-56">
+              <a href="/settings" class="text-body-sm font-semibold text-text hover:underline">Claude Code may work here</a>
+              <p class="break-words font-mono text-mono-sm text-text-muted">Claude Code has not been told to trust this workspace yet; until then agent runs stop on every action. One click answers it.</p>
+            </div>
+            <span class="flex shrink-0 flex-col items-end gap-0.5">
+              <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">check</span>Trust this workspace</button>
+            </span>
+          </li>
+          <li class="flex flex-wrap items-start gap-sm py-3">
+            <span class="icon mt-0.5 text-[18px] text-warning-text" role="img" aria-label="Check">warning</span>
+            <div class="min-w-0 flex-1 basis-56">
+              <a href="/settings" class="text-body-sm font-semibold text-text hover:underline">LREP in the workspace</a>
+              <p class="break-words font-mono text-mono-sm text-text-muted">Older than this app (2 files differ: lib/start.mjs, lib/gates.mjs). Agents and hooks use this copy.</p>
+            </div>
+            <span class="flex shrink-0 flex-col items-end gap-0.5">
+              <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Update</button>
+              <span role="alert" class="max-w-[16rem] text-body-sm text-danger">Sample error: the update could not finish.</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </section>
+
+  <!-- Advanced: settings/page.tsx:56-91 (closed by default in the legacy; open here to show its content) -->
+  <details class="group" open>
+    <summary class="flex cursor-pointer list-none flex-wrap items-center gap-sm">
+      <span class="icon text-[18px] transition-transform group-open:rotate-180" aria-hidden="true">expand_more</span>
+      <h2 class="text-headline-md text-text">Advanced</h2>
+      <span class="text-body-sm text-text-muted">Claude Code sign-in and budget, model per step, parallel builds, all setup checks</span>
+    </summary>
+    <div class="mt-md space-y-lg">
+
+      <!-- SettingsForm part="advanced": SettingsForm.tsx:59-83 -->
+      <section aria-labelledby="agents-adv-title" class="space-y-sm">
+        <h3 id="agents-adv-title" class="text-headline-sm text-text">Claude Code</h3>
+        <div class="space-y-md rounded-lg border border-border bg-surface p-lg">
+          <fieldset>
+            <legend class="text-label-md uppercase text-text-muted">Claude Code sign-in</legend>
+            <label class="mt-xs flex items-start gap-sm">
+              <input type="radio" name="claudeAuth" class="mt-1" checked>
+              <span><span class="text-body-md font-semibold text-text">Claude subscription (claude.ai login)</span><span class="block text-body-sm text-text-muted">Runs use the account Claude Code is logged in with. API-key and gateway variables of this server are not passed to it.</span></span>
+            </label>
+            <label class="mt-xs flex items-start gap-sm">
+              <input type="radio" name="claudeAuth" class="mt-1">
+              <span><span class="text-body-md font-semibold text-text">API key or gateway from the environment</span><span class="block text-body-sm text-text-muted">No ANTHROPIC_* variables are set in this server, so this behaves like the subscription login.</span></span>
+            </label>
+          </fieldset>
+          <div class="grid gap-md md:grid-cols-2">
+            <label class="block">
+              <span class="text-label-md uppercase text-text-muted">Claude Code command</span>
+              <input class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm font-mono text-body-md text-text" placeholder="claude" spellcheck="false" value="">
+            </label>
+            <label class="block">
+              <span class="text-label-md uppercase text-text-muted">Budget per agent run (USD)</span>
+              <span data-state="env-locked" class="ml-2 text-body-sm text-warning-text">set by LREP_RUN_BUDGET_USD for this server</span>
+              <input class="mt-xs h-control-standard w-full rounded border border-border bg-surface px-sm text-body-md text-text" inputmode="decimal" placeholder="5" value="5">
+            </label>
+          </div>
+          <div class="flex items-center gap-sm">
+            <button type="button" disabled class="inline-flex h-control-compact cursor-not-allowed items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse opacity-50">Save</button>
+          </div>
+        </div>
+        <p class="break-all font-mono text-mono-sm text-text-muted">Saved in ~/.lrep/settings.json</p>
+      </section>
+
+      <!-- ModelTable (workspace only): settings/page.tsx:69-74; src/components/setup/ModelTable.tsx:20-55 -->
+      <section data-state="loaded env-locked saving" id="models" aria-labelledby="models-title" class="space-y-sm">
+        <h3 id="models-title" class="text-headline-sm text-text">Model per agent step</h3>
+        <div class="rounded-lg border border-border bg-surface p-lg">
+          <p class="max-w-3xl text-body-sm text-text-secondary">Each step runs on the model the Harness Process Standard gives its kind of work: advanced (Opus) for analysis, architecture, review and security; standard (Sonnet) for porting, screens, contracts and tests; light (Haiku) for recording and assembling. Every agent run LREP starts uses this table. It is kept in <code class="font-mono text-mono-sm">.lrep/models.json</code>, shared with the team through git. These are the Harness Standard’s models.</p>
+          <div role="status" class="mt-sm rounded border border-warning-border bg-warning-surface p-sm text-body-sm text-warning-text">
+            <p>Claude Code on this machine could not run: opus. Steps set to it run on the account default; the run was started again automatically.</p>
+            <button type="button" class="mt-xs inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try these models again</button>
+          </div>
+          <div class="mt-sm overflow-x-auto" tabindex="0" role="region" aria-label="Model per agent step table">
+            <table class="w-full min-w-[40rem] text-body-sm">
+              <thead><tr class="border-b border-border text-left text-label-sm uppercase text-text-muted"><th scope="col" class="py-1.5 pr-sm">Step</th><th scope="col" class="py-1.5 pr-sm">Model</th><th scope="col" class="py-1.5 pr-sm">Effort</th><th scope="col" class="py-1.5">Why · Harness Standard</th></tr></thead>
+              <tbody>
+                <tr class="border-b border-border">
+                  <th scope="row" class="py-1.5 pr-sm text-left font-normal text-text">Next step (/next)</th>
+                  <td class="py-1.5 pr-sm"><select aria-label="Model for Next step (/next)" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option selected>haiku</option><option>sonnet</option><option>opus</option><option>account default</option><option>exact name…</option></select></td>
+                  <td class="py-1.5 pr-sm"><select aria-label="Effort for Next step (/next)" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option selected>low</option><option>medium</option><option>high</option><option>default</option></select></td>
+                  <td class="py-1.5 text-text-muted">reads the status and starts one step<span class="block text-label-sm">§4.3 light model</span></td>
+                </tr>
+                <tr class="border-b border-border">
+                  <th scope="row" class="py-1.5 pr-sm text-left font-normal text-text">Explain the legacy</th>
+                  <td class="py-1.5 pr-sm"><div class="flex flex-wrap items-center gap-xs"><select aria-label="Model for Explain the legacy" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option>haiku</option><option>sonnet</option><option selected>opus</option><option>account default</option><option>exact name…</option></select><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">not available here</span></div></td>
+                  <td class="py-1.5 pr-sm"><select aria-label="Effort for Explain the legacy" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option>low</option><option>medium</option><option selected>high</option><option>default</option></select></td>
+                  <td class="py-1.5 text-text-muted">reads code and call graphs, cites lines<span class="block text-label-sm">§4.3 static analysis = advanced</span></td>
+                </tr>
+                <tr class="border-b border-border">
+                  <th scope="row" class="py-1.5 pr-sm text-left font-normal text-text">Draw screen designs</th>
+                  <td class="py-1.5 pr-sm"><div class="flex flex-wrap items-center gap-xs"><select aria-label="Model for Draw screen designs" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option>haiku</option><option>sonnet</option><option>opus</option><option>account default</option><option selected>exact name…</option></select><input aria-label="Exact model name for Draw screen designs" placeholder="e.g. a model name" class="h-control-compact w-44 rounded border border-border-strong bg-surface px-xs font-mono text-body-sm" value="sample-model-1"></div></td>
+                  <td class="py-1.5 pr-sm"><select aria-label="Effort for Draw screen designs" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option>low</option><option selected>medium</option><option>high</option><option>default</option></select></td>
+                  <td class="py-1.5 text-text-muted">one HTML file per screen, checked by LREP<span class="block text-label-sm">frontend-developer = Sonnet</span><span class="ml-xs inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">team setting</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-sm flex flex-wrap items-center gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">save</span>Save</button>
+            <span role="status" class="text-body-sm text-success-text">Saved. New runs use it; share it with the team (Team → Share my work).</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- IsolateBuilds (workspace only): settings/page.tsx:76-81; src/components/setup/IsolateBuilds.tsx:17-35 -->
+      <section data-state="loaded env-locked saving" id="copies" aria-labelledby="copies-title" class="space-y-sm">
+        <h3 id="copies-title" class="text-headline-sm text-text">Builds side by side</h3>
+        <div class="rounded-lg border border-border bg-surface p-lg">
+          <p class="max-w-3xl text-body-sm text-text-secondary">Builds of different Epics can go side by side. A run in its own copy builds and runs its tests there, so two builds never share build folders or see each other's half-written code; when it ends, its changes come back to the workspace (merged with what changed meanwhile; a conflict is kept for a person on the run page).</p>
+          <fieldset class="mt-sm space-y-xs">
+            <legend class="sr-only">Build and test runs</legend>
+            <label class="flex items-start gap-xs text-body-sm"><input type="radio" name="isolate" class="mt-1" checked><span><span class="font-semibold text-text">When other runs are editing (recommended)</span> <span class="text-text-muted">— A build or test run that starts while another agent edits the workspace works in its own copy.</span></span></label>
+            <label class="flex items-start gap-xs text-body-sm"><input type="radio" name="isolate" class="mt-1"><span><span class="font-semibold text-text">Always</span> <span class="text-text-muted">— Every build and test run works in its own copy, even alone.</span></span></label>
+            <label class="flex items-start gap-xs text-body-sm"><input type="radio" name="isolate" class="mt-1"><span><span class="font-semibold text-text">Never</span> <span class="text-text-muted">— Builds work in the workspace itself; two builds share its build folders.</span></span></label>
+          </fieldset>
+          <p role="status" class="mt-xs text-body-sm text-success-text">Saved for this machine.</p>
+        </div>
+      </section>
+
+      <!-- Setup and progress (workspace only): settings/page.tsx:83-89 -->
+      <section data-state="loaded env-locked saving" aria-labelledby="health-title" class="rounded-lg border border-border bg-surface p-lg">
+        <h3 id="health-title" class="text-headline-sm text-text">Setup and progress · 2 of 4 done</h3>
+        <p class="mt-xs text-body-sm text-text-secondary">Every check is measured now, from the workspace files and this machine. Each links to where it is done.</p>
+        <ul class="mt-sm divide-y divide-border">
+          <li class="flex flex-wrap items-start gap-sm py-3">
+            <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Done">check_circle</span>
+            <div class="min-w-0 flex-1 basis-56"><a href="/settings" class="text-body-sm font-semibold text-text hover:underline">Workspace history</a><p class="break-words font-mono text-mono-sm text-text-muted">git · branch main</p></div>
+          </li>
+          <li class="flex flex-wrap items-start gap-sm py-3">
+            <span class="icon mt-0.5 text-[18px] text-success" role="img" aria-label="Done">check_circle</span>
+            <div class="min-w-0 flex-1 basis-56"><a href="/settings" class="text-body-sm font-semibold text-text hover:underline">Workspace format</a><p class="break-words font-mono text-mono-sm text-text-muted">format 3 is current</p></div>
+          </li>
+          <li class="flex flex-wrap items-start gap-sm py-3">
+            <span class="icon mt-0.5 text-[18px] text-action" role="img" aria-label="To do">pending</span>
+            <div class="min-w-0 flex-1 basis-56"><a href="/ci-cd-pipelines" class="text-body-sm font-semibold text-text hover:underline">Delivery gate</a><p class="break-words font-mono text-mono-sm text-text-muted">The required gates pass: install the pre-push hook so every push is checked</p></div>
+            <span class="flex shrink-0 flex-col items-end gap-0.5"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">lock</span>Install pre-push hook</button></span>
+          </li>
+          <li class="flex flex-wrap items-start gap-sm py-3">
+            <span class="icon mt-0.5 text-[18px] text-action" role="img" aria-label="Running">hourglass_top</span>
+            <div class="min-w-0 flex-1 basis-56"><div class="flex items-center gap-2"><span class="text-body-sm font-semibold text-text">Legacy analysis</span><span class="relative inline-flex h-2 w-2 rounded-full bg-action" aria-hidden="true"></span></div><p class="break-words font-mono text-mono-sm text-text-muted">lrep analyze is running</p></div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </details>
+</div>
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

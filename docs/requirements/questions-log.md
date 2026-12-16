@@ -360,6 +360,41 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Proposal**: trace them in S5 when the service layer is designed.
 - **Until answered**: noted in the operation's `x-open-question`.
 
+> **Screen designs 1–11 (2026-12-16)**: all 11 specs and mocks are drafted, acceptance pending PM ([screens index](../features/lrep-web-renewal/design/screens/README.md)). Every browser `/api` call in them matches a contract operation, except `/api/preview` (Q-MVP-CALLS-LATER). Q-W3-NEXTSTEP, Q-W3-UPCOMING-CALLER and Q-BASELINE-FILTER D5 are referenced, not changed. The two questions below are new.
+
+#### Q-SCREEN-LOAD — server-rendered screen data with no contract read operation `[OPEN — PM / Architect]` · `CQ3`
+
+- **Raised by**: Frontend Developer, task "Screen designs 1–11", 2026-12-16.
+- **Finding**: every legacy page is a server component (legacy-analysis §8). The browser never calls an API for the first view, and the 86 contract operations copy only the browser calls. The renewal is a React SPA backed by Spring (ADR-001), so each screen needs a read call for its first view. Many screens have one already: `settingsGet`, `modelsGet`, `healthGet`, `teamGet`, `myWorkGet`, `startGet`, `nextGet`, `securityGet`, `protectGet`, `securityLeadsGet`, `jobGet`, `reviewsGet` and `activityGet`. For the data below, **no contract operation returns it**. The detail is in each spec's §7 and §9.
+
+  | # | ID in the spec | Screen | Data with no read operation (baseline source) |
+  |---|----|--------|------|
+  | 1 | Q-SCREEN-WORKFLOW-1 | Workflow | journey steps and the current step (`src/app/(app)/start-here/page.tsx:88`); also the top bar's step chip (`src/app/(app)/layout.tsx:20`) |
+  | 2 | Q-SCREEN-STATUS-REPORT-1 | Status report, and the shell on every screen | dashboard data (`src/app/(app)/status/page.tsx:25`, `layout.tsx:16`): nav counts, project, blocking count, phases, metrics. The legacy has no `/api/dashboard` |
+  | 3 | Q-SCREEN-STATUS-REPORT-2 | Status report | schedule strip (`status/page.tsx:33`); only the **later** `GET /api/schedule` returns it |
+  | 4 | Q-SCREEN-MY-WORK-1 | My work | daily summary text and its cron line (`src/app/(app)/my-work/page.tsx:47-48`); `myWorkGet` returns only the items |
+  | 5 | Q-SCREEN-MY-WORK-2 (not blocking) | My work | name and roles come only from `teamGet`, which also runs git checks (4 s timeouts) and returns member e-mails (ADR-002 PII) that this page does not show |
+  | 6 | Q-SCREEN-SETTINGS-1 | Setup & settings | names of the auth variables that are present (`src/app/(app)/settings/page.tsx:26`), settings file path (`:66`), `canCopy` (`:79`), workspace path fixed by env (`:21,48`) |
+  | 7 | Q-SCREEN-TEAM-1 | Team & sharing | agent spend card (`src/app/(app)/team/page.tsx:22`, `spend()`); `teamGet` has no spend, `runsByGroup` splits by group only (see also Q-W3-COSTSUM) |
+  | 8 | Q-SCREEN-MENU-GROUPS-SCOPE-1 | Menu groups & scope | groups, inventory counts, frameworks, scope rows, work by group (`src/app/(app)/menu-groups/page.tsx:23,63,68`) |
+  | 9 | Q-SCREEN-MENU-GROUPS-SCOPE-2 | Menu groups & scope (detail) | the measurement document `mapping/analysis/measure/{id}.md` (`src/app/(app)/menu-groups/[id]/page.tsx:18,23`); `GET /api/files` does not allow that path (`src/app/api/files/route.ts:7`) |
+  | 10 | Q-SCREEN-ROUTES-CALL-CHAINS-1 | Routes & call chains | inventory view, legacy architecture, older scan result (`src/app/(app)/legacy-analysis-results/page.tsx:18-22`) |
+  | 11 | Q-SCREEN-RISKS-SECURITY-1 | Risks & security | legacy pattern risks, the latest code-rules gate, npm audit counts, groups confirmed (`src/app/(app)/security-compliance-audit/page.tsx:47-59`) |
+  | 12 | Q-SCREEN-OWNER-DECISIONS-1 | Owner decisions (list and detail) | decision list, out-of-scope decisions, one decision with its text, impact, suggested answer and answer check (`src/app/(app)/unknowns-and-decisions/page.tsx:14-36`, `[id]/page.tsx:17-37`) |
+  | 13 | Q-SCREEN-EPICS-JOBS-1 | Epics & jobs (list) | the Epic list with progress, evidence, live work and the G2 state (`src/app/(app)/business-jobs-explorer/page.tsx:31-48,76-82`); there is no `GET /api/jobs` |
+  | 14 | Q-SCREEN-EPICS-JOBS-2 | Epics & jobs (detail) | the legacy coverage banner (`business-jobs-explorer/[id]/page.tsx:30,36-40`); same root as the Legacy coverage screen (CR-001 item 3) |
+  | 15 | Q-SCREEN-EPICS-JOBS-3 | Epics & jobs (detail) | the out-of-scope message (`[id]/page.tsx:29`) and "Agent runs on this Epic" with review verdicts (`[id]/page.tsx:55-72`) |
+
+- **Options**: (A) add read-only `GET` operations for these view models (new routes with no legacy route, so they are a deliberate addition that the parity table lists as "renewal-only, no legacy route", with the response shape taken from the legacy view function); (B) extend existing GETs where they fit (e.g. items 4, 6, 15 into `myWorkGet`, `settingsGet`, `jobGet`), which changes those legacy JSON shapes; (C) serve these first views from Spring as rendered data in the page shell, with no new JSON API.
+- **Recommendation**: (A). It keeps all 86 legacy operations byte-identical and puts the additions in one visible list.
+- **Until answered**: the specs keep what the user sees exactly as in the legacy. They name the load call where one exists and mark the others "GAP: no contract operation". The contracts are unchanged. The design must have an answer before G2 is signed, because without it these screens cannot be built.
+
+#### Q-SCREEN-XSCREEN — `x-screen` lists miss a few nested callers `[OPEN — Architect, not blocking]`
+
+- **Raised by**: Frontend Developer, task "Screen designs 1–11", 2026-12-16.
+- **Finding**: the operations are correct, but some callers found by the screen specs are not named in `x-screen`. `runDiff` and `runRevert` list only `runs/[id]`, but DecisionAdvisor's RunTranscript on the Owner decisions detail page also shows DiffView (Q-SCREEN-OWNER-DECISIONS-2). `runsList`/`runsStart` cover ScreenPreview, InventoryExplorer, RoutesExplorer and SecurityLeads only through "and others" (Q-SCREEN-MENU-GROUPS-SCOPE-3).
+- **Proposal**: add these callers to `x-screen` at the next contract revision. No path, method, field or status changes.
+
 ## Closed — contract and screen access (2026-12-16)
 
 > **2026-12-16 — AMB-009 (S1 exception, PM Neo Chanthy, signed as PM and InfoSec; samePerson WARN)**: agents may read the original `lrep-web` through the Worklyn reference project, citing file:line only and never copying flagged or secret-looking values; gitleaks (L1) stays on. Per the PM, this **closes Q-CONTRACT-ACCESS and Q-SCREEN-ACCESS** below. **CR-001** makes the Worklyn copy the baseline, which closes **Q-REFERENCE-STALE**.
