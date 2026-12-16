@@ -217,3 +217,13 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Migration approval**: the PM approved the document migration to the §5.3.1 layout (AMB-006) on 2026-12-16, including `git rm` of the empty `.gitkeep`-only folders (`docs/renewal`, `docs/reports`, root `mapping/`, root `reviews/`). The same is recorded in the migration note.
 - **Profile**: `standard` confirmed; skill 08 fills the profile line of CLAUDE.md and AGENTS.md from the state file.
 - **Archiving**: decided at the end of the project.
+
+## Open — contract work blocked (2026-12-16)
+
+#### Q-CONTRACT-ACCESS — agent sessions cannot read the masked legacy copy `[OPEN]`
+
+- **Raised by**: Architect agent, task "W3 contracts" (the same block stopped W2).
+- **Problem**: every contract operation needs `x-source` as a masked-copy file:line, and every parity table needs `sourceSig` from `lrep-web-scan/.lrep/protect.json`. Worklyn agent sessions can open only the worktree and the reference folder. The reference folder is the **unmasked** `lrep-web`, which EGRESS rule S1 forbids reading. Opening `lrep-web-scan/.lrep/legacy-safe/` is refused.
+- **Effect**: 0 of 65 MVP route files contracted (W2 0/28, W3 0/37). There are no parity tables and no G2 contract evidence yet.
+- **Options for the PM**: (A) attach `lrep-web-scan/.lrep/legacy-safe` and `protect.json` as the Worklyn reference project in place of `lrep-web` (recommended); (B) copy the masked tree into a read-only folder in the renewal repo, after an EGRESS check that `verify.clean` is true; (C) give a written S1 exception to read `lrep-web` (not recommended).
+- **Also open**: where the contracts go. The brief says `design/contracts/` under `docs/features/lrep-web-renewal/` (AMB-006). That folder doesn't exist yet, and CLAUDE.md option D says the repo has no `docs/features/`. The PM should confirm one location.
