@@ -12,7 +12,7 @@ decisions: []
 tests: [TC-001-01, TC-001-03, TC-001-05]
 ---
 
-> Epic for the menu group **2 Processing · Understand** (REQUIREMENTS-SPEC §5.1, E-03). Screens: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Routes: 10 route files — Appendix C "Legacy" (5), "Groups and scope" (2) and "Security" (3, including `protect`, AMB-001). The "Files" routes (`fs`, `files`) are not part of this Epic; they belong to Platform (JOB-008). Legacy read through the masked copy only.
+> Epic for the menu group **2 Processing · Understand** (REQUIREMENTS-SPEC §5.1, E-03). Screens: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Routes: 10 route files, 14 operations — Appendix C "Legacy" (5: `legacy/asset`, `legacy/file`, `legacy/render`, `legacy/screen`, `legacy/search`), "Groups and scope" (2: `groups/confirm`, `scope`) and "Security" (3: `security`, `security/leads`, `protect`; `protect` is MVP per AMB-001). The "Files" routes (`fs` folder browser, `files` evidence download) are **not** part of this Epic: they belong to Platform (JOB-008). `legacy/file` (one legacy file's lines) is a Legacy route and stays here. During this renewal agents read the legacy lrep-web through the Worklyn reference under the S1 exception (AMB-009; file:line only), not through a masked copy; the product's own masked copy (`lrep protect`) stays a feature of this Epic.
 
 ## Behavior today
 
@@ -39,7 +39,7 @@ tests: [TC-001-01, TC-001-03, TC-001-05]
 
 ## Design
 
-- Pages: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Contract: `understand` (W2), 10 route files; the operation count is taken from the masked copy when the contract is written (skill 03 / G2).
+- Pages: Menu groups & scope, 12 start questions, Routes & call chains, Risks & security. Contract: [`design/contracts/understand.json`](../../features/lrep-web-renewal/design/contracts/understand.json) (W2): 10 route files, 14 operations (9 GET, 5 POST), checked against the legacy baseline with 0 missing and 0 extra ([parity W2](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md)); draft for G2 (skill 03).
 
 ## Not carried over
 

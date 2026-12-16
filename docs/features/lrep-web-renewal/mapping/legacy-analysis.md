@@ -190,6 +190,7 @@ The W3 numbers in DEV-PLAN are placeholders; these counts fill them.
 ## 9.5 Screen ↔ route reachability (feeds `x-screen`)
 
 - **MVP routes with no UI caller in the baseline**: `health`, `my-work`, `decisions/upcoming`. Their screens compute the same data on the server instead (`computeHealth` in `(app)/layout.tsx:19` and `settings/page.tsx`; the My work page and the Workflow page render server-side, §8). `/api/next` POST is called from `GatesBoard.tsx:49`. Contracts for these three routes carry `x-screen: none in baseline (server-rendered: <page file:line>)`. The missing `src/components/build/NextStep` (§10, D5) may call some of them; this is unknown until D5 is resolved.
+- **Update (W2 contracts, 2026-12-16)**: six more W2 GETs have no browser caller either — `settings`, `models`, `team`, `security`, `security/leads`, `protect` (their pages compute the same data on the server). See [contract-legacy-parity-w2.md §5](contract-legacy-parity-w2.md). The W3 contract task should run the same caller search on its routes.
 - **`legacy/asset`** has no direct page call: the HTML returned by `legacy/render` points at it (`lrep/lib/screenrender.mjs:96`).
 - **MVP screens that call later routes** (difference from appendix C's "later routes are behind non-MVP screens"):
   - `GET`/`POST /api/preview`: Menu groups & scope (`/menu-groups`, ScreenPreview) and the Epic detail (`/business-jobs-explorer/[id]`, `ComparePopup.tsx:90-91,98`);
