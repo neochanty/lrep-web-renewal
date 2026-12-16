@@ -20,6 +20,8 @@ Each screen has one folder, `docs/design/screens/<slug>/`, with:
 
 Details and options: Q-SCREEN-ACCESS and Q-CONTRACT-ACCESS in [questions-log](../../requirements/questions-log.md).
 
+**Update (2026-12-16, later): new blocker.** AMB-009 (the S1 exception) lets agents read the original `lrep-web` through the Worklyn reference project, and it closed both questions above. Screens 1–11 and 12–21 were re-run and stopped again, because the reference copy is **stale**: 77 route files (current legacy: 78; `api/build/route.ts` missing) and 37 `page.tsx` (current legacy: 39; `(app)/build` and `(app)/coverage` missing; this means row 12, Legacy coverage, has no source page in the copy). The brief says to stop on a stale copy. There is still no `design/contracts/` folder. **Still 0 of 21 drafted.** To unblock: refresh the reference project in Worklyn to match `D:\Real Projects COOCON\irep-web\lrep-web`, re-run the contract tasks, then the screen tasks. See **Q-REFERENCE-STALE** in the questions-log.
+
 | # | Screen | Menu section · part (REQUIREMENTS-SPEC §5.1) | Slug | REQ-IDs | Status | Acceptance |
 |---|--------|------------------------------|------|---------|--------|------------|
 | 1 | Workflow | Overview | `workflow` | REQ-F-NAV-001, REQ-F-OVW-001 | blocked | pending PM |
