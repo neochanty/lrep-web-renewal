@@ -2,7 +2,7 @@
 
 > **Purpose**: the questions log of coach v1.20 skill 02 §1 [C]: `[UNKNOWN]` / `[AMBIGUOUS]` items and the PM's answers (HARNESS-PROCESS-STANDARD §5; CQ rules in §4.8).
 > **Location**: this repository's documents follow §5.3.1 under `docs/features/lrep-web-renewal/` (AMB-006). Until the migration commit lands, this file may still sit at `docs/requirements/`; it moves to `docs/features/lrep-web-renewal/requirements/` with `git mv`.
-> **Status (2026-12-16)**: **all items are final.** A1–A5, C1–C5 and AMB-001..008 were confirmed by PM Neo Chanthy on 2026-12-16 (answer sets A–G). The PM answer sets D, E, F and G are recorded at the end. Skill 02 outputs: [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/).
+> **Status (2026-12-16)**: **all items are final.** A1–A5, C1–C5 and AMB-001..009 were confirmed by PM Neo Chanthy on 2026-12-16 (answer sets A–G). The PM answer sets D, E, F and G are recorded at the end. Skill 02 outputs: [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/).
 
 ## Pre-answered by the PM before skill 02 (2026-12-14)
 
@@ -182,6 +182,21 @@ All five were decided by the PM within decision D. They are CQ3 items, so the AI
 - State file: `security.sensitive_data: [team-identity]`; `toggle_off_reasons.pii` rewritten to match.
 - Skill 01 §6 therefore requires **ADR-002 (security)** in step 03.
 
+#### AMB-009 — How agents read the legacy (S1 exception) `[AMBIGUOUS→RESOLVED]` · `CQ3` · **FINAL (2026-12-16)**
+
+| Candidate | Content |
+|-----------|---------|
+| A | Attach the masked copy `lrep-web-scan/.lrep/legacy-safe` + `protect.json` as the Worklyn reference (needs `lrep protect` first; the folder does not exist) |
+| B | Copy the masked tree into a read-only folder in this repo after an EGRESS check |
+| **C** | **Written S1 exception: agents read the original `lrep-web` through the Worklyn reference project** |
+
+- **PM choice: C** — "Sign a written S1 exception" (PM Neo Chanthy, planning chat, 2026-12-16).
+- **Basis**: the 2026-12-14 `lrep protect` scan (EGRESS-20261214-01 §3) found only fake test values: the DB password planted in `examples/legacy-shop`, made-up values in `lrep/test`, the AWS example key, and UI placeholders.
+- **Conditions**: never copy a flagged or secret-looking value into the renewal; cite `file:line` only; gitleaks (L1) stays on; the legacy is read-only; work is tied to the legacy baseline (CR-001).
+- **Signed** as PM and InfoSec by the same person — **samePerson WARN**, risk accepted by the PM.
+- **Record**: [EGRESS-20261216-01](../security/EGRESS-20261216-01.md) (model Anthropic Claude via Claude Code; no data-residency requirement). It also discloses that the planning chat read a few original files from `D:` on 2026-12-16.
+- **Effect**: closes **Q-CONTRACT-ACCESS** and **Q-SCREEN-ACCESS**.
+
 ### Scale re-check result (skill 02 §5.9)
 
 - 66 REQs (F 41 · NF 13 · C 12), no outside service, no DB, no regulatory requirement → **scale L kept**.
@@ -218,11 +233,29 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Profile**: `standard` confirmed; skill 08 fills the profile line of CLAUDE.md and AGENTS.md from the state file.
 - **Archiving**: decided at the end of the project.
 
-## Open — contract work blocked (2026-12-16)
+## Change requests
 
-> **2026-12-16 — AMB-009 (S1 exception, PM Neo Chanthy, signed as PM and InfoSec; samePerson WARN)**: agents may read the original `lrep-web` through the Worklyn reference project, citing file:line only and never copying flagged or secret-looking values; gitleaks (L1) stays on. Per the PM, this **closes Q-CONTRACT-ACCESS and Q-SCREEN-ACCESS** below. The work is still blocked by **Q-REFERENCE-STALE**.
+#### CR-001 — The legacy baseline is the Worklyn copy; the PM's local legacy is newer `[OPEN — re-check on refresh]`
 
-#### Q-REFERENCE-STALE — the Worklyn reference copy of lrep-web is out of date `[OPEN]`
+- **PM decision (2026-12-16)**: "Use the Worklyn copy as the baseline now." The legacy baseline is the Worklyn reference project `lrep-web` **as it is**: **77** `src/app/api/**/route.ts` files and **37** `src/app/**/page.tsx` files.
+- **Baseline**: date, counts and SHA-256 in [EGRESS-20261216-01 §5](../security/EGRESS-20261216-01.md), the state file `legacy_baseline`, and RISK-019. Check on 2026-12-16: all **65** MVP route files of PROPOSAL appendix C (with `protect`) are present; of the 13 later routes, 12 are present and `build` is absent.
+- **The 3 known differences** — `D:\Real Projects COOCON\irep-web\lrep-web` (78 routes, 39 pages) is newer:
+
+  | # | File (in the local legacy, not in the baseline) | What it is | Effect on this phase |
+  |---|------|-----------|-----------|
+  | 1 | `src/app/api/build/route.ts` | Later route (AMB-004) | None — later routes are out of scope |
+  | 2 | `src/app/(app)/build/page.tsx` | Later screen (Build) | None — later screens are out of scope |
+  | 3 | `src/app/(app)/coverage/page.tsx` | The MVP **Legacy coverage** screen | In the baseline it is probably served by `src/app/(app)/[slug]/page.tsx`; the screen is designed from that and carries a CR-001 note |
+
+- **Re-check rule**: when the Worklyn reference is refreshed, (1) recompute the baseline hash with the method in EGRESS-20261216-01 §5 and list every differing file; (2) re-check the 3 items above, the Legacy coverage screen design first; (3) any other difference is a new change request for the PM (CQ3); (4) re-stamp contracts and parity tables with the new hash only after the PM accepts the change.
+- **Acceptance**: the **Legacy coverage** screen design carries a CR-001 note, and the PM accepts it only after that re-check. All other screens and contracts proceed on the baseline.
+- **Closes**: Q-REFERENCE-STALE (the stale copy is now the chosen baseline, not a blocker).
+
+## Closed — contract and screen access (2026-12-16)
+
+> **2026-12-16 — AMB-009 (S1 exception, PM Neo Chanthy, signed as PM and InfoSec; samePerson WARN)**: agents may read the original `lrep-web` through the Worklyn reference project, citing file:line only and never copying flagged or secret-looking values; gitleaks (L1) stays on. Per the PM, this **closes Q-CONTRACT-ACCESS and Q-SCREEN-ACCESS** below. **CR-001** makes the Worklyn copy the baseline, which closes **Q-REFERENCE-STALE**.
+
+#### Q-REFERENCE-STALE — the Worklyn reference copy of lrep-web is out of date `[CLOSED 2026-12-16 by CR-001]`
 
 - **Raised by**: Frontend Developer agent, task "Screen designs 1–11" (2026-12-16, after AMB-009). The W3 contracts task found the same thing the same day.
 - **Check** (file search in the Worklyn reference project, read-only): `src/app/api/**/route.ts` = **77** (current legacy: 78); `src/app/api/build/route.ts` **missing**; `src/app/**/page.tsx` = **37** (current legacy: 39), so `(app)/build` and `(app)/coverage` are missing.
@@ -237,6 +270,7 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Effect**: 0 of 65 MVP route files contracted (W2 0/28, W3 0/37). There are no parity tables and no G2 contract evidence yet.
 - **Options for the PM**: (A) attach `lrep-web-scan/.lrep/legacy-safe` and `protect.json` as the Worklyn reference project in place of `lrep-web` (recommended); (B) copy the masked tree into a read-only folder in the renewal repo, after an EGRESS check that `verify.clean` is true; (C) give a written S1 exception to read `lrep-web` (not recommended).
 - **Also open**: where the contracts go.
+- **Answer (PM, 2026-12-16)**: option **(C)**, the written S1 exception — AMB-009, [EGRESS-20261216-01](../security/EGRESS-20261216-01.md). Agents read `lrep-web` through the Worklyn reference, cite `file:line` only, never copy flagged values; gitleaks L1 stays on. `x-source` cites the reference file:line, and parity tables are stamped with the legacy baseline hash (CR-001) in place of `sourceSig`. Contract location: `design/contracts/` (AMB-006).
 
 #### Q-SCREEN-ACCESS — screen designs 1–11 blocked; the masked copy does not exist `[CLOSED 2026-12-16 by AMB-009; location item (3) still open]`
 
@@ -245,3 +279,4 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Effect on screens**: every spec item needs a masked-copy `file:line`, and the mock needs the design tokens and Tailwind preset cited from the masked copy. Without the copy that would mean guessing, or reading the unmasked `lrep-web` (forbidden by S1). With 0 contract operations, no API call can be matched either. 0 of 11 screens designed. The index is in [docs/design/screens/README.md](../design/screens/README.md), with all 21 rows marked "acceptance: pending PM".
 - **Screens 12–21 (same day, task "Screen designs 12–21 of 21")**: re-checked; nothing has changed. `lrep-web-scan` still does not exist, the only Worklyn reference is still the unmasked `lrep-web` (it has no `.lrep/legacy-safe/`), and the repository holds no contract file. Screens 12–21 are blocked for the same reasons, so the index shows **0/21 drafted**, not 21/21. Nothing is accepted.
 - **Needed from the PM**: (1) create the masked copy (`lrep protect`) and attach `lrep-web-scan/.lrep/legacy-safe` + `protect.json` to the Worklyn project as a reference in place of `lrep-web`; (2) re-run the W2/W3 contract tasks, then this task; (3) confirm one location for `design/screens/` (current `docs/design/screens/`, or `docs/features/lrep-web-renewal/design/screens/` after the AMB-006 migration). The brief says `design/contracts/` under `docs/features/lrep-web-renewal/` (AMB-006). That folder doesn't exist yet, and CLAUDE.md option D says the repo has no `docs/features/`. The PM should confirm one location.
+- **Answer (PM, 2026-12-16)**: items (1) and (2) are answered by the **S1 exception** (AMB-009, [EGRESS-20261216-01](../security/EGRESS-20261216-01.md)): no masked copy is needed; agents read the Worklyn reference directly, and the design tokens and Tailwind preset are cited from it (`design/tokens.json`, `design/tailwind.preset.cjs`). The baseline is the Worklyn copy (CR-001). Item (3), the folder location, is not part of this answer and stays with the AMB-006 migration.
