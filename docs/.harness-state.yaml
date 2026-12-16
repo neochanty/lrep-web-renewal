@@ -1,71 +1,68 @@
-# 하네스 상태파일 — lrep-web-renewal
-# 원본 템플릿: coach v1.20 templates/implementation/HARNESS-STATE.template.yaml (키 구성 유지)
-# 규칙 (HARNESS-PROCESS-STANDARD §5.3.1):
-#   1. 게이트 approved + approver 는 사람이 직접 기록 (AI 임의 승인 금지 — §4.8 CQ3)
-#   2. 파일이 진실, 상태는 힌트 — /coach:08-harness 가 실제 산출물과 교차 확인 후 교정 제안
-#   3. git 추적 대상 (팀 공유·이력)
+# Harness state file — lrep-web-renewal
+# Source template: coach v1.20 templates/implementation/HARNESS-STATE.template.yaml (keys kept)
+# Rules (HARNESS-PROCESS-STANDARD §5.3.1):
+#   1. Gate approved + approver are recorded by a person only (no AI approval — §4.8 CQ3)
+#   2. Files are the truth, the state is a hint — /coach:08-harness cross-checks the real outputs and proposes fixes
+#   3. Tracked in git (shared with the team, history kept)
 #
-# ── option D 구조 예외 (PM decision D, 2026-12-14 · questions-log C1/C2) ──────────
-#   - 요건 폴더 docs/features/{feature}/ 대신 lrep-web 폴더 구조를 쓴다
-#     (docs/planning, docs/requirements, docs/design, docs/renewal, docs/reports,
-#      docs/security, mapping/trace, reviews). 정본 위치는 아래 `sources` 에 선언한다.
-#   - 상태파일 위치: docs/.harness-state.yaml (요건 폴더 안이 아님; 저장소당 1개)
-#   - 에이전트 키트를 각 워크스페이스에 복사한다 — §5.3.1 rule 4 에 대한 승인된 예외
-#   - lrep-web 구조에 추가한 것은 docs/requirements/ 하나뿐이다
-#   - 07 감사의 위 예외 관련 WARN 은 수용한다 (FAIL 아님)
-# ──────────────────────────────────────────────────────────────────────────────
+# Layout: this repository follows §5.3.1 (AMB-006, PM 2026-12-16). This file moves to
+# docs/features/lrep-web-renewal/.harness-state.yaml in the migration commit (git mv);
+# the migration task removes the old option D `sources` block and comment there.
+# Approved exception still in force: the product copies its agent kit into each user
+# workspace (§5.3.1 rule 4; questions-log C2) — the 07 WARN for it is accepted (not FAIL).
 
-harness_version: "1.20.7"       # 적용 표준 버전 — 패키지 버전과 같은 표기
+harness_version: "1.20.7"       # applied standard version — same notation as the package version
 project: "lrep-web-renewal"
-feature: "lrep-web-renewal"     # option D: 요건 폴더가 없으므로 프로젝트명과 같게 둔다
-title: "LREP renewal on coach v1.20 (option D)"
-updated: "2026-12-15"
+feature: "lrep-web-renewal"
+title: "LREP renewal on coach v1.20"
+updated: "2026-12-16"
 
-# 규모 · 프로파일 — 축이 다르다 (표준 §4.8.1)
-scale: L                        # 01 [A0] 에서 사람이 확정 · 02 사전 재확인(§5.9) 상향 신호 없음
-scale_note: null                # 하향 조정 아님
+# Scale and profile are different axes (STANDARD §4.8.1)
+scale: L                        # confirmed by a person at 01 [A0]; 02 pre-check (§5.9) found no upward signal
+scale_note: null                # not a downward adjustment
 
 current_step: "03"
 
-profile: standard
-regulated: false                # 금융·PII·신용정보 미취급
-profile_downgrade_approval: null  # 강등 없음
+profile: standard               # confirmed by the PM 2026-12-16 (questions-log set G)
+regulated: false                # no financial, credit or customer data; PII limited to team identity (AMB-008)
+profile_downgrade_approval: null  # no downgrade
 
 security:
   level: standard
-  sensitive_data: []
-  internet_facing: false        # 127.0.0.1 루프백 전용
-  catalog_version: null         # 05 최초 실행 시 채운다
-  confirmed_by: null            # 사람이 기록 (05 최초 실행 시)
-  confirmed_at: null            # YYYY-MM-DD (05 최초 실행 시)
-  downgrade_approval: null      # 하향 없음
+  sensitive_data: [team-identity]  # AMB-008: team names and work e-mails only
+  internet_facing: false        # 127.0.0.1 loopback only
+  catalog_version: null         # filled when 05 first runs
+  confirmed_by: null            # recorded by a person (when 05 first runs)
+  confirmed_at: null            # YYYY-MM-DD (when 05 first runs)
+  downgrade_approval: null      # no downgrade
   toggle_off_reasons:
-    pii: "해당 없음 — 로컬 루프백(127.0.0.1) 도구이며 개인정보를 처리하지 않는다"
-    credit: "해당 없음 — 로컬 루프백(127.0.0.1) 도구이며 신용정보를 처리하지 않는다"
-    card: "해당 없음 — 로컬 루프백(127.0.0.1) 도구이며 카드데이터를 처리하지 않는다"
+    pii: "Limited PII only: team members' names and work e-mails in the team roster and git identities (lrep/lib/identity.mjs:37,66; lrep/lib/piececommit.mjs:37). There is no customer data. Handled per ADR-002 (security). (AMB-008)"
+    credit: "Not applicable — local loopback (127.0.0.1) tool; it does not process credit information"
+    card: "Not applicable — local loopback (127.0.0.1) tool; it does not process card data"
 
 budget:
-  token_budget: null            # 무제한 (실행당 비용 상한 USD 5 는 제품 제약 — questions-log 부가 메모)
-  turn_budget_per_skill: null   # 무제한
-  spent_tokens: 0               # 도구가 갱신
+  token_budget: null            # unlimited (the USD 5 per-run cap is a product constraint — questions-log extra notes)
+  turn_budget_per_skill: null   # unlimited
+  spent_tokens: 0               # updated by the tools
   escalate_at_pct: 80
 
 steps:
-  "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM 짠티; G1 still needs PM signature + InfoSec AI egress approval" }
+  "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM Neo Chanthy; at that time G1 still needed PM signature + InfoSec AI egress approval" }
   "02": { status: done, outputs_verified: true, at: 2026-12-14 }
-  "03": { status: in_progress, at: 2026-12-15, note: "ADR-001, DEV-PLAN, TEST-PLAN, architecture-overview, threat-model, risk-register, sprint-1-tasks drafted; 65 API contracts + 21 screen designs still due before G2 (target 2027-01-25)" }
+  "03": { status: in_progress, at: 2026-12-16, note: "ADR-001, DEV-PLAN, TEST-PLAN, architecture-overview, threat-model, risk-register, sprint-1-tasks drafted; ADR-002 (security) required (AMB-008); W2 contracts = 35 operations (platform, starting, understand); 65 contracts in total and 21 screen designs due before G2 (target 2027-01-25)" }
   "04": { status: not_started }
   "05": { status: not_started }
   "06": { status: not_started }
 
 gates:
-  G1: { status: approved, approver: "짠티 (Neo Chanthy)", at: 2026-12-14, record: docs/gates/G1-2026-12-14.md, warn: samePerson }   # approved 시 approver/at 은 사람이 기록
+  G1: { status: approved, approver: "짠티 (Neo Chanthy)", at: 2026-12-14, record: docs/gates/G1-2026-12-14.md, warn: samePerson }   # approved: approver/at are recorded by a person
   G2: { status: not_reached }
   G3: { status: not_reached }
 
 backlog:
 
-# 산출물 위치 매핑 — option D 의 lrep-web 구조 정본 위치 선언 (영구; migrate 대상 아님)
+# Output locations — option D declaration of the lrep-web layout. Superseded by AMB-006;
+# the migration task removes this block when it moves the documents to §5.3.1.
 sources:
   planning: docs/planning/
   requirements: docs/requirements/
@@ -74,48 +71,58 @@ sources:
   legacy: 'D:\Real Projects COOCON\irep-web\lrep-web'
 
 last_audit:
-  date: null                    # 아직 07 감사 전
+  date: null                    # no 07 audit yet
   score: null
   verdict: null
   report: null
 
 archived: false
 archive:
-  date: null                    # 종결 단계에서 기록
+  date: null                    # recorded at closing; archiving is decided at the end (set G)
   summary: null
   final_report: null
   git_tag: null
 
-# ── 사전 답변 (PM, 2026-12-14) — 해당 스킬 실행 시 되묻지 않는다 ─────────────────
-# skill 02 (요구사항):
-#   - A1–A5 NFR [AMBIGUOUS→RESOLVED] 및 C1–C5 CQ3 (PM decision D)
-#     → docs/requirements/questions-log.md 참조
-#     A1 성능: API P95 < 1 s · 페이지 로드 P95 < 2 s (production 빌드, 개발자 노트북,
-#        examples/legacy-shop 워크스페이스)
-#     A2 확장성: 레거시 파일 약 5,000개 분석 <= 10 분, 진행률 표시, UI 사용 가능
-#     A3 사용성: 신규 사용자가 ONBOARDING 대로 첫 워크스페이스 생성·분석 <= 15 분
-#     A4 가용성: 해당 없음 (장비별 로컬 도구, SLA 없음)
-#     A5 운영·보존: git 백업 (최소 매일 push) · .lrep/runs/*.jsonl, .lrep/history.jsonl
-#        프로젝트 기간 git 보존 · 법정 감사로그 보존 해당 없음
-#     부가: 실행당 USD 5 상한 · 127.0.0.1 전용 · Windows 11 + macOS 14+
-#     C1 lrep-web 우선(구조·산출물·기능·화면) / coach v1.20 우선(프로세스·게이트·프로파일·
-#        보안 체크리스트) · 구조 추가는 docs/requirements/ 만
-#     C2 키트 워크스페이스 복사 유지 (§5.3.1 rule 4 예외, 07 WARN 수용)
-#     C3 12문항 화면 그대로 (lrep/lib/start.mjs:19-30) · docs/planning/ 저장
-#     C4 G1 = 범위 + REQ-ID 가 붙은 Epic (signoff.mjs:29, harness.mjs:108)
-#     C5 비-MVP 화면 뒤 라우트는 'later' · MVP 라우트 64개만 유지/폐기 결정
-#   - scale L 재확인 (§5.9 상향 신호 없음)
-# skill 05 (교차 검증):
-#   - 교차 검증 모델: OpenAI Codex (타 벤더 · profile standard 에서 1회 필수)
-#     step 05 에서 docs/security/approved-models.yaml 에 확인 기록
-#   - 외부 반출 전: scripts/redact-for-cross-validation.sh 결과 0 findings
-#     + PM 및 InfoSec AI-EGRESS-APPROVAL
-# skill 06 (산출물 패키지 7문항):
-#   (1) 대상: 요청자, 경영진, 운영팀
-#   (2) 형식: 요청자 pdf · 경영진 pptx · 운영팀 md + docx
-#   (3) 경영진 브리핑: 예 — 10분 pptx
-#   (4) 운영 인수인계: 예 — Runbook + 레거시 lrep-web 에서의 cut-over
-#   (5) 감사/규제 패키지: 아니오 (비규제) — 단, 추적 매트릭스와 보안 감사는 포함
-#   (6) 추가 산출물: lrep-web 대비 parity 리포트 + 화면 설계 세트
-#   (7) 보존 기간: 3년
+# ── Pre-answers (PM, 2026-12-14; final 2026-12-16) — not asked again when the skill runs ──
+# skill 02 (requirements):
+#   - A1–A5 NFR [AMBIGUOUS→RESOLVED] and C1–C5 CQ3 (decision D), all final 2026-12-16
+#     → see docs/requirements/questions-log.md
+#     A1 performance: API P95 < 1 s · page load P95 < 2 s (production build, developer laptop,
+#        examples/legacy-shop workspace)
+#     A2 scalability: about 5,000 legacy files analysed in <= 10 min, progress shown, UI usable
+#     A3 usability: a new user creates and analyses a first workspace by ONBOARDING in <= 15 min
+#     A4 availability: not applicable (local tool per machine, no SLA)
+#     A5 operations/retention: git backup (push at least daily) · .lrep/runs/*.jsonl, .lrep/history.jsonl
+#        kept in git for the project · legal audit-log retention not applicable
+#     extra: USD 5 cap per run · 127.0.0.1 only · Windows 11 + macOS 14+
+#     C1 lrep-web wins on product behaviour and product outputs / coach v1.20 governs process,
+#        gates, profiles, security checklist and this repository's document structure (revised by AMB-006)
+#     C2 kit copied into each workspace kept (§5.3.1 rule 4 exception, 07 WARN accepted)
+#     C3 12-question screen unchanged (lrep/lib/start.mjs:19-30) · product saves to docs/planning/
+#     C4 G1 = scope + Epics with REQ-IDs (signoff.mjs:29, harness.mjs:108)
+#     C5 routes behind non-MVP screens are 'later' · keep/drop decision only for the 65 MVP routes
+#   - AMB-001..008 final 2026-12-16 (routes 78 = 65 MVP + 13 later; §5.3.1 layout; English
+#     headings; limited PII → ADR-002)
+#   - scale L re-confirmed (no §5.9 upward signal)
+# skill 03 (design):
+#   - G2 signers PM + Architect (samePerson WARN); ADR-002 required; sprint 1 task list confirmed at G2
+#   - test targets at harness defaults: 80% line, 70% branch, E2E top 5, load = 2 concurrent clients;
+#     parity layer runs against the frozen legacy baseline (RISK-019)
+# skill 05 (cross-validation):
+#   - cross-validation model: OpenAI Codex (other vendor · required once on profile standard);
+#     needs its own egress record; confirmed in docs/security/approved-models.yaml at step 05
+#   - before any egress: scripts/redact-for-cross-validation.sh result 0 findings
+#     + PM and InfoSec AI-EGRESS-APPROVAL
+#   - egress region: no data-residency requirement; vendor's standard region acceptable
+#   - security level confirmed by a person when 05 first runs
+# skill 06 (deliverable package, 7 answers — confirmed 2026-12-16):
+#   (1) audience: requester, management, operations team
+#   (2) formats: requester pdf · management pptx · operations md + docx
+#   (3) management briefing: yes — 10-minute pptx
+#   (4) operations handover: yes — runbook + cut-over from legacy lrep-web
+#   (5) audit/regulatory package: no (unregulated) — but the traceability matrix and the security
+#       audit (including ADR-002) are included
+#   (6) extra deliverables: parity report against lrep-web (measured against the legacy baseline)
+#       + screen design set
+#   (7) retention: 3 years
 # ──────────────────────────────────────────────────────────────────────────────

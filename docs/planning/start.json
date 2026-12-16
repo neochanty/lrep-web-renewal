@@ -1,65 +1,65 @@
 {
-  "$comment": "The 12 start questions (Harness Standard Skill 01), answered by people in LREP. G1 approves them.",
+  "$comment": "The 12 start questions (Harness Standard Skill 01), answered by people in LREP. G1 approved the 2026-12-14 answers; the 2026-12-16 answers (PM answer set A) go with PROJECT-PROPOSAL v1.1 and are for the PM to sign.",
   "answers": {
     "goal": {
-      "text": "Bring LREP's renewal workflow in line with the company coach harness standard (gates G1–G3, skills 01–06 in order), and keep lrep-web's own folder structure as an approved exception.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "Renew lrep-web on Spring Boot + React with behaviour identical to the legacy, run by the company coach harness standard (gates G1–G3, skills 01–06 in order, and its §5.3.1 document layout).",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "why": {
-      "text": "lrep-web has its own version of the standard (12 start questions, G1/G2 sign-offs, a Standard check), built before coach v1.20, and no one has recorded where it matches and where it differs. The renewal keeps all of lrep-web's behaviour and structure, rebuilds it on Spring Boot + React, checks it against coach v1.20 (profiles, security checklist, gates) and records each deliberate difference. PM decision D: lrep-web wins on structure, outputs, features and screen behaviour; coach v1.20 governs process, gates, profiles and the security checklist; the only structural addition is docs/requirements/; the agent kit is still copied into each workspace (approved exception to §5.3.1 rule 4, 07 WARN accepted).",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "lrep-web has its own version of the harness standard, built before coach v1.20, with no record of where it matches and where it differs. It also runs on Next.js, which the team does not maintain well (the team builds in Java/Spring Boot). The renewal keeps all of lrep-web's behaviour (features, screens, API and the outputs it creates in user workspaces), rebuilds it on Spring Boot + React, runs the project itself by coach v1.20 (process, gates, profiles, security checklist and the §5.3.1 document layout), and records each deliberate difference as an approved exception. Decision D as revised by AMB-006: lrep-web wins on product behaviour and the outputs the product creates; coach governs process, gates, profiles, the security checklist and this repository's document structure. The product still copies its agent kit into each user workspace (C2; approved exception to §5.3.1 rule 4; 07 WARN accepted).",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "users": {
       "text": "Primary: Developer (drives agents, owns Epics, code and PR), PM (12 start questions, renewal scope, signs G1/G2), Tech Lead / Architect (confirms menu groups, accepts Epic specs, reviews contracts, chooses the stack, co-signs G2). Secondary: Team Lead (roster, assigns owners and reviewers), Business Owner (resolves owner decisions), QA (TEST-PLAN in MVP, parity later), InfoSec (Risks & security, AI egress approval, G3). Operations: G3 in a later cycle.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "scenarios": {
       "text": "1. Create workspace → analyse legacy → menu groups and renewal scope → legacy coverage → skill 01 → 02 → G1 (MVP).\n2. Epic specs → owner decisions → API contracts → screen designs → DEV-PLAN / TEST-PLAN / ADR-001 → skill 03 → G2 (MVP).\n3. Build, parity and release (G3): later cycle, not in MVP.\nBehaviour must match lrep-web.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "screens": {
-      "text": "lrep-web's left menu exactly (same sections, names, order). 21 MVP screens: Workflow, Status report, My work, Setup & settings, Team & sharing, Menu groups & scope, 12 start questions, Routes & call chains, Risks & security, Owner decisions, Epics & jobs, Legacy coverage, Screen designs, API contracts, Stack & plans, Target architecture, Gates & signatures, Standard check, Agent console, Runs monitor, and the first-run Setup page. Later (7): Projects, Build, Parity, Delivery & proof, Quality gates, Ship readiness & release, Schedule. The 12-question screen stays as it is. API routes: 77 = 64 MVP (each kept or dropped by decision; none dropped, each gets a controller and a parity test) + 11 later + 2 to classify in skill 02 (autopilot, protect).",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "lrep-web's left menu exactly (same sections, names, order). 21 MVP screens: Workflow, Status report, My work, Setup & settings, Team & sharing, Menu groups & scope, 12 start questions, Routes & call chains, Risks & security, Owner decisions, Epics & jobs, Legacy coverage, Screen designs, API contracts, Stack & plans, Target architecture, Gates & signatures, Standard check, Agent console, Runs monitor, and the first-run Setup page. Later (7): Projects, Build, Parity, Delivery & proof, Quality gates, Ship readiness & release, Schedule. The 12-question screen stays as it is. API routes: 78 = 65 MVP + 13 later, counted in the local legacy on 2026-12-16. protect is MVP and autopilot is later (AMB-001); build is later (AMB-004). None are dropped: every MVP route gets a Spring Boot controller, an API contract and a parity test against lrep-web. The screen list was checked against the local legacy (39 page files; build and coverage now have their own pages and are already in the list).",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "interfaces": {
       "text": "No outside network service, DB, MQ or SFTP. MVP (all local): Claude Code CLI (claude -p, stream-json, per-run budget), git, local file system (legacy read-only, ~/.lrep/settings.json, ~/.claude.json trust), Chromium (Chrome / Edge) via playwright-core, the lrep Node CLI called by the Spring Boot backend. Later: team chat webhook (Slack-compatible), parity HTTP requests to the renewed application.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "nfr": {
-      "text": "API P95 < 1 s, page load P95 < 2 s (production build, developer laptop, examples/legacy-shop). ~5,000 legacy files analysed in ≤ 10 min with progress and a usable UI. First workspace created and analysed in ≤ 15 min following ONBOARDING. Availability: 해당 없음 (local tool, no SLA). Git backup pushed at least daily; run logs kept in git for the project's life; legal audit-log retention 해당 없음. USD 5 cap per agent run. 127.0.0.1 only. Windows 11 and macOS 14+, Chrome and Edge, JDK 21 and Node ≥ 20.9. Security profile standard (regulated: false, internet_facing: false, no sensitive data); guardrails kept 1:1; InfoSec AI egress approval before G1; secrets/PII screening of legacy kept.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "API P95 < 1 s, page load P95 < 2 s (production build, developer laptop, examples/legacy-shop). ~5,000 legacy files analysed in ≤ 10 min with progress and a usable UI. First workspace created and analysed in ≤ 15 min following ONBOARDING. Availability: not applicable (local tool, no SLA). Git backup pushed at least daily; run logs kept in git for the project's life; legal audit-log retention not applicable. USD 5 cap per agent run. 127.0.0.1 only. Windows 11 and macOS 14+, Chrome and Edge, JDK 21 and Node ≥ 20.9. Security profile standard (regulated: false, internet_facing: false, sensitive data limited to team identity per AMB-008); guardrails kept 1:1; InfoSec AI egress approval: approved 2026-12-14 (EGRESS-20261214-01); region: no data-residency requirement (2026-12-16); secrets/PII screening of legacy kept.",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "constraints": {
-      "text": "G2 within 6 weeks (design only), committed target 2027-01-25; forecast from team estimates and measured pace as lrep-web does. Budget: people 해당 없음 (internal); agent spend capped per run, no monthly cap. People: 1 PM (짠티, Neo Chanthy), 1 Tech Lead / Architect (one person), 2 developers, QA and InfoSec part-time at the gates, Operations at G3. Tech: JDK 21, Spring Boot 3, Node ≥ 20.9. Legacy lrep-web keeps running until the renewal passes G3.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "G2 within 6 weeks (design only), committed target 2027-01-25; forecast from team estimates and measured pace as lrep-web does. Budget: people not applicable (internal); agent spend capped per run, no monthly cap. People: 1 PM (Neo Chanthy), 1 Tech Lead / Architect (one person), 2 developers, QA and InfoSec part-time at the gates, Operations at G3. Tech: JDK 21, Spring Boot 3.5, Node ≥ 20.9. Legacy lrep-web keeps running until the renewal passes G3. W2 also holds the document migration (AMB-006) and the full legacy analysis. The G2 target stays 2027-01-25; the W4 check in DEV-PLAN decides whether to move it.",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "kpi": {
-      "text": "1. G2 signed by the committed target date. 2. Decision wait median ≤ 3 working days. 3. Legacy coverage 100% (specified or dropped by an answered decision; every route in a contract). 4. 21/21 MVP screen designs accepted before G2. 5. No Standard check or 07 FAIL at G1/G2 (WARNs for approved exceptions accepted). 6. Agent spend per Epic within the per-run cap, average reported. 7. Blocked-action rate trending down over the 6 weeks. 8. Every behaviour of the 21 MVP screens and all 64 MVP routes kept or dropped by recorded decision. Baseline: 2–3 jobs in legacy LREP. Epic cycle time and gate first-pass rate deferred to Build.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "1. G2 signed by the committed target date. 2. Decision wait median ≤ 3 working days. 3. Legacy coverage 100% (specified or dropped by an answered decision; every route in a contract; every contract operation passes the automated legacy-vs-contract check with 0 differences). 4. 21/21 MVP screen designs accepted before G2. 5. No Standard check or 07 FAIL at G1/G2; WARNs accepted only for the C2 exception (kit copied into workspaces) and AMB-007 (English headings); the repository layout follows §5.3.1, so there must be no structure WARN or FAIL. 6. Agent spend per Epic within the per-run cap, average reported. 7. Blocked-action rate trending down over the 6 weeks. 8. Every behaviour of the 21 MVP screens and all 65 MVP routes kept or dropped by recorded decision. Baseline: 2–3 jobs in legacy LREP. Epic cycle time and gate first-pass rate deferred to Build.",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "risks": {
-      "text": "Assumptions: legacy lrep-web read-only until G3; everyone on Claude Code with a Claude Team account; coach v1.20 fixed for the MVP; no DB and no outside service; signers available within 6 weeks. Risks RISK-001–RISK-013, top: hidden legacy behaviour lost (H/H); backend rewrite from Next.js API routes to Spring Boot loses behaviour (H/H, a contract and parity test per endpoint); Windows support (M/H); standard drift from approved exceptions shows as 07 WARN (L/H, accepted).",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "Assumptions: the legacy is frozen at a baseline: the analysis and contracts record the date and source signature of the masked copy they were made from; any later legacy change is a change request re-checked against the baseline. Legacy lrep-web stays read-only until G3; everyone on Claude Code with a Claude Team account; coach v1.20 fixed for the MVP; no DB and no outside service; signers available within 6 weeks. Risks RISK-001–RISK-020, top: hidden legacy behaviour lost (H/H); backend rewrite from Next.js API routes to Spring Boot loses behaviour (H/H, a contract and parity test per endpoint); Windows support (M/H); RISK-019 the legacy changes during the renewal (M/H; it already happened with build and coverage; mitigation: baseline signature, and the tasks report files that differ from it); RISK-020 the document migration breaks links or references (L/M; mitigation: git mv, link check, G1 path note, 07 afterwards); standard drift: only the C2 exception shows as a 07 WARN (L/L, accepted).",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "stack": {
-      "text": "Reference only, ADR-001 confirms. No Next.js. Backend: Java 21, Spring Boot 3, Gradle Kotlin DSL, com.kosign.lrep, REST controllers replacing the API routes 1:1. Frontend: React 19 + Vite + Tailwind 3.4 with lrep-web's design tokens, served by Spring Boot on 127.0.0.1. CLI: lrep Node .mjs (zero dependencies), playwright-core 1.63. No DB (files in git). CI: GitHub Actions with the L2 checks. UI in English; docs with Korean headings and English content.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "Confirmed by ADR-001 (Accepted 2026-12-14, decision D); final once G2 is signed. No Next.js. Backend: Java 21, Spring Boot 3.5, Gradle Kotlin DSL, com.kosign.lrep, REST controllers replacing the API routes 1:1. Frontend: React 19 + Vite + TypeScript + Tailwind 3.4 with lrep-web's design tokens, served by Spring Boot on 127.0.0.1. CLI: lrep Node .mjs (zero dependencies), playwright-core 1.63. No DB (files in git). CI: GitHub Actions with the L2 checks. UI in English; documents fully in English, headings included (AMB-007).",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     },
     "approval": {
-      "text": "G1 (after skill 02): PM, approving the renewal scope and the Epics with REQ-IDs; precondition InfoSec AI egress approval. G2 (after skill 03): PM + Architect, approving ADR-001, DEV-PLAN, TEST-PLAN, API contracts and accepted screen designs. G3 (after skill 05, later): PM + InfoSec + Operations. Hash-bound signatures; one person in several roles flagged as WARN; profile or security downgrade needs PM + InfoSec; destructive actions always need human approval. Reports: weekly to the PM, every two weeks to management, at each gate to the requester.",
-      "by": "짠티 (Neo Chanthy)",
-      "at": "2026-12-14"
+      "text": "G1 (after skill 02): PM, approving the renewal scope and the Epics with REQ-IDs; signed 2026-12-14 (PM; egress precondition met by EGRESS-20261214-01; samePerson WARN). G2 (after skill 03): PM + Architect, approving ADR-001, DEV-PLAN, TEST-PLAN, API contracts, accepted screen designs, the legacy-vs-contract check table with 0 differences for all 65 MVP routes, and the legacy baseline (date and source signature). G3 (after skill 05, later): PM + InfoSec + Operations. Hash-bound signatures; one person in several roles flagged as WARN; profile or security downgrade needs PM + InfoSec; destructive actions always need human approval. The PM approves (CQ3) the document migration, archiving a finished requirement, and any change to the legacy baseline. Reports: weekly to the PM, every two weeks to management, at each gate to the requester.",
+      "by": "PM Neo Chanthy",
+      "at": "2026-12-16"
     }
   }
 }
