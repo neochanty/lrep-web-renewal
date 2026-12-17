@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs Monitor · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="runs" data-states="loaded,by-group,by-group-empty,empty,list-loading,list-error,loading,error,detail,detail-running,detail-reviewed,detail-command,detail-copy,not-found">
+<main id="main">
+
+<!-- ===================== LIST — src/app/(app)/runs/page.tsx:5 → src/components/runs/RunsTable.tsx:65-130 ===================== -->
+<div class="p-margin" data-state="loaded by-group by-group-empty empty list-loading list-error">
+  <!-- header :67-76 (mock adds flex-wrap to the button row for 375 px, spec §8) -->
+  <div class="flex flex-wrap items-end justify-between gap-md">
+    <div class="min-w-0">
+      <h1 class="text-headline-xl text-text">Runs monitor</h1>
+      <p class="mt-xs text-body-md text-text-secondary">Every agent conversation, terminal Claude session and lrep command in this workspace, from the run ledger in <code class="font-mono text-mono-sm">.lrep/runs/</code>.</p>
+    </div>
+    <div class="flex flex-wrap gap-sm">
+      <button type="button" class="inline-flex h-control-standard items-center gap-2 rounded border border-border-strong bg-surface px-4 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Re-analyze legacy</button>
+      <button type="button" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">fact_check</span>Run quality gate</button>
+    </div>
+  </div>
+
+  <!-- stat cards :78-82 -->
+  <ul class="mt-lg grid grid-cols-2 gap-md lg:grid-cols-4">
+    <li><div class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Running now</div><div class="tabular mt-xs text-display-lg text-text"><span data-state="loaded by-group by-group-empty list-error">1</span><span data-state="empty list-loading">0</span></div></div></li>
+    <li><div class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Runs recorded</div><div class="tabular mt-xs text-display-lg text-text"><span data-state="loaded by-group by-group-empty list-error">6</span><span data-state="empty">0</span><span data-state="list-loading">—</span></div></div></li>
+    <li><div class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Agent spend today</div><div class="tabular mt-xs text-display-lg text-text"><span data-state="loaded by-group by-group-empty list-error">$1.84</span><span data-state="empty list-loading">$0.00</span></div></div></li>
+    <li><div class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Blocked by guardrails</div><div class="tabular mt-xs text-display-lg text-text"><span data-state="loaded by-group by-group-empty list-error">3</span><span data-state="empty list-loading">0</span></div></div></li>
+  </ul>
+
+  <!-- filter tabs :84-90 (mock: flex-wrap for 375 px; aria-controls + tabpanel added, spec §8) -->
+  <div role="tablist" aria-label="Filter runs" class="mt-lg flex flex-wrap gap-xs">
+    <button type="button" role="tab" id="tab-all" aria-controls="runs-panel" aria-selected="true" tabindex="0" class="rounded bg-brand-container px-sm py-1 text-body-sm font-semibold text-text-inverse" data-state="loaded empty list-loading list-error">All</button>
+    <button type="button" role="tab" id="tab-all-b" aria-controls="runs-panel" aria-selected="false" tabindex="-1" class="rounded px-sm py-1 text-body-sm text-text-secondary hover:bg-surface-muted" data-state="by-group by-group-empty">All</button>
+    <button type="button" role="tab" id="tab-groups" aria-controls="runs-panel" aria-selected="false" tabindex="-1" class="rounded px-sm py-1 text-body-sm text-text-secondary hover:bg-surface-muted" data-state="loaded empty list-loading list-error">By menu group</button>
+    <button type="button" role="tab" id="tab-groups-b" aria-controls="runs-panel" aria-selected="true" tabindex="0" class="rounded bg-brand-container px-sm py-1 text-body-sm font-semibold text-text-inverse" data-state="by-group by-group-empty">By menu group</button>
+    <button type="button" role="tab" id="tab-console" aria-controls="runs-panel" aria-selected="false" tabindex="-1" class="rounded px-sm py-1 text-body-sm text-text-secondary hover:bg-surface-muted">Console agents</button>
+    <button type="button" role="tab" id="tab-cli" aria-controls="runs-panel" aria-selected="false" tabindex="-1" class="rounded px-sm py-1 text-body-sm text-text-secondary hover:bg-surface-muted">Terminal sessions</button>
+    <button type="button" role="tab" id="tab-command" aria-controls="runs-panel" aria-selected="false" tabindex="-1" class="rounded px-sm py-1 text-body-sm text-text-secondary hover:bg-surface-muted">Commands</button>
+  </div>
+  <!-- :91 — e.g. the 409 text of src/lib/server/guard.ts:30 -->
+  <p role="alert" class="mt-sm text-body-sm text-danger" data-state="list-error">No workspace is open. Open or create one on the Setup page (/setup).</p>
+
+  <!-- runs table :94-126 -->
+  <div id="runs-panel" role="tabpanel" aria-labelledby="tab-all" class="mt-sm overflow-x-auto rounded-lg border border-border bg-surface" data-state="loaded empty list-loading list-error">
+    <table class="w-full text-body-sm">
+      <thead>
+        <tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted">
+          <th class="px-md py-2">Status</th><th class="px-md py-2">What</th><th class="px-md py-2">Who / mode</th><th class="px-md py-2">Started</th>
+          <th class="px-md py-2 text-right">Duration</th><th class="px-md py-2 text-right">Cost</th><th class="px-md py-2 text-right">Files</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-state="list-loading"><td colspan="7" class="px-md py-lg text-text-muted">Loading…</td></tr>
+        <tr data-state="empty"><td colspan="7" class="px-md py-lg text-text-muted">No runs yet. Start one from the Agent Console, or run Claude Code in the workspace terminal.</td></tr>
+        <!-- rows :105-123 -->
+        <tr class="border-b border-border hover:bg-surface-muted" data-state="loaded list-error">
+          <td class="px-md py-2"><span class="flex items-center gap-xs whitespace-nowrap"><span class="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true"><span class="absolute inset-0 rounded-full bg-info opacity-60 motion-safe:animate-[live-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite]"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-info"></span></span> Running</span></td>
+          <td class="max-w-[28rem] px-md py-2"><a href="#detail-running" class="block truncate font-semibold text-text hover:underline">The plan above is approved. Implement it now, exactly as planned. …</a></td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">edit</span></div></td>
+          <td class="whitespace-nowrap px-md py-2 font-mono text-mono-sm text-text-muted">16 Dec, 09:46:12</td>
+          <td class="px-md py-2 text-right font-mono text-mono-sm">—</td><td class="px-md py-2 text-right font-mono text-mono-sm">—</td><td class="px-md py-2 text-right font-mono text-mono-sm">2</td>
+        </tr>
+        <tr class="border-b border-border hover:bg-surface-muted" data-state="loaded list-error">
+          <td class="px-md py-2"><span class="flex items-center gap-xs whitespace-nowrap"><span class="relative inline-flex h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true"></span> Done</span></td>
+          <td class="max-w-[28rem] px-md py-2"><a href="#detail" class="block truncate font-semibold text-text hover:underline">/implement-job JOB-003</a><span class="text-label-md font-normal text-warning-text">2 actions needed approval</span></td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan</span></div></td>
+          <td class="whitespace-nowrap px-md py-2 font-mono text-mono-sm text-text-muted">16 Dec, 09:41:03</td>
+          <td class="px-md py-2 text-right font-mono text-mono-sm">2m 4s</td><td class="px-md py-2 text-right font-mono text-mono-sm">$0.38</td><td class="px-md py-2 text-right font-mono text-mono-sm">0</td>
+        </tr>
+        <tr class="border-b border-border hover:bg-surface-muted" data-state="loaded list-error">
+          <td class="px-md py-2"><span class="flex items-center gap-xs whitespace-nowrap"><span class="relative inline-flex h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true"></span> Done</span></td>
+          <td class="max-w-[28rem] px-md py-2"><a href="#detail-command" class="block truncate font-semibold text-text hover:underline">lrep gate</a></td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">command</span></div></td>
+          <td class="whitespace-nowrap px-md py-2 font-mono text-mono-sm text-text-muted">16 Dec, 08:30:55</td>
+          <td class="px-md py-2 text-right font-mono text-mono-sm">48s</td><td class="px-md py-2 text-right font-mono text-mono-sm">—</td><td class="px-md py-2 text-right font-mono text-mono-sm">0</td>
+        </tr>
+        <tr class="border-b border-border hover:bg-surface-muted" data-state="loaded list-error">
+          <td class="px-md py-2"><span class="flex items-center gap-xs whitespace-nowrap"><span class="relative inline-flex h-2 w-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span> Idle</span></td>
+          <td class="max-w-[28rem] px-md py-2"><a href="#detail" class="block truncate font-semibold text-text hover:underline">Explain how orders are numbered</a><span class="text-label-md font-normal text-warning-text">1 action needed approval</span></td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">terminal</span></div></td>
+          <td class="whitespace-nowrap px-md py-2 font-mono text-mono-sm text-text-muted">15 Dec, 18:02:40</td>
+          <td class="px-md py-2 text-right font-mono text-mono-sm">12m 5s</td><td class="px-md py-2 text-right font-mono text-mono-sm">—</td><td class="px-md py-2 text-right font-mono text-mono-sm">0</td>
+        </tr>
+        <tr class="border-b border-border hover:bg-surface-muted" data-state="loaded list-error">
+          <td class="px-md py-2"><span class="flex items-center gap-xs whitespace-nowrap"><span class="relative inline-flex h-2 w-2 shrink-0 rounded-full bg-warning" aria-hidden="true"></span> Stopped</span></td>
+          <td class="max-w-[28rem] px-md py-2"><a href="#detail" class="block truncate font-semibold text-text hover:underline">/trace-legacy GET /orders/list</a></td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">@legacy-analyst</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan</span></div></td>
+          <td class="whitespace-nowrap px-md py-2 font-mono text-mono-sm text-text-muted">15 Dec, 17:05:21</td>
+          <td class="px-md py-2 text-right font-mono text-mono-sm">1m 10s</td><td class="px-md py-2 text-right font-mono text-mono-sm">$0.09</td><td class="px-md py-2 text-right font-mono text-mono-sm">0</td>
+        </tr>
+        <tr class="border-b border-border hover:bg-surface-muted" data-state="loaded list-error">
+          <td class="px-md py-2"><span class="flex items-center gap-xs whitespace-nowrap"><span class="relative inline-flex h-2 w-2 shrink-0 rounded-full bg-danger" aria-hidden="true"></span> Failed</span></td>
+          <td class="max-w-[28rem] px-md py-2"><a href="#detail" class="block truncate font-semibold text-text hover:underline">Review the current changes against main and the job specs.</a></td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">@reviewer</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan</span></div></td>
+          <td class="whitespace-nowrap px-md py-2 font-mono text-mono-sm text-text-muted">15 Dec, 11:20:09</td>
+          <td class="px-md py-2 text-right font-mono text-mono-sm">3m 41s</td><td class="px-md py-2 text-right font-mono text-mono-sm">$0.27</td><td class="px-md py-2 text-right font-mono text-mono-sm">0</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- By menu group: GroupTable RunsTable.tsx:13-38 -->
+  <p class="mt-sm text-body-sm text-text-muted" data-state="by-group-empty">Menu groups are not confirmed yet.</p>
+  <div role="tabpanel" aria-labelledby="tab-groups-b" class="mt-sm overflow-x-auto rounded-lg border border-border bg-surface" data-state="by-group">
+    <table class="w-full text-body-sm">
+      <thead><tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted"><th class="px-md py-2">Group</th><th class="px-md py-2">Epic</th><th class="px-md py-2">Agent work</th><th class="px-md py-2 text-right">Runs</th><th class="px-md py-2 text-right">Cost</th><th class="px-md py-2 text-right">Blocked</th><th class="px-md py-2">Last run</th><th class="px-md py-2">Waits on</th></tr></thead>
+      <tbody>
+        <tr class="border-b border-border align-top hover:bg-surface-muted">
+          <td class="px-md py-2"><a href="/build?group=payments" class="font-semibold text-text hover:underline">Payments</a><div class="font-mono text-mono-sm text-text-muted">payments</div></td>
+          <td class="whitespace-nowrap px-md py-2"><span class="font-mono text-mono-sm">JOB-003</span> <span class="inline-flex items-center rounded border border-info-border bg-info-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-info-text">in progress</span></td>
+          <td class="px-md py-2 text-text-secondary">Spec ×1 · Build ×2</td>
+          <td class="tabular px-md py-2 text-right">3</td>
+          <td class="tabular px-md py-2 text-right">$1.50</td>
+          <td class="tabular px-md py-2 text-right">2</td>
+          <td class="whitespace-nowrap px-md py-2"><a href="#detail-running" class="text-action hover:underline">Build · Running</a></td>
+          <td class="max-w-[22rem] px-md py-2 text-text-secondary">ready to be implemented</td>
+        </tr>
+        <tr class="border-b border-border align-top hover:bg-surface-muted">
+          <td class="px-md py-2"><a href="/build?group=orders" class="font-semibold text-text hover:underline">Orders</a><div class="font-mono text-mono-sm text-text-muted">orders</div></td>
+          <td class="whitespace-nowrap px-md py-2"><span class="font-mono text-mono-sm">JOB-001</span> <span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">verified</span></td>
+          <td class="px-md py-2 text-text-secondary">Review ×1</td>
+          <td class="tabular px-md py-2 text-right">1<span class="text-danger-text"> (1 failed)</span></td>
+          <td class="tabular px-md py-2 text-right">$0.27</td>
+          <td class="tabular px-md py-2 text-right">—</td>
+          <td class="whitespace-nowrap px-md py-2"><a href="#detail" class="text-action hover:underline">Review · Failed</a></td>
+          <td class="max-w-[22rem] px-md py-2 text-text-secondary">nothing: verified</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="px-md py-2 text-body-sm text-text-muted">2 agent runs name no group or Epic (see All).</p>
+  </div>
+
+  <!-- :128 -->
+  <p class="mt-sm flex items-center gap-xs text-body-sm text-text-muted"><span class="icon text-[16px]" aria-hidden="true">info</span> Terminal sessions appear through the workspace’s ledger hook; their cost isn’t reported by hooks, so it shows as —.</p>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== Not found (detail): runs/[id]/page.tsx:25 → src/app/(app)/not-found.tsx:3-10 ===== -->
+<div class="p-margin" data-state="not-found">
+  <h1 class="text-headline-xl text-text">Page not found</h1>
+  <p class="mt-sm text-body-md text-text-secondary">That page doesn’t exist in this project.</p>
+  <a href="/" class="mt-lg inline-flex h-control-compact items-center justify-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">arrow_back</span>Back to dashboard</a>
+</div>
+
+<!-- ===================== DETAIL — src/app/(app)/runs/[id]/page.tsx:26-48 ===================== -->
+<div class="mx-auto max-w-5xl p-margin" data-state="detail detail-running detail-reviewed detail-command detail-copy">
+  <!-- breadcrumb :28-30 -->
+  <nav aria-label="Breadcrumb" class="break-all text-body-sm text-text-muted"><a href="#loaded" class="hover:text-text hover:underline">Runs monitor</a> <span class="icon align-middle text-[16px]" aria-hidden="true">chevron_right</span> <span class="font-mono" data-state="detail detail-reviewed detail-copy">run-20261216094103-a1b2c3</span><span class="font-mono" data-state="detail-running">run-20261216094612-d4e5f6</span><span class="font-mono" data-state="detail-command">cmd-20261216083055-0a1b2c</span></nav>
+  <!-- header :31-35 -->
+  <div class="mt-sm flex flex-wrap items-center gap-sm">
+    <h1 class="text-headline-xl text-text" data-state="detail detail-running detail-reviewed detail-copy">Agent run</h1>
+    <h1 class="text-headline-xl text-text" data-state="detail-command">lrep gate</h1>
+    <span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">console</span>
+    <a href="/console?thread=run-20261216094103-a1b2c3" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted" data-state="detail detail-running detail-reviewed detail-copy"><span class="icon text-[16px]" aria-hidden="true">chat</span>Open in console</a>
+  </div>
+
+  <!-- RunCopy :36 → src/components/agents/RunCopy.tsx:22-32 -->
+  <div class="mt-lg" data-state="detail-copy">
+    <div class="rounded-lg border border-l-4 border-border border-l-warning bg-surface p-md">
+      <h2 class="text-headline-sm text-text">Changes that could not come back</h2>
+      <p class="mt-xs text-body-sm text-text-secondary">This run built in its own copy of the workspace so other runs could work at the same time. 4 file(s) came back. These files were changed in the workspace too, differently, and git could not merge them:</p>
+      <ul class="mt-xs list-disc break-all pl-5 font-mono text-mono-sm text-text"><li>backend/src/main/java/com/example/shop/OrderService.java</li></ul>
+      <p class="mt-xs text-body-sm text-text-secondary">Open each file in the run’s copy (<code class="break-all font-mono text-mono-sm">/work/.sample-shop.run-20261216094103-a1b2c3</code>) and in the workspace, put the result in the workspace, then bring the rest back. Or discard the copy: its other changes are dropped.</p>
+      <div class="mt-sm flex flex-wrap items-center gap-sm">
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Bring the changes back again</button>
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Discard the copy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RunTranscript (full, no actions) :37 → RunTranscript.tsx:74-170 -->
+  <div class="mt-lg">
+    <article class="space-y-sm" aria-busy="false" data-state="detail detail-reviewed detail-copy">
+      <div class="ml-auto max-w-[85%] rounded-lg border border-brand-tint bg-brand-tint px-md py-sm">
+        <div class="mb-1 flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">can edit</span></div>
+        <p class="whitespace-pre-wrap break-words text-body-md text-text">/job-spec JOB-003</p>
+      </div>
+      <div class="rounded border border-border bg-surface-muted text-body-sm">
+        <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">edit_note</span><span class="font-semibold text-text">Edit</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">docs/renewal/jobs/JOB-003.md</span><span class="icon text-[16px] text-success" aria-hidden="true">check</span><span class="sr-only">done</span></button>
+      </div>
+      <div class="rounded-lg px-md py-xs text-body-md text-text"><p>The JOB-003 spec now lists the three payment routes, the refund rule with its legacy lines, and two open questions raised as decisions.</p></div>
+      <div class="rounded-lg border border-border bg-surface p-sm">
+        <div class="flex flex-wrap items-center gap-x-md gap-y-xs text-body-sm">
+          <span class="inline-flex items-center rounded border border-success bg-success px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Done</span>
+          <span class="font-mono text-mono-sm text-text-muted">9 turns · 3m 2s · $0.41 · sample-model</span>
+          <button type="button" aria-expanded="false" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">difference</span>1 file changed</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="space-y-sm" aria-busy="true" data-state="detail-running">
+      <div class="ml-auto max-w-[85%] rounded-lg border border-brand-tint bg-brand-tint px-md py-sm">
+        <div class="mb-1 flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">can edit</span></div>
+        <p class="whitespace-pre-wrap break-words text-body-md text-text">The plan above is approved. Implement it now, exactly as planned. …</p>
+      </div>
+      <div class="rounded border border-border bg-surface-muted text-body-sm">
+        <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">edit_note</span><span class="font-semibold text-text">Write</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">backend/src/test/java/com/example/shop/RefundRuleTest.java</span><span class="icon text-[16px] text-success" aria-hidden="true">check</span><span class="sr-only">done</span></button>
+      </div>
+      <div class="flex items-center gap-sm text-body-sm text-text-muted"><span class="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true"><span class="absolute inset-0 rounded-full bg-info opacity-60 motion-safe:animate-[live-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite]"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-info"></span></span> Working… 5 tool calls so far</div>
+    </article>
+
+    <!-- command run: no prompt event, only a 'started' status (not drawn) and output lines (src/lib/server/runs.ts:450,453; RunTranscript.tsx:92-93,106-107); summary "exit n · duration" :122 -->
+    <article class="space-y-sm" aria-busy="false" data-state="detail-command">
+      <pre class="whitespace-pre-wrap break-words font-mono text-mono-sm text-text-secondary">unit     passed   (42 tests)
+lint     passed
+audit    passed   (0 high)
+Gate result: passed</pre>
+      <div class="rounded-lg border border-border bg-surface p-sm">
+        <div class="flex flex-wrap items-center gap-x-md gap-y-xs text-body-sm">
+          <span class="inline-flex items-center rounded border border-success bg-success px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Done</span>
+          <span class="font-mono text-mono-sm text-text-muted">exit 0 · 48s</span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ShareRun :45 → src/components/agents/ShareRun.tsx:14-27 (console agent run, logged, not running) -->
+  <div class="mt-lg" data-state="detail detail-reviewed detail-copy">
+    <div class="rounded-lg border border-border bg-surface p-md">
+      <h2 class="text-headline-sm text-text">Share with the team</h2>
+      <p class="mt-xs text-body-sm text-text-secondary">The team sees every run in the run log (who, what, files). Add a short summary they can read on their machine too; the full transcript stays on this one. Check it first: no secrets or personal data (LREP refuses text that looks like a secret).</p>
+      <textarea aria-label="Summary for the team" rows="5" class="mt-sm w-full rounded border border-border-strong bg-surface p-sm text-body-sm">The JOB-003 spec now lists the three payment routes, the refund rule with its legacy lines, and two open questions raised as decisions.</textarea>
+      <div class="mt-xs flex flex-wrap items-center gap-sm">
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">send</span><span data-state="detail detail-copy">Share summary</span><span data-state="detail-reviewed">Share again</span></button>
+        <span role="status" class="text-body-sm text-success-text" data-state="detail-reviewed">Shared by Sample Lead · 16/12/2026, 10:02:00 — the team sees it after you share your work (Team).</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RunReview :46 → src/components/reviews/RunReview.tsx:34-58 -->
+  <div class="mt-lg" data-state="detail detail-running detail-reviewed detail-copy">
+    <div class="space-y-sm rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[20px] text-brand" aria-hidden="true">how_to_reg</span>
+        <h2 class="text-headline-sm text-text">Review of this run</h2>
+        <span class="inline-flex items-center rounded border border-info-border bg-info-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-info-text"><span data-state="detail detail-reviewed detail-copy">spec</span><span data-state="detail-running">build</span></span>
+        <a href="/business-jobs-explorer/JOB-003" class="font-mono text-mono-sm text-action hover:underline">JOB-003</a>
+        <span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text" data-state="detail-reviewed">accepted by Sample Lead</span>
+      </div>
+      <p class="text-body-sm text-text-secondary">Files the agent changed: <code class="mr-sm break-all font-mono text-mono-sm">docs/renewal/jobs/JOB-003.md</code>.<span data-state="detail detail-reviewed detail-copy"> Accepting also accepts the spec of JOB-003 as it is now.</span></p>
+      <p class="text-body-sm text-text-secondary" data-state="detail-reviewed">Note: Checked the refund rule against the legacy lines.</p>
+      <p class="text-body-sm text-text-muted" data-state="detail-running">Review it when the run ends.</p>
+      <div class="space-y-sm" data-state="detail detail-copy">
+        <label for="run-review-note" class="block text-body-sm font-semibold text-text">Review note (required to request changes)</label>
+        <textarea id="run-review-note" rows="3" class="w-full rounded border border-border-strong bg-surface p-sm text-body-md text-text" placeholder="What you checked, or exactly what the agent has to change"></textarea>
+        <div class="flex flex-wrap gap-sm">
+          <button type="button" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">how_to_reg</span>Accept the result</button>
+          <button type="button" disabled class="inline-flex h-control-standard max-w-full items-center gap-2 rounded border border-border-strong bg-surface px-4 text-body-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50"><span class="icon text-[16px]" aria-hidden="true">edit_note</span><span class="truncate">Request changes (the agent continues)</span></button>
+        </div>
+      </div>
+      <p class="border-t border-border pt-sm text-body-sm text-text-secondary" data-state="detail detail-reviewed detail-copy">Next step of the renewal (Tech Lead): <a href="/business-jobs-explorer/JOB-003" class="text-action underline">Review the JOB-003 spec and mark it specified</a></p>
+    </div>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

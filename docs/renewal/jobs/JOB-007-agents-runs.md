@@ -36,7 +36,7 @@ tests: [TC-001-01, TC-002-04]
 
 ## Design
 
-- Pages: Agent console, Runs monitor. Contracts: 9 routes (skill 03 / G2).
+- Pages: Agent console, Runs monitor. Contract: [`design/contracts/agents-runs.json`](../../features/lrep-web-renewal/design/contracts/agents-runs.json) (W3). It covers 10 route files and 13 operations (6 GET, 7 POST): Runs ×9 (`runs`, `runs/[id]`, `cancel`, `copy`, `diff`, `revert`, `share`, `by-group`, `queue`) and `reviews`. Checked against the legacy baseline with 0 missing and 0 extra ([parity W3](../../features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md)); draft for G2 (skill 03). Run output is polled as JSON (`GET /api/runs/{id}?after=`); nothing is streamed.
 
 ## Not carried over
 

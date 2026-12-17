@@ -1,0 +1,844 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — understand (JOB-003)",
+    "version": "0.1.0-draft",
+    "summary": "Legacy, Groups and scope, and Security routes of lrep-web, contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W2 contract, menu group `understand` (JOB-003): 10 route files, 14 operations. Made from the legacy baseline route files (x-source = reference file:line). Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept (e.g. security and security/leads map every library error to 409, protect and scope to 400; some 404s are text/plain). The product's masked copy (`lrep protect`, .lrep/legacy-safe) stays a product feature: the S1 exception AMB-009 changes how agents read lrep-web during this renewal, not what the renewed LREP does. Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w2.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-003",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/4-routes-understand-overview.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:9-17 (whoAmI, person)",
+      "lrep/lib/workspace.mjs:739-742 (evidenceRoot: evolve → ws; protected and built → .lrep/legacy-safe; else the legacy folder)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter — same rules as platform.json x-guard (Host 403; POST: Origin 403, Content-Type 415, view-generation bump).",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor — every operation in this file is @RequiresWorkspace → 409 'No workspace is open. Open or create one on the Setup page (/setup).'",
+      "body": "com.kosign.lrep.web.JsonBodyReader → {} for missing / unparsable / non-object bodies.",
+      "identity": "groups/confirm, security, security/leads use Who#person (400 with the shared message); scope POST uses whoAmI with its own 400 text; protect POST uses whoAmI with no pre-check (the library throws on 'unknown').",
+      "legacyRead": "All legacy reads go through com.kosign.lrep.workspace.EvidenceRoot (same root choice as evidenceRoot) with the same SECRET file pattern (show.mjs:9; legacysearch.ts:12; screenrender.mjs:13), realpath containment and 1 000 000-byte cap.",
+      "cache": "No route in this file is cached on the server. Only legacy/asset sends a cache header (private, max-age=300), and legacy/render sends no-store for drawn pages; those headers are part of the contract."
+    }
+  },
+  "paths": {
+    "/api/legacy/asset": {
+      "get": {
+        "operationId": "legacyAsset",
+        "tags": ["Legacy"],
+        "summary": "A stylesheet, image or font of the legacy, read-only, for the drawn legacy screen.",
+        "description": "CSS comes from the evidence root (masked copy when protected) and is rewritten so url()/@import point back at /api/legacy/asset?from=…&ref=… and external URLs are removed; images and fonts come from the original legacy folder. Allowed types only (css, png, jpg/jpeg, gif, bmp, svg, webp, ico, woff, woff2, ttf, eot); 5 000 000-byte cap; symlink escape and SECRET names refused. Falls back to a by-name match over the root (depth 14 / 200 000 files, in-process index cache).",
+        "x-source": [
+          "src/app/api/legacy/asset/route.ts:8-17",
+          "src/app/api/legacy/asset/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/legacy/asset/route.ts:13 (from/ref truncated to 500)",
+          "src/app/api/legacy/asset/route.ts:14,16 (404 text/plain)",
+          "src/app/api/legacy/asset/route.ts:15 (headers)",
+          "lrep/lib/screenrender.mjs:13-31 (SECRET, ASSET_TYPES, roots, safeRel)",
+          "lrep/lib/screenrender.mjs:38-104 (resolveRef, matchByName, rewriteCss)",
+          "lrep/lib/screenrender.mjs:183-205 (legacyAsset)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.LegacyController#asset",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameters from, ref)",
+          "contentType": "Binary or text body (ResponseEntity<byte[]>) with the asset's own Content-Type; headers X-Content-Type-Options nosniff, the fixed Content-Security-Policy and Cache-Control private, max-age=300 exactly as route.ts:15. Not found → 404 text/plain 'not found'.",
+          "cache": "force-dynamic → no server-side response cache; the browser cache header above is kept"
+        },
+        "x-screen": ["none in baseline (no page calls it directly: the HTML returned by GET /api/legacy/render points at it, lrep/lib/screenrender.mjs:96,168-176; shown in src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:166 → ScreenPreview.tsx:101 and src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:81)"],
+        "parameters": [
+          { "name": "from", "in": "query", "required": false, "description": "View-page path the reference is relative to; first 500 chars; default ''.", "schema": { "type": "string" } },
+          { "name": "ref", "in": "query", "required": false, "description": "The href as written in the legacy; first 500 chars; default ''.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The asset (route.ts:15).",
+            "headers": {
+              "x-content-type-options": { "schema": { "type": "string", "const": "nosniff" } },
+              "content-security-policy": { "schema": { "type": "string", "const": "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:" } },
+              "cache-control": { "schema": { "type": "string", "const": "private, max-age=300" } }
+            },
+            "content": { "*/*": { "schema": { "type": "string", "format": "binary" } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Library returned null or threw (route.ts:14,16).", "content": { "text/plain": { "schema": { "type": "string", "const": "not found" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/legacy/file": {
+      "get": {
+        "operationId": "legacyFile",
+        "tags": ["Legacy"],
+        "summary": "One legacy file's lines, read-only; secrets and credential config refused.",
+        "x-source": [
+          "src/app/api/legacy/file/route.ts:8-13",
+          "src/app/api/legacy/file/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/legacy/file/route.ts:11 (file truncated to 1000)",
+          "src/app/api/legacy/file/route.ts:12 (thrown → 400)",
+          "src/lib/server/screen.ts:4-8 (readLegacyFile, max 2000 lines)",
+          "lrep/lib/show.mjs:9,22-31 (SECRET, readLegacy)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.LegacyController#file",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter file)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:166 → ScreenPreview.tsx:22"],
+        "parameters": [ { "name": "file", "in": "query", "required": false, "description": "Legacy-relative path; first 1000 chars; default ''.", "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "screen.ts:7", "content": { "application/json": { "schema": { "type": "object", "required": ["file", "lines", "total", "truncated"], "properties": { "file": { "type": "string" }, "lines": { "type": "array", "maxItems": 2000, "items": { "type": "string" } }, "total": { "type": "integer" }, "truncated": { "type": "boolean" } } } } } },
+          "400": {
+            "description": "Any thrown error (route.ts:12).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "path": { "value": { "error": "Not a path inside the legacy folder." }, "x-source": "show.mjs:24,28" },
+              "secret": { "value": { "error": "LREP does not show secrets or credential/config files (.env, keys, .prop/.properties)." }, "x-source": "show.mjs:25" },
+              "missing": { "summary": "Template", "value": { "error": "<file> does not exist in the legacy folder." }, "x-source": "show.mjs:27" },
+              "large": { "summary": "Template", "value": { "error": "<file> is larger than 1 MB." }, "x-source": "show.mjs:29" }
+            } } },
+            "x-open-question": "Q-W2-500: errors from evidenceRoot/realpath of the root itself (e.g. a missing legacy folder) carry the Node.js error message; the Java message text will differ — the parity test compares status and the presence of `error` for this case only."
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/legacy/render": {
+      "get": {
+        "operationId": "legacyRender",
+        "tags": ["Legacy"],
+        "summary": "The legacy screen's view page drawn from the source (nothing runs), or JSON facts with ?info.",
+        "description": "Finds inventory.uiRoutes[].path === path; picks the first view file (.jsp/.jspf/.jspx/.html/.htm/.vm/.ftl/.tag); expands includes to depth 4 / 30 files; strips comments, scripts, scriptlets, expressions, server tags, frames, on* handlers, form actions, links, meta refresh and base; marks empty grids; rewrites stylesheet and image references to /api/legacy/asset. The CSP is built from the request protocol and Host header. Meant for a sandboxed iframe.",
+        "x-source": [
+          "src/app/api/legacy/render/route.ts:12-22",
+          "src/app/api/legacy/render/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/legacy/render/route.ts:9 (csp)",
+          "src/app/api/legacy/render/route.ts:18 (info → JSON)",
+          "src/app/api/legacy/render/route.ts:19 (not renderable → reason page)",
+          "src/app/api/legacy/render/route.ts:20 (drawn page)",
+          "src/app/api/legacy/render/route.ts:21 (thrown → 400 JSON)",
+          "lrep/lib/screenrender.mjs:106-180 (renderLegacyScreen)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.LegacyController#render",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameters path, info)",
+          "contentType": "?info present and non-empty → application/json; otherwise text/html; charset=utf-8 with Content-Security-Policy (both HTML cases) and, for a drawn page only, X-Content-Type-Options nosniff and Cache-Control no-store (route.ts:19-20).",
+          "cache": "force-dynamic → no server-side cache; drawn page sends no-store",
+          "notes": "The reason page interpolates `reason` without HTML escaping (route.ts:19; legacy-analysis OI-19). Kept 1:1 here; the security review (skill 05) decides whether escaping is a permitted fix — escaping would not change what the user sees for analysis-derived reasons."
+        },
+        "x-screen": [
+          "src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:166 → ScreenPreview.tsx:63 (?info=1)",
+          "src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:166 → ScreenPreview.tsx:101 (iframe)",
+          "src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:81 (iframe when no legacyUrl)"
+        ],
+        "parameters": [
+          { "name": "path", "in": "query", "required": false, "description": "Screen path as in the analysis; first 500 chars.", "schema": { "type": "string" } },
+          { "name": "info", "in": "query", "required": false, "description": "Any non-empty value → JSON facts instead of HTML.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON facts (info), the reason page, or the drawn page.",
+            "headers": {
+              "content-security-policy": { "description": "HTML only: default-src 'none'; style-src <origin> 'unsafe-inline'; img-src <origin> data:; font-src <origin> data:; form-action 'none'; base-uri 'none'; frame-ancestors <origin> (origin = request protocol + Host).", "schema": { "type": "string" } },
+              "x-content-type-options": { "description": "Drawn page only.", "schema": { "type": "string", "const": "nosniff" } },
+              "cache-control": { "description": "Drawn page only.", "schema": { "type": "string", "const": "no-store" } }
+            },
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/RenderInfo" } },
+              "text/html; charset=utf-8": { "schema": { "type": "string" } }
+            }
+          },
+          "400": {
+            "description": "route.ts:21",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noScreen": { "summary": "Template (also when there is no analysis)", "value": { "error": "No screen <path> in the analysis." }, "x-source": "screenrender.mjs:114" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/legacy/screen": {
+      "get": {
+        "operationId": "legacyScreen",
+        "tags": ["Legacy"],
+        "summary": "One legacy screen from the analysis: files, guards, group, and each action with its SQL (lrep show screen).",
+        "x-source": [
+          "src/app/api/legacy/screen/route.ts:8-13",
+          "src/app/api/legacy/screen/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/legacy/screen/route.ts:12 (thrown → 404)",
+          "src/lib/server/screen.ts:10-23 (ScreenAction, ScreenDetail)",
+          "lrep/lib/show.mjs:12-16 (no analysis)",
+          "lrep/lib/show.mjs:59-73 (showScreen)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.LegacyController#screen",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter path)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:166 → ScreenPreview.tsx:61"],
+        "parameters": [ { "name": "path", "in": "query", "required": false, "description": "Matches path, '/'+path or '/'+path+'.act'; first 500 chars.", "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "show.mjs:72", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ScreenDetail" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": {
+            "description": "Every thrown error (route.ts:12).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noAnalysis": { "value": { "error": "No analysis yet: run lrep analyze." }, "x-source": "show.mjs:14" },
+              "noScreen": { "summary": "Template", "value": { "error": "No screen <path> in the analysis (lrep show group <id> lists them)." }, "x-source": "show.mjs:62" }
+            } } }
+          },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/legacy/search": {
+      "get": {
+        "operationId": "legacySearch",
+        "tags": ["Legacy"],
+        "summary": "Literal, case-sensitive text search in the legacy, for citing code in rules (max 40 hits).",
+        "description": "Walks the real evidence root synchronously, per request, no cache. Skips dot-names, the SKIP_DIRS folders, non-text extensions, SECRET names and files over 1 000 000 bytes. q.trim().length < 2 or a missing root → {hits:[], truncated:false, files:0}.",
+        "x-source": [
+          "src/app/api/legacy/search/route.ts:8-13",
+          "src/app/api/legacy/search/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/legacy/search/route.ts:11 (q truncated to 200)",
+          "src/lib/server/legacysearch.ts:9-13 (SKIP_DIRS, TEXT_EXT, SECRET, MAX_FILE)",
+          "src/lib/server/legacysearch.ts:15 (Hit)",
+          "src/lib/server/legacysearch.ts:28-47 (searchLegacy)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.LegacyController#search",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter q)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:156 → SectionCard.tsx:103 → RuleBuilder.tsx:39"],
+        "x-open-question": ["Q-W2-500: readFileSync after statSync is not guarded (legacysearch.ts:38); an unreadable file gives an unhandled Next.js 500 whose body shape the legacy does not fix."],
+        "parameters": [ { "name": "q", "in": "query", "required": false, "description": "Literal text; first 200 chars; default ''.", "schema": { "type": "string" } } ],
+        "responses": {
+          "200": {
+            "description": "legacysearch.ts:30-31,42,46",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["hits", "truncated", "files"], "properties": {
+              "hits": { "type": "array", "maxItems": 40, "items": { "type": "object", "required": ["file", "line", "text"], "properties": { "file": { "type": "string" }, "line": { "type": "integer" }, "text": { "type": "string", "description": "Trimmed line, first 200 chars." } } } },
+              "truncated": { "type": "boolean" },
+              "files": { "type": "integer", "description": "Files read so far." }
+            } } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/groups/confirm": {
+      "post": {
+        "operationId": "groupsConfirm",
+        "tags": ["Groups and scope"],
+        "summary": "A person confirms, renames, splits or merges the proposed menu groups; Epic jobs are synced.",
+        "description": "Writes mapping/analysis/menu-groups.confirmed.json {confirmedBy, confirmedAt, basedOn, groups[{id, title (≤ 80), screens}]}, history 'groups-confirmed', then syncEpicJobs creates/refreshes docs/renewal/jobs/<JOB-id>-<slug>.md. Not transactional: the confirmation stays written if the Epic sync throws (400). Agents are blocked from this route by the kit guard.",
+        "x-source": [
+          "src/app/api/groups/confirm/route.ts:8-24",
+          "src/app/api/groups/confirm/route.ts:11 (person → 400)",
+          "src/app/api/groups/confirm/route.ts:13 (groups[] required)",
+          "src/app/api/groups/confirm/route.ts:14-16 (coercion)",
+          "src/app/api/groups/confirm/route.ts:18-20 (confirmGroups, syncEpicJobs, response)",
+          "src/app/api/groups/confirm/route.ts:21-23 (thrown → 400)",
+          "lrep/lib/workspace.mjs:285-309 (confirmGroups)",
+          "lrep/lib/epic.mjs:114-145 (syncEpicJobs)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.GroupsController#confirm",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": ["src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:68"],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "groups": { "type": "array", "description": "Required (non-array → 400). Each item coerced: id = String(id ?? ''), title = String(title ?? ''), screens = array → String each, else [].", "items": { "type": "object", "properties": { "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,40}$" }, "title": { "type": "string" }, "screens": { "type": "array", "items": { "type": "string" } } } } }
+          } } } }
+        },
+        "responses": {
+          "200": {
+            "description": "route.ts:20",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["ok", "confirmedBy", "groups", "epics"], "properties": {
+              "ok": { "type": "boolean", "const": true },
+              "confirmedBy": { "type": "string" },
+              "groups": { "type": "integer", "description": "Number of confirmed groups." },
+              "epics": { "$ref": "#/components/schemas/EpicSync" }
+            } } } }
+          },
+          "400": {
+            "description": "route.ts:11,13,22",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "person": { "value": { "error": "Set your name in Settings first: LREP records who made each change." }, "x-source": "who.ts:16" },
+              "groups": { "value": { "error": "groups[] required" }, "x-source": "groups/confirm/route.ts:13" },
+              "role": { "summary": "Template", "value": { "error": "Confirming the menu groups needs the role Tech Lead or Team Lead in the team roster; <name> does not have it." }, "x-source": "workspace.mjs:286; team.mjs:53" },
+              "noAnalysis": { "value": { "error": "No analysis yet. Run: lrep analyze" }, "x-source": "workspace.mjs:288" },
+              "noneOne": { "value": { "error": "Confirm at least one menu group." }, "x-source": "workspace.mjs:292" },
+              "id": { "summary": "Template", "value": { "error": "group id \"<id>\" must be lowercase letters, digits and dashes" }, "x-source": "workspace.mjs:295" },
+              "title": { "summary": "Template", "value": { "error": "group <id> needs a title" }, "x-source": "workspace.mjs:296" },
+              "noScreens": { "summary": "Template", "value": { "error": "group <id> has no screens" }, "x-source": "workspace.mjs:297" },
+              "unknown": { "summary": "Template", "value": { "error": "unknown screen <sc>" }, "x-source": "workspace.mjs:299" },
+              "twice": { "summary": "Template", "value": { "error": "screen <sc> is in two groups" }, "x-source": "workspace.mjs:300" },
+              "missing": { "summary": "Template (up to 5 screens listed)", "value": { "error": "every screen needs a group; missing: <screens>" }, "x-source": "workspace.mjs:305" }
+            } } },
+            "x-note": "Also 'The analysis found no screens, so LREP could not read this legacy yet (…). There is nothing to confirm.' (workspace.mjs:291) and the Epic-sync message (epic.mjs:116); see the analysis §4 for the full list."
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/scope": {
+      "get": {
+        "operationId": "scopePreview",
+        "tags": ["Groups and scope"],
+        "summary": "Read-only preview: what a candidate scope (?in=a,b) would share with the part that stays on the legacy.",
+        "x-source": [
+          "src/app/api/scope/route.ts:8-15",
+          "src/app/api/scope/route.ts:12 (no confirmed groups → 400)",
+          "src/app/api/scope/route.ts:13 (in parsing)",
+          "lrep/lib/coexist.mjs:9-12 (SharedTable, SharedRoute)",
+          "lrep/lib/coexist.mjs:27-59 (coexistence)",
+          "lrep/lib/coexist.mjs:136-146 (coexistenceFor)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.ScopeController#preview",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter in)",
+          "contentType": "application/json",
+          "cache": "no segment config; request-reading handler → no cache"
+        },
+        "x-screen": ["src/app/(app)/menu-groups/page.tsx:64 → ScopePicker.tsx:36"],
+        "parameters": [ { "name": "in", "in": "query", "required": false, "description": "Comma-separated group ids; trimmed; empties dropped.", "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "coexist.mjs:29-33,58", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Coexistence" } } } },
+          "400": { "description": "route.ts:12", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Confirm the menu groups first." } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "scopeChoose",
+        "tags": ["Groups and scope"],
+        "summary": "The PM chooses which confirmed menu groups this renewal covers.",
+        "description": "Writes mapping/analysis/renewal-scope.json {$comment, decidedBy, decidedAt, basedOn, note (≤ 500), inScope[], outOfScope[{id, reason (≤ 300)}]} and history 'scope'; when the scope is partial, raises up to 2 decisions (sources scope:coexistence-data, scope:coexistence-access); then syncs Epic jobs. PM role checked by the library. Agents are blocked from this route by the kit guard.",
+        "x-source": [
+          "src/app/api/scope/route.ts:18-33",
+          "src/app/api/scope/route.ts:22 (inScope[] required)",
+          "src/app/api/scope/route.ts:23-24 (reasons coercion)",
+          "src/app/api/scope/route.ts:25-26 (whoAmI 'unknown' → 400)",
+          "src/app/api/scope/route.ts:28-29 (chooseRenewalScope, response)",
+          "src/app/api/scope/route.ts:30-32 (thrown → 400)",
+          "lrep/lib/coexist.mjs:85-90 (chooseRenewalScope)",
+          "lrep/lib/coexist.mjs:93-134 (raiseCoexistenceDecisions)",
+          "lrep/lib/workspace.mjs:215-233 (setRenewalScope)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.ScopeController#choose",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). whoAmI check in the controller (own 400 text), after the body is read and inScope checked.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "no segment config; no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/menu-groups/page.tsx:64 → ScopePicker.tsx:49",
+          "src/app/(app)/menu-groups/page.tsx:81 → GroupEditor.tsx:80"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "inScope": { "type": "array", "items": { "type": "string" }, "description": "Required (non-array → 400); items → String." },
+            "reasons": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Group id → reason; non-object ignored; values → String(v ?? '')." },
+            "note": { "type": "string" }
+          } } } }
+        },
+        "responses": {
+          "200": {
+            "description": "route.ts:29",
+            "content": { "application/json": { "schema": { "type": "object", "required": ["ok", "inScope", "outOfScope", "raised", "epics"], "properties": {
+              "ok": { "type": "boolean", "const": true },
+              "inScope": { "type": "integer" },
+              "outOfScope": { "type": "integer" },
+              "raised": { "type": "array", "items": { "type": "string" }, "description": "Decision ids created." },
+              "epics": { "type": "array", "items": { "type": "string" }, "description": "Epic ids created." }
+            } } } }
+          },
+          "400": {
+            "description": "route.ts:22,26,31",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "inScope": { "value": { "error": "inScope[] required" }, "x-source": "scope/route.ts:22" },
+              "name": { "value": { "error": "Set your name in Settings first: the scope records who chose it." }, "x-source": "scope/route.ts:26" },
+              "notConfirmed": { "value": { "error": "Confirm the menu groups first; the scope is chosen from the confirmed groups." }, "x-source": "workspace.mjs:217" },
+              "libName": { "value": { "error": "Set your name first: the scope records who chose it." }, "x-source": "workspace.mjs:218" },
+              "role": { "summary": "Template", "value": { "error": "Choosing the renewal scope needs the role PM in the team roster; <name> does not have it." }, "x-source": "workspace.mjs:219; team.mjs:53" },
+              "noGroup": { "summary": "Template", "value": { "error": "No confirmed group \"<id>\"." }, "x-source": "workspace.mjs:222" },
+              "empty": { "value": { "error": "Choose at least one menu group to renew." }, "x-source": "workspace.mjs:223" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/security": {
+      "get": {
+        "operationId": "securityGet",
+        "tags": ["Security"],
+        "summary": "Security findings, audits, lead dismissals and open problems.",
+        "x-source": [
+          "src/app/api/security/route.ts:8-12",
+          "src/app/api/security/route.ts:6 (dynamic = 'force-dynamic')",
+          "lrep/lib/security.mjs:21-31 (Finding, Audit, LeadDismissal, readSecurity)",
+          "lrep/lib/security.mjs:198 (securityProblems)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.SecurityController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/security-compliance-audit/page.tsx:74 readSecurity + securityProblems → FindingsBoard)"],
+        "responses": {
+          "200": { "description": "route.ts:11", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SecurityView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "securityCloseFinding",
+        "tags": ["Security"],
+        "summary": "A person closes a finding: fixed (where) or dismissed (why).",
+        "description": "status 'fixed' → fixed, anything else → dismissed; note first 500 chars, must be ≥ 10 chars after collapsing whitespace. Rewrites docs/security/findings.json and appends history 'security-close'. Every library error → 409.",
+        "x-source": [
+          "src/app/api/security/route.ts:15-24",
+          "src/app/api/security/route.ts:18 (person → 400)",
+          "src/app/api/security/route.ts:21 (coercion, closeFinding)",
+          "src/app/api/security/route.ts:23 (thrown → 409)",
+          "lrep/lib/security.mjs:86-100 (closeFinding)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.SecurityController#closeFinding",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "The agent check reads LREP_AGENT=1 from the server environment (security.mjs:87), as the legacy."
+        },
+        "x-screen": ["src/app/(app)/security-compliance-audit/page.tsx:74 → FindingsBoard.tsx:21"],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "id": { "type": "string" }, "status": { "type": "string", "description": "'fixed' → fixed; anything else → dismissed." }, "note": { "type": "string" } } } } } },
+        "responses": {
+          "200": { "description": "route.ts:22", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SecurityView" } } } },
+          "400": { "description": "No name (route.ts:18).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Set your name in Settings first: LREP records who made each change." } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard) or any library error (route.ts:23).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "agent": { "value": { "error": "Findings are closed by people, not agents." }, "x-source": "security.mjs:87" },
+              "name": { "value": { "error": "Set your name first: closing a finding records who did it." }, "x-source": "security.mjs:88" },
+              "fixedNote": { "value": { "error": "Say where it is fixed (file:line, commit or REQ-ID) — at least 10 characters." }, "x-source": "security.mjs:91" },
+              "dismissNote": { "value": { "error": "Say why it is dismissed — at least 10 characters." }, "x-source": "security.mjs:91" },
+              "role": { "summary": "Template (only when a roster exists)", "value": { "error": "Closing a security finding needs the role Security in the team roster; <name> does not have it." }, "x-source": "security.mjs:92; team.mjs:53" },
+              "noFinding": { "summary": "Template", "value": { "error": "No finding <id>" }, "x-source": "security.mjs:95" },
+              "closed": { "summary": "Template", "value": { "error": "<id> is already <status> (by <closedBy>)." }, "x-source": "security.mjs:96" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/security/leads": {
+      "get": {
+        "operationId": "securityLeadsGet",
+        "tags": ["Security"],
+        "summary": "The legacy security leads of a group and what was done about each.",
+        "description": "group '_shared' = leads in files no group owns. Unknown group or no analysis → []. Leads are cached in-process keyed by inventory.json mtime.",
+        "x-source": [
+          "src/app/api/security/leads/route.ts:9-14",
+          "src/app/api/security/leads/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/app/api/security/leads/route.ts:12 (group default '')",
+          "lrep/lib/security.mjs:104-105 (Lead)",
+          "lrep/lib/security.mjs:109-145 (groupLeads, cache)",
+          "lrep/lib/security.mjs:149-160 (leadState)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.SecurityController#leads",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameter group)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no HTTP cache; the in-process lead cache keyed by inventory.json mtime is kept"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/security-compliance-audit/page.tsx:59 leadState(p.ws, SHARED) → SecurityLeads at :62; src/app/(app)/business-jobs-explorer/[id]/page.tsx:52)"],
+        "parameters": [ { "name": "group", "in": "query", "required": false, "description": "Group id, or '_shared'; default ''.", "schema": { "type": "string" } } ],
+        "responses": {
+          "200": { "description": "route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Leads" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "securityLeadsDismiss",
+        "tags": ["Security"],
+        "summary": "The Security person dismisses leads that are not holes in the new code, with the reason.",
+        "description": "ids → String each, first 500; note first 500 chars, ≥ 10 chars after collapsing whitespace. Appends {lead, group, note, by, at} to leadDismissals in docs/security/findings.json (already-dismissed ids skipped) and history 'security-leads-dismissed'. Every library error → 409.",
+        "x-source": [
+          "src/app/api/security/leads/route.ts:17-27",
+          "src/app/api/security/leads/route.ts:20 (person → 400)",
+          "src/app/api/security/leads/route.ts:23-25 (coercion, dismissLeads, leadState)",
+          "src/app/api/security/leads/route.ts:26 (thrown → 409)",
+          "lrep/lib/security.mjs:171-187 (dismissLeads)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.SecurityController#dismissLeads",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/security-compliance-audit/page.tsx:62 → SecurityLeads.tsx:70",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:52 → SecurityLeads.tsx:70"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "group": { "type": "string" }, "ids": { "type": "array", "maxItems": 500, "items": { "type": "string" } }, "note": { "type": "string" } } } } } },
+        "responses": {
+          "200": { "description": "route.ts:25", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Leads" } } } },
+          "400": { "description": "No name (route.ts:20).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Set your name in Settings first: LREP records who made each change." } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard) or any library error (route.ts:26).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "guard.ts:30" },
+              "agent": { "value": { "error": "Leads are dismissed by people, not agents: record a finding instead, or report why it is not a hole." }, "x-source": "security.mjs:172" },
+              "name": { "value": { "error": "Set your name first: dismissing a lead records who did it." }, "x-source": "security.mjs:173" },
+              "note": { "value": { "error": "Say why these leads are not holes in the new code — at least 10 characters." }, "x-source": "security.mjs:175" },
+              "role": { "summary": "Template (only when a roster exists)", "value": { "error": "Dismissing a security lead needs the role Security in the team roster; <name> does not have it." }, "x-source": "security.mjs:176; team.mjs:53" },
+              "notLead": { "summary": "Template (up to 3 ids)", "value": { "error": "Not a lead of <group>: <ids>" }, "x-source": "security.mjs:179" },
+              "none": { "value": { "error": "No lead given." }, "x-source": "security.mjs:179" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/protect": {
+      "get": {
+        "operationId": "protectGet",
+        "tags": ["Security"],
+        "summary": "Data protection state: the masked copy of the legacy, and secrets / personal data found in what the team wrote (file:line:kind only).",
+        "x-source": [
+          "src/app/api/protect/route.ts:9-13",
+          "src/app/api/protect/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/lib/server/protect.ts:5-14 (protectView)",
+          "lrep/lib/sensitive.mjs:234-238 (readProtect, defaults on:true)",
+          "lrep/lib/sensitive.mjs:268-281 (protectProblems)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.ProtectController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "Values are never returned: findings carry file, line, kind and class only (protect.ts:4)."
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/security-compliance-audit/page.tsx:68 protectView(p.ws) → DataProtection)"],
+        "responses": {
+          "200": { "description": "protect.ts:8-13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProtectView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "protectAction",
+        "tags": ["Security"],
+        "summary": "build: rebuild the masked copy · off/on: a person lets agents read the original (Security, with a reason) or stops it.",
+        "description": "build: reads every legacy file, writes masked copies to .lrep/legacy-safe.tmp, re-scans, writes README-LREP.txt, replaces .lrep/legacy-safe (recursive delete + rename), writes .lrep/protect.json, history 'legacy-protect' — long-running, synchronous, destructive to the old copy only. off: .lrep/protect.json on:false with the reason, history 'legacy-protect-setting'. on: on:true.",
+        "x-source": [
+          "src/app/api/protect/route.ts:16-28",
+          "src/app/api/protect/route.ts:20 (whoAmI, no pre-check)",
+          "src/app/api/protect/route.ts:22-24 (build, off, on)",
+          "src/app/api/protect/route.ts:25 (Unknown action → 400)",
+          "src/app/api/protect/route.ts:27 (thrown → 400)",
+          "lrep/lib/sensitive.mjs:287-331 (buildMaskedCopy)",
+          "lrep/lib/sensitive.mjs:334-342 (setProtection)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.understand.ProtectController#action",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). No person pre-check (the library throws on 'unknown').",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "build may run for minutes on a large legacy and stays synchronous in one request, as the legacy."
+        },
+        "x-screen": [
+          "src/app/(app)/security-compliance-audit/page.tsx:68 → DataProtection.tsx:30",
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:56 ({action:'on'} then {action:'build'})"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "action": { "type": "string", "enum": ["build", "off", "on"] }, "why": { "type": "string", "description": "Used for off." } } } } } },
+        "responses": {
+          "200": { "description": "route.ts:26", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProtectView" } } } },
+          "400": {
+            "description": "route.ts:25,27",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "action": { "value": { "error": "Unknown action." }, "x-source": "protect/route.ts:25" },
+              "buildName": { "value": { "error": "Set your name first: building the masked copy is recorded with who did it." }, "x-source": "sensitive.mjs:288" },
+              "noLegacy": { "value": { "error": "No legacy folder to protect (evolve mode, or the legacy path does not exist)." }, "x-source": "sensitive.mjs:290" },
+              "name": { "value": { "error": "Set your name first." }, "x-source": "sensitive.mjs:335" },
+              "why": { "value": { "error": "Say why agents may read the original legacy (who allowed it)." }, "x-source": "sensitive.mjs:336" },
+              "role": { "summary": "Template (off, only when a roster exists)", "value": { "error": "Letting agents read the original legacy needs the role Security in the team roster; <name> does not have it." }, "x-source": "sensitive.mjs:338; team.mjs:53" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" } } },
+      "RenderInfo": {
+        "type": "object",
+        "required": ["path", "file", "reason", "includes", "dynamic", "scripts", "renderable"],
+        "description": "renderLegacyScreen result without html, plus renderable = !!html.",
+        "properties": {
+          "path": { "type": "string" },
+          "file": { "type": ["string", "null"] },
+          "reason": { "type": ["string", "null"] },
+          "includes": { "type": "array", "items": { "type": "string" } },
+          "dynamic": { "type": "integer" },
+          "scripts": { "type": "integer" },
+          "renderable": { "type": "boolean" }
+        },
+        "x-source": "lrep/lib/screenrender.mjs:109; src/app/api/legacy/render/route.ts:18"
+      },
+      "ScreenAction": {
+        "type": "object",
+        "required": ["id", "found", "file", "line", "handler", "tables", "dbOps", "sql", "readOnly", "guards", "calledAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "found": { "type": "boolean" },
+          "file": { "type": ["string", "null"] },
+          "line": { "type": ["integer", "null"] },
+          "handler": { "type": ["string", "null"] },
+          "tables": { "type": "array", "items": { "type": "string" } },
+          "dbOps": { "type": "array", "items": { "type": "string" } },
+          "sql": { "type": "array", "items": { "type": "object", "required": ["id", "kind", "type", "file", "line"], "properties": { "id": { "type": "string" }, "kind": { "type": "string" }, "type": { "type": ["string", "null"] }, "file": { "type": ["string", "null"] }, "line": { "type": ["integer", "null"] } } } },
+          "readOnly": { "type": "boolean" },
+          "guards": { "type": "array", "items": { "type": "string" } },
+          "calledAt": { "type": "array", "items": { "type": "object", "required": ["file", "line"], "properties": { "file": { "type": "string" }, "line": { "type": "integer" } } } },
+          "declared": { "type": ["string", "null"], "description": "Only on found actions (jex wsvc, else null)." }
+        },
+        "x-source": "lrep/lib/show.mjs:65-70; src/lib/server/screen.ts:10-14"
+      },
+      "ScreenDetail": {
+        "type": "object",
+        "required": ["kind", "path", "component", "guards", "declared", "group", "groupBy", "files", "actions", "tables", "opens"],
+        "properties": {
+          "kind": { "type": "string", "const": "screen" },
+          "path": { "type": "string" },
+          "component": { "type": ["string", "null"] },
+          "guards": { "type": "array", "items": { "type": "string" } },
+          "declared": { "type": "object", "required": ["file", "line"], "properties": { "file": { "type": "string" }, "line": { "type": "integer" } } },
+          "group": { "oneOf": [ { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } }, { "type": "null" } ] },
+          "groupBy": { "type": ["string", "null"] },
+          "files": { "type": "array", "maxItems": 12, "items": { "type": "string" } },
+          "actions": { "type": "array", "items": { "$ref": "#/components/schemas/ScreenAction" } },
+          "tables": { "type": "array", "items": { "type": "string" } },
+          "opens": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "lrep/lib/show.mjs:72; src/lib/server/screen.ts:15-18"
+      },
+      "EpicSync": {
+        "type": "object",
+        "required": ["created", "refreshed", "orphaned"],
+        "properties": { "created": { "type": "array", "items": { "type": "string" } }, "refreshed": { "type": "array", "items": { "type": "string" } }, "orphaned": { "type": "array", "items": { "type": "string" } } },
+        "x-source": "lrep/lib/epic.mjs:145"
+      },
+      "Coexistence": {
+        "type": "object",
+        "required": ["partial", "renewed", "legacy", "sharedTables", "sharedRoutes"],
+        "description": "All empty with partial:false when nothing is left on the legacy.",
+        "properties": {
+          "partial": { "type": "boolean" },
+          "renewed": { "type": "array", "items": { "type": "string" } },
+          "legacy": { "type": "array", "items": { "type": "string" } },
+          "sharedTables": { "type": "array", "items": { "type": "object", "required": ["table", "renewed", "legacy", "writtenByRenewed", "writtenByLegacy"], "properties": {
+            "table": { "type": "string" },
+            "renewed": { "type": "array", "items": { "type": "string" } },
+            "legacy": { "type": "array", "items": { "type": "string" } },
+            "writtenByRenewed": { "type": "string", "enum": ["yes", "no", "unknown"] },
+            "writtenByLegacy": { "type": "string", "enum": ["yes", "no", "unknown"] }
+          } } },
+          "sharedRoutes": { "type": "array", "items": { "type": "object", "required": ["route", "file", "line", "renewed", "legacy"], "properties": {
+            "route": { "type": "string" },
+            "file": { "type": "string" },
+            "line": { "type": ["integer", "null"] },
+            "renewed": { "type": "array", "items": { "type": "string" } },
+            "legacy": { "type": "array", "items": { "type": "string" } }
+          } } }
+        },
+        "x-source": "lrep/lib/coexist.mjs:9-12,27-34,52-58"
+      },
+      "Finding": {
+        "type": "object",
+        "required": ["id", "group", "severity", "location", "issue", "evidence", "fix", "where", "foundAt", "run", "status"],
+        "properties": {
+          "id": { "type": "string", "description": "SEC-nnn" },
+          "group": { "type": ["string", "null"] },
+          "severity": { "type": "string" },
+          "location": { "type": "string" },
+          "issue": { "type": "string" },
+          "evidence": { "type": "string" },
+          "fix": { "type": ["string", "null"] },
+          "where": { "type": "string", "enum": ["legacy", "new"] },
+          "foundAt": { "type": "string" },
+          "run": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["open", "fixed", "dismissed"] },
+          "closedBy": { "type": "string" },
+          "closedAt": { "type": "string" },
+          "note": { "type": "string" },
+          "lead": { "type": "string", "description": "Present when recorded from a lead (security.mjs:152)." }
+        },
+        "x-source": "lrep/lib/security.mjs:21-22"
+      },
+      "Audit": {
+        "type": "object",
+        "required": ["group", "at", "run", "codeHash", "findings"],
+        "properties": { "group": { "type": "string" }, "at": { "type": "string" }, "run": { "type": ["string", "null"] }, "codeHash": { "type": ["string", "null"] }, "findings": { "type": "integer" } },
+        "x-source": "lrep/lib/security.mjs:23"
+      },
+      "LeadDismissal": {
+        "type": "object",
+        "required": ["lead", "group", "note", "by", "at"],
+        "properties": { "lead": { "type": "string" }, "group": { "type": "string" }, "note": { "type": "string" }, "by": { "type": "string" }, "at": { "type": "string" } },
+        "x-source": "lrep/lib/security.mjs:24"
+      },
+      "SecurityView": {
+        "type": "object",
+        "required": ["findings", "audits", "leadDismissals", "problems"],
+        "properties": {
+          "findings": { "type": "array", "items": { "$ref": "#/components/schemas/Finding" } },
+          "audits": { "type": "array", "items": { "$ref": "#/components/schemas/Audit" } },
+          "leadDismissals": { "type": "array", "items": { "$ref": "#/components/schemas/LeadDismissal" } },
+          "problems": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "src/app/api/security/route.ts:11,22; lrep/lib/security.mjs:27-31"
+      },
+      "Lead": {
+        "type": "object",
+        "required": ["id", "group", "rule", "severity", "title", "file", "line", "state"],
+        "properties": {
+          "id": { "type": "string", "description": "<rule>:<file>:<line>" },
+          "group": { "type": "string" },
+          "rule": { "type": "string" },
+          "severity": { "type": "string" },
+          "title": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "state": { "type": "string", "enum": ["open", "finding", "dismissed"] },
+          "finding": { "type": "string" },
+          "dismissal": { "$ref": "#/components/schemas/LeadDismissal" }
+        },
+        "x-source": "lrep/lib/security.mjs:104-105"
+      },
+      "Leads": {
+        "type": "object",
+        "required": ["leads"],
+        "properties": { "leads": { "type": "array", "items": { "$ref": "#/components/schemas/Lead" } } },
+        "x-source": "src/app/api/security/leads/route.ts:13,25"
+      },
+      "ProtectHit": {
+        "type": "object",
+        "required": ["file", "kinds", "lines"],
+        "properties": { "file": { "type": "string" }, "kinds": { "type": "object", "additionalProperties": { "type": "integer" } }, "lines": { "type": "array", "maxItems": 50, "items": { "type": "integer" } } },
+        "x-source": "lrep/lib/sensitive.mjs:235,314"
+      },
+      "ProtectView": {
+        "type": "object",
+        "required": ["applies", "state", "problems", "outputs"],
+        "properties": {
+          "applies": { "type": "boolean", "description": "Not evolve mode." },
+          "state": {
+            "type": "object",
+            "required": ["on", "builtAt", "builtBy", "files", "copied", "masked", "byKind", "left", "leftFiles", "hits", "verify"],
+            "properties": {
+              "on": { "type": "boolean" },
+              "builtAt": { "type": ["string", "null"] },
+              "builtBy": { "type": ["string", "null"] },
+              "files": { "type": "integer" },
+              "copied": { "type": "integer" },
+              "masked": { "type": "integer" },
+              "byKind": { "type": "object", "additionalProperties": { "type": "integer" } },
+              "left": { "type": "object", "additionalProperties": { "type": "integer" } },
+              "leftFiles": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } },
+              "hits": { "type": "array", "maxItems": 300, "items": { "$ref": "#/components/schemas/ProtectHit" } },
+              "verify": { "oneOf": [ { "type": "object", "required": ["clean", "remaining"], "properties": { "clean": { "type": "boolean" }, "remaining": { "type": "integer" } } }, { "type": "null" } ] }
+            }
+          },
+          "problems": { "type": "array", "items": { "type": "string" } },
+          "outputs": {
+            "type": "object",
+            "required": ["blocking", "notes"],
+            "properties": {
+              "blocking": { "type": "array", "maxItems": 200, "items": { "type": "object", "required": ["file", "line", "kind", "cls"], "properties": { "file": { "type": "string" }, "line": { "type": "integer" }, "kind": { "type": "string" }, "cls": { "type": "string" } } } },
+              "notes": { "type": "integer", "description": "Count of findings with cls 'infra'." }
+            }
+          }
+        },
+        "x-source": "src/lib/server/protect.ts:8-13; lrep/lib/sensitive.mjs:234-238"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

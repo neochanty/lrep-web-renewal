@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="team" data-states="loaded,edit-roster,empty,share-failed,loading,error,no-workspace">
+<main id="main">
+
+<!-- Route skeleton: src/app/(app)/loading.tsx:4-20 -->
+<div data-state="loading" aria-busy="true" aria-label="Loading dashboard" class="space-y-md p-margin">
+  <div class="skeleton h-6 w-48"></div><div class="skeleton h-24 rounded-lg"></div><div class="skeleton h-40 rounded-lg"></div><div class="skeleton h-40 rounded-lg"></div>
+</div>
+
+<!-- Route error: src/app/(app)/error.tsx:5-14 -->
+<div data-state="error" class="p-margin">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span> This page couldn’t load</div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- NoWorkspace: src/components/common/NoWorkspace.tsx:5-14 -->
+<div data-state="no-workspace" class="mx-auto max-w-2xl p-margin">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+<!-- Page: src/app/(app)/team/page.tsx:16-23 -->
+<div data-state="loaded edit-roster empty share-failed" class="mx-auto max-w-7xl p-margin">
+  <p class="text-label-sm uppercase text-text-muted">Overview</p>
+  <h1 class="mt-xs text-headline-xl text-text">Team</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">The Team Lead keeps the roster and assigns each Epic an owner (who drives its agents) and a reviewer, and each decision an owner. Everyone sees their own queue on My work. All of it is shared through the workspace's git repository.</p>
+
+  <!-- TeamBoard: src/components/team/TeamBoard.tsx:46-259 -->
+  <div class="mt-lg space-y-lg">
+    <p data-state="share-failed" role="alert" class="whitespace-pre-wrap rounded border border-danger-border bg-danger-surface-soft p-sm text-body-sm text-danger-text">Sample error: the push was rejected by the remote.</p>
+
+    <!-- sync: TeamBoard.tsx:51-82 -->
+    <section aria-labelledby="sync-h" class="rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[18px] text-brand" aria-hidden="true">hub</span>
+        <h2 id="sync-h" class="text-headline-sm text-text">Shared through git</h2>
+        <span data-state="loaded edit-roster share-failed" class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">main ↔ origin/main</span>
+        <span data-state="loaded edit-roster share-failed" class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">3 commits from the team to pull</span>
+        <span data-state="loaded edit-roster share-failed" class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">1 of your commits to push</span>
+        <span data-state="loaded edit-roster share-failed" class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">2 LREP records not committed</span>
+        <button data-state="loaded edit-roster share-failed" type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Check for team updates</button>
+        <span data-state="empty" class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">not a git repository: nothing is shared</span>
+      </div>
+      <p class="mt-xs text-body-sm text-text-secondary">Every developer runs LREP on their own clone. Specs, decisions, reviews, signatures, assignments, the history and the run log are files in this repository; pull to see the team's work, commit and push to share yours. The logs merge line by line, so parallel work does not conflict.</p>
+      <div data-state="loaded edit-roster share-failed" class="mt-sm rounded border border-border bg-surface-muted p-sm">
+        <p class="text-body-sm font-semibold text-text">Share my work</p>
+        <p class="text-body-sm text-text-secondary">One click does the team's order: commit your LREP records → pull the team's work (rebase; LREP's logs and records merge by themselves) → push. The commit is checked for secrets and personal data first. If the team changed the same lines, nothing is changed and you are told which files.</p>
+        <div class="mt-xs flex flex-wrap items-center gap-sm">
+          <input maxlength="300" placeholder="What you did (optional), e.g. JOB-012 spec written" class="h-control-compact min-w-0 flex-1 basis-full rounded border border-border-strong bg-surface px-2 text-body-sm md:basis-0 md:min-w-[18rem]" aria-label="Commit message">
+          <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Include my code changes</label>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">send</span>Share my work</button>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">download</span>Get the team's work only</button>
+        </div>
+        <ol data-state="loaded" role="status" class="mt-xs space-y-0.5 text-body-sm text-text">
+          <li><span class="icon text-[16px] text-success" aria-hidden="true">check</span> <span class="font-semibold">commit</span>: 2 files committed</li>
+          <li><span class="icon text-[16px] text-success" aria-hidden="true">check</span> <span class="font-semibold">pull</span>: rebased on 3 team commits</li>
+          <li><span class="icon text-[16px] text-success" aria-hidden="true">check</span> <span class="font-semibold">push</span>: pushed to origin/main</li>
+        </ol>
+        <ol data-state="share-failed" role="alert" class="mt-xs space-y-0.5 text-body-sm text-danger-text">
+          <li><span class="icon text-[16px] text-success" aria-hidden="true">check</span> <span class="font-semibold">commit</span>: 2 files committed</li>
+          <li><span class="icon text-[16px] text-danger" aria-hidden="true">close</span> <span class="font-semibold">pull</span>: the team changed the same lines in docs/renewal/jobs/JOB-002.md</li>
+        </ol>
+        <ul class="mt-xs font-mono text-mono-sm text-text-muted"><li>.lrep/history.jsonl</li><li>docs/renewal/decisions/DEC-004.md</li></ul>
+      </div>
+    </section>
+
+    <!-- identity: TeamBoard.tsx:85-96 -->
+    <section data-state="loaded edit-roster share-failed" aria-labelledby="id-h" class="rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[18px] text-brand" aria-hidden="true">verified_user</span>
+        <h2 id="id-h" class="text-headline-sm text-text">Who really did it: signed commits</h2>
+        <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">required since commit a1b2c3d (Sample Lead)</span>
+        <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Stop requiring</button>
+      </div>
+      <p class="mt-xs text-body-sm text-text-secondary">A name in Settings proves nothing on its own. When required, every commit from then on that changes people's records must carry a verified git signature (GPG or SSH) of the roster member whose e-mail the key names, and every action it records must be that person's. Otherwise the commit is listed here and G1/G3 refuse.</p>
+      <ul class="mt-xs space-y-1 text-body-sm text-warning-text"><li><code class="font-mono text-mono-sm">f00d123</code> is not signed — sign it again with git commit --amend -S</li></ul>
+    </section>
+
+    <!-- roster: TeamBoard.tsx:99-164 -->
+    <section aria-labelledby="team-h" class="rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[18px] text-brand" aria-hidden="true">folder_supervised</span>
+        <h2 id="team-h" class="text-headline-sm text-text">Team</h2>
+        <span data-state="loaded edit-roster share-failed" class="text-body-sm text-text-muted">4 members · kept by Sample Lead</span>
+        <span data-state="empty" class="text-body-sm text-text-muted">no roster yet: LREP works for one person; add the team to share the work</span>
+        <button data-state="loaded share-failed" type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted md:ml-auto"><span class="icon text-[16px]" aria-hidden="true">edit</span>Edit roster</button>
+        <button data-state="empty" type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted md:ml-auto"><span class="icon text-[16px]" aria-hidden="true">edit</span>Create the roster</button>
+      </div>
+      <p data-state="loaded share-failed" class="mt-xs text-body-sm text-warning-text">No one has the role Security, Operations yet: its signatures and reviews have nobody to do them.</p>
+      <div data-state="loaded share-failed" role="alert" class="mt-sm rounded border border-danger-border bg-danger-surface p-sm">
+        <p class="text-body-sm font-semibold text-danger-text">Held by people who are not in the roster (Former Dev): 1 item to reassign</p>
+        <ul class="mt-xs space-y-0.5 text-body-sm text-text"><li><code class="font-mono text-mono-sm">JOB-003</code> Orders — <span class="text-text-secondary">owner: Former Dev.</span> Pick a new owner below.</li></ul>
+        <p class="mt-xs text-body-sm text-text-secondary">Reassign them in the assignments below (Team Lead, PM or Tech Lead). Their history, signatures and reviews stay as they are.</p>
+      </div>
+      <ul data-state="loaded share-failed" class="mt-sm divide-y divide-border">
+        <li class="flex flex-wrap items-center gap-sm py-1.5 text-body-sm"><span class="min-w-[10rem] font-semibold text-text">Sample Lead<span class="font-normal text-text-muted"> (you)</span></span><span class="flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Team Lead</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">PM</span></span></li>
+        <li class="flex flex-wrap items-center gap-sm py-1.5 text-body-sm"><span class="min-w-[10rem] font-semibold text-text">Sample Architect</span><span class="flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">Architect</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">Tech Lead</span></span></li>
+        <li class="flex flex-wrap items-center gap-sm py-1.5 text-body-sm"><span class="min-w-[10rem] font-semibold text-text">Sample Dev A</span><span class="flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">Developer</span></span></li>
+        <li class="flex flex-wrap items-center gap-sm py-1.5 text-body-sm"><span class="min-w-[10rem] font-semibold text-text">Sample QA</span><span class="flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">QA</span></span></li>
+      </ul>
+
+      <!-- edit mode: TeamBoard.tsx:134-162 -->
+      <div data-state="edit-roster" class="mt-sm space-y-sm">
+        <fieldset class="rounded border border-border p-sm">
+          <legend class="sr-only">Member 1</legend>
+          <div class="flex flex-wrap items-center gap-sm">
+            <label class="text-body-sm text-text-secondary">Name <input value="Sample Lead" class="ml-xs h-control-compact w-48 rounded border border-border-strong bg-surface px-xs text-body-sm"></label>
+            <span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">you</span>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">delete</span>Remove</button>
+          </div>
+          <div class="mt-xs flex flex-wrap gap-sm">
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox" checked> Team Lead</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox" checked> PM</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Architect</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Tech Lead</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Developer</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> QA</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Security</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Operations</label>
+            <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Owner</label>
+          </div>
+        </fieldset>
+        <fieldset class="rounded border border-border p-sm">
+          <legend class="sr-only">Member 2</legend>
+          <div class="flex flex-wrap items-center gap-sm">
+            <label class="text-body-sm text-text-secondary">Name <input value="" class="ml-xs h-control-compact w-48 rounded border border-border-strong bg-surface px-xs text-body-sm"></label>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">delete</span>Remove</button>
+          </div>
+          <div class="mt-xs flex flex-wrap gap-sm"><label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Team Lead</label><label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox" checked> Developer</label></div>
+        </fieldset>
+        <div class="flex flex-wrap gap-sm">
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">add</span>Add member</button>
+          <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">save</span>Save roster</button>
+          <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+        </div>
+        <p class="text-body-sm text-text-muted">Roles are bound: only a PM signs as PM, only an Architect reviews contracts and chooses the stack, the Tech Lead (or the assigned reviewer) accepts specs, and code is accepted by a developer who does not own that Epic.</p>
+      </div>
+    </section>
+
+    <!-- assignments: TeamBoard.tsx:167-217 -->
+    <section aria-labelledby="who-h" class="rounded-lg border border-border bg-surface">
+      <div class="flex flex-wrap items-center gap-sm border-b border-border px-md py-sm">
+        <h2 id="who-h" class="text-headline-sm text-text">Who works on what</h2>
+        <span class="text-body-sm text-text-muted">The owner drives the Epic's agents (spec, build, parity); an agent run on an Epic someone else owns is refused. The reviewer accepts its spec and code.</span>
+      </div>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Who works on what table">
+        <table class="w-full min-w-[44rem] text-body-sm">
+          <thead><tr class="border-b border-border bg-surface-muted text-left text-label-sm uppercase text-text-muted"><th scope="col" class="px-md py-2">Epic</th><th scope="col" class="px-md py-2">Status</th><th scope="col" class="px-md py-2">Owner</th><th scope="col" class="px-md py-2">Reviewer</th></tr></thead>
+          <tbody data-state="loaded edit-roster share-failed">
+            <tr class="border-b border-border">
+              <td class="px-md py-2"><a href="/business-jobs-explorer/JOB-001" class="font-mono text-mono-sm text-action hover:underline">JOB-001</a> <span class="text-text">Sign-in and members</span></td>
+              <td class="px-md py-2"><span class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">specified</span></td>
+              <td class="px-md py-2"><select aria-label="owner of JOB-001" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option value="">— nobody —</option><option selected>Sample Dev A</option><option>Sample Architect</option></select></td>
+              <td class="px-md py-2"><select aria-label="reviewer of JOB-001" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option value="">— nobody —</option><option>Sample Dev A</option><option selected>Sample Architect</option></select></td>
+            </tr>
+            <tr class="border-b border-border">
+              <td class="px-md py-2"><a href="/business-jobs-explorer/JOB-003" class="font-mono text-mono-sm text-action hover:underline">JOB-003</a> <span class="text-text">Orders</span></td>
+              <td class="px-md py-2"><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">in progress</span></td>
+              <td class="px-md py-2"><select aria-label="owner of JOB-003" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option value="" selected>— nobody —</option><option>Sample Dev A</option><option>Sample Architect</option></select></td>
+              <td class="px-md py-2"><select aria-label="reviewer of JOB-003" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option value="">— nobody —</option><option>Sample Dev A</option><option selected>Sample Architect</option></select></td>
+            </tr>
+          </tbody>
+          <tbody data-state="empty"><tr><td colspan="4" class="px-md py-sm text-text-muted">No Epics in the renewal scope yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div data-state="loaded edit-roster share-failed" class="border-t border-border px-md py-sm">
+        <h3 class="text-body-md font-semibold text-text">Open decisions</h3>
+        <ul class="mt-xs space-y-1">
+          <li class="flex flex-wrap items-center gap-sm text-body-sm">
+            <a href="/unknowns-and-decisions/DEC-004" class="font-mono text-mono-sm text-action hover:underline">DEC-004</a>
+            <span class="min-w-0 flex-1 truncate text-text">Keep the legacy order numbers?</span>
+            <span class="inline-flex items-center rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-danger-text">blocking</span>
+            <select aria-label="owner of DEC-004" class="h-control-compact rounded border border-border-strong bg-surface px-xs text-body-sm"><option value="">— unassigned —</option><option selected>Sample Lead</option><option>Sample Architect</option></select>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- workload: TeamBoard.tsx:220-231 -->
+    <section aria-labelledby="load-h" class="rounded-lg border border-border bg-surface">
+      <h2 id="load-h" class="border-b border-border px-md py-sm text-headline-sm text-text">Load per person</h2>
+      <ul data-state="loaded edit-roster share-failed" class="divide-y divide-border">
+        <li class="px-md py-2 text-body-sm"><span class="font-semibold text-text">Sample Dev A</span><span class="ml-sm text-text-muted">owns 1 open Epic (0 verified) · reviews 0 · decisions 0</span><span class="mt-1 flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">JOB-001 specified</span></span></li>
+        <li class="px-md py-2 text-body-sm"><span class="font-semibold text-text">(unassigned)</span><span class="ml-sm text-text-muted">owns 1 open Epic (0 verified) · reviews 0 · decisions 0</span><span class="mt-1 flex flex-wrap gap-1"><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">JOB-003 in progress</span></span></li>
+      </ul>
+    </section>
+
+    <!-- activity: TeamBoard.tsx:234-258 -->
+    <div class="grid gap-lg lg:grid-cols-2">
+      <section aria-labelledby="runs-h" class="rounded-lg border border-border bg-surface">
+        <h2 id="runs-h" class="border-b border-border px-md py-sm text-headline-sm text-text">Agent runs of the team</h2>
+        <ul tabindex="0" aria-label="Agent runs of the team" class="max-h-96 divide-y divide-border overflow-auto">
+          <li data-state="loaded edit-roster share-failed" class="px-md py-1.5 text-body-sm"><span class="font-semibold text-text">Sample Dev A</span> <span class="text-text-muted">· spec · JOB-001 · done · 12/15/2026, 10:42 AM · on laptop-a</span> <span class="ml-xs inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">not reviewed</span>
+            <details class="mt-0.5"><summary class="cursor-pointer text-action">Summary shared by Sample Dev A</summary><p class="mt-0.5 whitespace-pre-wrap text-text-secondary">Wrote the spec sections 1–4 with legacy citations.</p></details></li>
+          <li data-state="loaded edit-roster share-failed" class="px-md py-1.5 text-body-sm"><span class="font-semibold text-text">Sample Lead</span> <span class="text-text-muted">· analysis · done · 12/14/2026, 4:10 PM</span></li>
+          <li data-state="empty" class="px-md py-sm text-text-muted">No agent run recorded yet.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="hist-h" class="rounded-lg border border-border bg-surface">
+        <h2 id="hist-h" class="border-b border-border px-md py-sm text-headline-sm text-text">What happened (history)</h2>
+        <ul tabindex="0" aria-label="What happened" class="max-h-96 divide-y divide-border overflow-auto">
+          <li data-state="loaded edit-roster share-failed" class="px-md py-1.5 text-body-sm"><span class="font-semibold text-text">Sample Lead</span> <span class="text-text-muted">· assign · JOB-001 · Sample Dev A · 12/15/2026, 9:00 AM</span></li>
+          <li data-state="loaded edit-roster share-failed" class="px-md py-1.5 text-body-sm"><span class="font-semibold text-text">Sample Lead</span> <span class="text-text-muted">· roster · 12/14/2026, 3:55 PM</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- SpendCard: src/components/team/SpendCard.tsx:29-46 -->
+  <section aria-labelledby="spend-h" class="mt-lg rounded-lg border border-border bg-surface p-lg">
+    <div class="flex flex-wrap items-baseline justify-between gap-sm">
+      <h2 id="spend-h" class="text-headline-md text-text">Agent spend</h2>
+      <p data-state="loaded edit-roster share-failed" class="text-body-sm text-text-secondary"><strong class="tabular text-headline-sm text-text">$4.37</strong> over 6 finished runs (5 with a reported cost) · from the team run log</p>
+      <p data-state="empty" class="text-body-sm text-text-secondary"><strong class="tabular text-headline-sm text-text">$0.00</strong> over 0 finished runs (0 with a reported cost) · from the team run log</p>
+    </div>
+    <p data-state="empty" class="mt-sm text-body-sm text-text-muted">No finished agent run yet.</p>
+    <div data-state="loaded edit-roster share-failed" class="mt-md grid gap-lg md:grid-cols-2 xl:grid-cols-3">
+      <div class="min-w-0"><h3 class="text-label-md uppercase text-text-muted">Per piece</h3><table class="mt-xs w-full border-collapse text-body-sm"><tbody>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">Sign-in</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">4</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$3.10</td></tr>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">(no piece)</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">2</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$1.27</td></tr>
+      </tbody></table></div>
+      <div class="min-w-0"><h3 class="text-label-md uppercase text-text-muted">Per agent step</h3><table class="mt-xs w-full border-collapse text-body-sm"><tbody>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">spec</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">3</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$2.40</td></tr>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">analysis</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">3</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$1.97</td></tr>
+      </tbody></table></div>
+      <div class="min-w-0"><h3 class="text-label-md uppercase text-text-muted">Per model</h3><table class="mt-xs w-full border-collapse text-body-sm"><tbody>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">opus</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">6</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$4.37</td></tr>
+      </tbody></table></div>
+      <div class="min-w-0"><h3 class="text-label-md uppercase text-text-muted">Per Epic</h3><table class="mt-xs w-full border-collapse text-body-sm"><tbody>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">JOB-001</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">3</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$2.40</td></tr>
+      </tbody></table></div>
+      <div class="min-w-0"><h3 class="text-label-md uppercase text-text-muted">Per person</h3><table class="mt-xs w-full border-collapse text-body-sm"><tbody>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">Sample Dev A</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">3</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$2.40</td></tr>
+        <tr><th scope="row" class="truncate border-b border-border py-1 pr-sm text-left font-normal text-text">Sample Lead</th><td class="border-b border-border py-1 pr-sm text-right tabular text-text-secondary">3</td><td class="border-b border-border py-1 text-right font-semibold tabular text-text">$1.97</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+</div>
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

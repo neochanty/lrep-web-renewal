@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Console · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="console" data-states="new,prefilled,thread,running,diff-revert,agents-off,claude-missing,send-error,run-loading,loading,error,no-workspace">
+<main id="main">
+
+<!-- ===================== CONSOLE — src/app/(app)/console/page.tsx:16 → src/components/agents/AgentConsole.tsx:115-222 ===================== -->
+<div class="grid h-[calc(100vh-var(--size-topbar))] grid-cols-1 lg:grid-cols-[18rem_1fr]" data-state="new prefilled thread running diff-revert agents-off claude-missing send-error run-loading">
+
+  <!-- Conversations: AgentConsole.tsx:118-140 (hidden below lg = 1280 px, as in the legacy) -->
+  <aside aria-label="Conversations" class="hidden min-h-0 flex-col border-r border-border bg-surface lg:flex">
+    <div class="flex items-center justify-between border-b border-border p-sm">
+      <h2 class="text-headline-sm text-text">Conversations</h2>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">chat</span>New</button>
+    </div>
+    <ul class="min-h-0 flex-1 overflow-y-auto p-xs">
+      <!-- rows: AgentConsole.tsx:125-138; dot: StatusDot.tsx:6-14 (role=img + label) -->
+      <li>
+        <button type="button" class="w-full rounded px-sm py-1.5 text-left hover:bg-surface-muted" data-state="new prefilled agents-off claude-missing">
+          <div class="flex items-center gap-xs"><span class="relative inline-flex h-2 w-2 shrink-0" role="img" aria-label="Done"><span class="relative inline-flex h-2 w-2 rounded-full bg-success"></span></span><span class="truncate text-body-sm font-semibold text-text">/implement-job JOB-003</span></div>
+          <div class="mt-0.5 flex items-center gap-xs pl-4 font-mono text-mono-sm text-text-muted"><span>Claude</span>·<span>2 turns</span>·<span>16 Dec, 09:41</span></div>
+        </button>
+        <button type="button" aria-current="true" class="w-full rounded bg-surface-muted px-sm py-1.5 text-left hover:bg-surface-muted" data-state="thread running diff-revert send-error run-loading">
+          <div class="flex items-center gap-xs">
+            <span class="relative inline-flex h-2 w-2 shrink-0" role="img" aria-label="Done" data-state="thread diff-revert send-error run-loading"><span class="relative inline-flex h-2 w-2 rounded-full bg-success"></span></span>
+            <span class="relative inline-flex h-2 w-2 shrink-0" role="img" aria-label="Running" data-state="running"><span class="absolute inset-0 rounded-full bg-info opacity-60 motion-safe:animate-[live-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite]"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-info"></span></span>
+            <span class="truncate text-body-sm font-semibold text-text">/implement-job JOB-003</span>
+          </div>
+          <div class="mt-0.5 flex items-center gap-xs pl-4 font-mono text-mono-sm text-text-muted"><span>Claude</span>·<span data-state="thread send-error run-loading">1 turn</span><span data-state="running diff-revert">2 turns</span>·<span>16 Dec, 09:41</span></div>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="w-full rounded px-sm py-1.5 text-left hover:bg-surface-muted">
+          <div class="flex items-center gap-xs"><span class="relative inline-flex h-2 w-2 shrink-0" role="img" aria-label="Stopped"><span class="relative inline-flex h-2 w-2 rounded-full bg-warning"></span></span><span class="truncate text-body-sm font-semibold text-text">/trace-legacy GET /orders/list</span></div>
+          <div class="mt-0.5 flex items-center gap-xs pl-4 font-mono text-mono-sm text-text-muted"><span>@legacy-analyst</span>·<span>1 turn</span>·<span>15 Dec, 17:05</span></div>
+        </button>
+      </li>
+      <li>
+        <button type="button" class="w-full rounded px-sm py-1.5 text-left hover:bg-surface-muted">
+          <div class="flex items-center gap-xs"><span class="relative inline-flex h-2 w-2 shrink-0" role="img" aria-label="Failed"><span class="relative inline-flex h-2 w-2 rounded-full bg-danger"></span></span><span class="truncate text-body-sm font-semibold text-text">Review the current changes against main and the job specs.</span></div>
+          <div class="mt-0.5 flex items-center gap-xs pl-4 font-mono text-mono-sm text-text-muted"><span>@reviewer</span>·<span>3 turns</span>·<span>15 Dec, 11:20</span></div>
+        </button>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- Transcript + composer: AgentConsole.tsx:143-220 -->
+  <section aria-label="Conversation" class="flex min-h-0 min-w-0 flex-col bg-canvas">
+    <div class="min-h-0 flex-1 overflow-y-auto px-md py-md md:px-lg">
+
+      <!-- AgentsOff, Claude found: AgentConsole.tsx:29-51 (36-38, 42-48) -->
+      <div role="status" class="mb-md flex flex-wrap items-center gap-md rounded border border-l-4 border-warning-border border-l-warning bg-warning-surface p-md text-body-sm text-warning-text" data-state="agents-off">
+        <div class="min-w-0 flex-1 sm:min-w-[16rem]">
+          <strong>Agent runs are off.</strong> Claude Code <span class="font-mono">1.0.0 (sample)</span> is installed on this machine. Turning runs on lets this console start it in the open workspace; the guard hooks still apply and every run is logged. You can still browse past runs.
+        </div>
+        <button type="button" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">play_arrow</span>Turn on agent runs</button>
+        <a href="/settings" class="text-action hover:underline">Settings</a>
+      </div>
+      <!-- AgentsOff, Claude not found: AgentConsole.tsx:39, 48 (no button) -->
+      <div role="status" class="mb-md flex flex-wrap items-center gap-md rounded border border-l-4 border-warning-border border-l-warning bg-warning-surface p-md text-body-sm text-warning-text" data-state="claude-missing">
+        <div class="min-w-0 flex-1 sm:min-w-[16rem]">
+          <strong>Agent runs are off.</strong> Claude Code was not found (<span class="font-mono">"claude" not found on this machine</span>). Install it and log in, or set its command in <a href="/settings" class="underline">Settings</a>.
+        </div>
+        <a href="/settings" class="text-action hover:underline">Settings</a>
+      </div>
+
+      <!-- Start view: AgentConsole.tsx:146-165 -->
+      <div class="mx-auto max-w-3xl py-xl" data-state="new prefilled agents-off claude-missing">
+        <h1 class="text-headline-xl text-text">What should we work on?</h1>
+        <p class="mt-xs text-body-md text-text-secondary">Runs Claude Code in this workspace with your team’s agents, skills and guard hooks. Start in <strong>Plan</strong> mode: Claude reads and proposes, you approve, then it edits.</p>
+        <!-- suggestions: AgentConsole.tsx:150-164 (card 1 differs in evolve mode, :152) -->
+        <ul class="mt-lg grid gap-sm md:grid-cols-2">
+          <li><button type="button" class="w-full rounded-lg border border-border bg-surface p-md text-left hover:border-border-strong">
+            <div class="flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">@legacy-analyst</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan only</span></div>
+            <p class="mt-xs break-words font-mono text-mono-data text-text">/trace-legacy GET /customer/list</p></button></li>
+          <li><button type="button" class="w-full rounded-lg border border-border bg-surface p-md text-left hover:border-border-strong">
+            <div class="flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">can edit</span></div>
+            <p class="mt-xs break-words font-mono text-mono-data text-text">/job-spec JOB-001</p></button></li>
+          <li><button type="button" class="w-full rounded-lg border border-border bg-surface p-md text-left hover:border-border-strong">
+            <div class="flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan only</span></div>
+            <p class="mt-xs break-words font-mono text-mono-data text-text">/implement-job JOB-001</p></button></li>
+          <li><button type="button" class="w-full rounded-lg border border-border bg-surface p-md text-left hover:border-border-strong">
+            <div class="flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">@reviewer</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan only</span></div>
+            <p class="mt-xs break-words font-mono text-mono-data text-text">Review the current changes against main and the job specs.</p></button></li>
+        </ul>
+      </div>
+
+      <!-- Thread view: AgentConsole.tsx:167-175. a11y fix (spec §8): sr-only H1, the legacy thread view has none. -->
+      <div class="mx-auto max-w-4xl space-y-lg" data-state="thread running diff-revert send-error run-loading">
+        <h1 class="sr-only">Agent console</h1>
+
+        <!-- RunTranscript (full): RunTranscript.tsx:74-170. Run 1 — plan run -->
+        <article class="space-y-sm" aria-busy="false" data-state="thread running diff-revert send-error">
+          <!-- prompt: :78-87 -->
+          <div class="ml-auto max-w-[85%] rounded-lg border border-brand-tint bg-brand-tint px-md py-sm">
+            <div class="mb-1 flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">plan only</span></div>
+            <p class="whitespace-pre-wrap break-words text-body-md text-text">/implement-job JOB-003</p>
+          </div>
+          <!-- text (Markdown): :88-89 -->
+          <div class="rounded-lg px-md py-xs text-body-md text-text"><p>I read the JOB-003 spec and the payments menu group. Plan:</p><ol class="mt-xs list-decimal space-y-0.5 pl-lg text-text-secondary"><li>Add <code class="font-mono text-mono-data">PaymentController</code> with the three routes of the spec.</li><li>Write tests first for the refund rule.</li><li>Run the gate steps <code class="font-mono text-mono-data">unit</code> and <code class="font-mono text-mono-data">lint</code>.</li></ol></div>
+          <!-- tool cards: :15-30, :90-91 (full mode only) -->
+          <div class="rounded border border-border bg-surface-muted text-body-sm">
+            <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">description</span><span class="font-semibold text-text">Read</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">docs/renewal/jobs/JOB-003.md</span><span class="icon text-[16px] text-success" aria-hidden="true">check</span><span class="sr-only">done</span></button>
+          </div>
+          <div class="rounded border border-border bg-surface-muted text-body-sm">
+            <button type="button" aria-expanded="true" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">search</span><span class="font-semibold text-text">Grep</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">refund in backend/</span><span class="icon text-[16px] text-success" aria-hidden="true">check</span><span class="sr-only">done</span></button>
+            <pre class="max-h-64 overflow-auto whitespace-pre-wrap border-t border-border px-sm py-1.5 font-mono text-mono-sm text-text-secondary">backend/src/main/java/com/example/shop/RefundRule.java:12</pre>
+          </div>
+          <div class="rounded border border-danger-border bg-danger-surface-soft text-body-sm">
+            <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">terminal</span><span class="font-semibold text-text">Bash</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">cat legacy/config/app.properties</span><span class="inline-flex shrink-0 items-center rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-danger-text">blocked</span></button>
+          </div>
+          <!-- summary bar: :117-130 -->
+          <div class="rounded-lg border border-border bg-surface p-sm">
+            <div class="flex flex-wrap items-center gap-x-md gap-y-xs text-body-sm">
+              <span class="inline-flex items-center rounded border border-success bg-success px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Done</span>
+              <span class="font-mono text-mono-sm text-text-muted">8 turns · 2m 4s · $0.38 · sample-model</span>
+            </div>
+            <!-- denied commands: :139-159 (only with actions = last run of the thread) -->
+            <div class="mt-sm rounded border border-warning-border bg-warning-surface p-sm" data-state="thread send-error">
+              <p class="text-body-sm font-semibold text-warning-text">Claude needed approval for 2 commands and skipped them:</p>
+              <ul class="my-xs space-y-1">
+                <li class="text-mono-sm"><span class="whitespace-pre-wrap break-all font-mono text-text">$ ./mvnw -q test -Dtest=RefundRuleTest</span></li>
+                <li class="text-mono-sm"><span class="whitespace-pre-wrap break-all font-mono text-text">$ npm test | tee out.log</span><span class="block text-body-sm text-text-muted">Cannot be allowed exactly: it uses a pipe. Claude will be asked to use its file tools instead.</span></li>
+              </ul>
+              <button type="button" class="inline-flex h-control-compact max-w-full items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">verified_user</span><span class="truncate">Allow the 1 exact command and continue</span></button>
+            </div>
+            <!-- approve plan: :161-166 -->
+            <div class="mt-sm flex flex-wrap items-center gap-sm" data-state="thread send-error">
+              <button type="button" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">play_arrow</span>Approve plan &amp; let it edit</button>
+              <span class="text-body-sm text-text-muted">Continues the same session with file edits allowed. Guard hooks still apply.</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- RunTranscript.tsx:65-66 — before the first poll answer -->
+        <p class="text-body-sm text-text-muted" data-state="run-loading">Loading run…</p>
+
+        <!-- Run 2 — edit run (approved plan), running: RunTranscript.tsx:113-115 -->
+        <article class="space-y-sm" aria-busy="true" data-state="running">
+          <div class="ml-auto max-w-[85%] rounded-lg border border-brand-tint bg-brand-tint px-md py-sm">
+            <div class="mb-1 flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">can edit</span></div>
+            <p class="whitespace-pre-wrap break-words text-body-md text-text">The plan above is approved. Implement it now, exactly as planned. Work test-first, run the relevant gate steps with ./.lrep/lrep gate --only &lt;steps&gt;, then report files changed, tests added and the gate result.</p>
+          </div>
+          <div class="rounded border border-border bg-surface-muted text-body-sm">
+            <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">edit_note</span><span class="font-semibold text-text">Write</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">backend/src/test/java/com/example/shop/RefundRuleTest.java</span><span class="icon text-[16px] text-success" aria-hidden="true">check</span><span class="sr-only">done</span></button>
+          </div>
+          <div class="rounded border border-border bg-surface-muted text-body-sm">
+            <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1 text-left"><span class="icon text-[16px] text-text-muted" aria-hidden="true">edit_note</span><span class="font-semibold text-text">Edit</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text-secondary">backend/src/main/java/com/example/shop/PaymentController.java</span><span class="relative inline-flex h-2 w-2 shrink-0" role="img" aria-label="waiting for result"><span class="absolute inset-0 rounded-full bg-info opacity-60 motion-safe:animate-[live-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite]"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-info"></span></span></button>
+          </div>
+          <div class="flex items-center gap-sm text-body-sm text-text-muted"><span class="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true"><span class="absolute inset-0 rounded-full bg-info opacity-60 motion-safe:animate-[live-ping_1.6s_cubic-bezier(0,0,0.2,1)_infinite]"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-info"></span></span> Working… 5 tool calls so far</div>
+        </article>
+
+        <!-- Run 2 — edit run done, files changed → DiffView with revert confirm: RunTranscript.tsx:117-130; DiffView.tsx:31-76 -->
+        <article class="space-y-sm" aria-busy="false" data-state="diff-revert">
+          <div class="ml-auto max-w-[85%] rounded-lg border border-brand-tint bg-brand-tint px-md py-sm">
+            <div class="mb-1 flex flex-wrap items-center gap-xs"><span class="inline-flex items-center rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">Claude</span><span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">can edit</span></div>
+            <p class="whitespace-pre-wrap break-words text-body-md text-text">The plan above is approved. Implement it now, exactly as planned. …</p>
+          </div>
+          <div class="rounded-lg px-md py-xs text-body-md text-text"><p>Done. 3 files changed, 2 tests added; gate <code class="font-mono text-mono-data">unit</code> and <code class="font-mono text-mono-data">lint</code> passed.</p></div>
+          <div class="rounded-lg border border-border bg-surface p-sm">
+            <div class="flex flex-wrap items-center gap-x-md gap-y-xs text-body-sm">
+              <span class="inline-flex items-center rounded border border-success bg-success px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Done</span>
+              <span class="font-mono text-mono-sm text-text-muted">14 turns · 6m 30s · $1.12 · sample-model</span>
+              <button type="button" aria-expanded="true" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">difference</span>3 files changed</button>
+            </div>
+            <div class="mt-sm space-y-sm">
+              <div class="flex flex-wrap items-center gap-sm text-body-sm text-text-secondary">
+                <span>What this run changed: its files before and after the run (edits and shell commands), fixed when it ended.</span>
+              </div>
+              <!-- confirm: DiffView.tsx:36-47 -->
+              <div role="alert" class="rounded border border-warning-border bg-warning-surface p-sm text-body-sm text-warning-text">
+                <p>Put the 2 files the agent wrote back as they were before the run? Files that someone changed after the run, and records a person changed through LREP during it, are left as they are and listed. This is recorded in the history with your name.</p>
+                <label class="mt-xs flex items-start gap-xs"><input type="checkbox" class="mt-1"><span>Also revert the 1 file that changed during the run but not through the agent’s edit tools (marked below: a shell command of the run, or your own edits in your editor). Leave this off to keep your edits.</span></label>
+                <div class="mt-xs flex gap-sm">
+                  <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">history</span>Revert</button>
+                  <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+                </div>
+              </div>
+              <!-- files: DiffView.tsx:55-74 -->
+              <ul class="space-y-xs">
+                <li class="rounded border border-border bg-surface">
+                  <button type="button" aria-expanded="true" class="flex w-full min-w-0 items-center gap-sm px-sm py-1.5 text-left"><span class="icon text-[16px]" aria-hidden="true">expand_less</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">backend/src/main/java/com/example/shop/PaymentController.java</span><span class="inline-flex shrink-0 items-center rounded border border-info-border bg-info-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-info-text">modified</span></button>
+                  <pre class="max-h-[28rem] overflow-auto border-t border-border bg-surface-muted p-sm font-mono text-mono-sm leading-5"><div class="text-action">@@ -10,3 +10,6 @@</div><div class="text-text-secondary"> public class PaymentController {</div><div class="bg-danger-surface-soft text-danger-text">-  // TODO refunds</div><div class="bg-success-surface text-success-text">+  @PostMapping("/payments/{id}/refund")</div><div class="bg-success-surface text-success-text">+  public Refund refund(@PathVariable String id) { return rules.refund(id); }</div></pre>
+                </li>
+                <li class="rounded border border-border bg-surface">
+                  <button type="button" aria-expanded="false" class="flex w-full min-w-0 items-center gap-sm px-sm py-1.5 text-left"><span class="icon text-[16px]" aria-hidden="true">expand_more</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">backend/src/test/java/com/example/shop/RefundRuleTest.java</span><span class="inline-flex shrink-0 items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-success-text">added</span></button>
+                </li>
+                <li class="rounded border border-border bg-surface">
+                  <button type="button" aria-expanded="false" class="flex w-full min-w-0 flex-wrap items-center gap-sm px-sm py-1.5 text-left"><span class="icon text-[16px]" aria-hidden="true">expand_more</span><span class="min-w-0 flex-1 truncate font-mono text-mono-sm text-text">backend/target-notes.txt</span><span class="inline-flex shrink-0 items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">not by the agent’s edit tools</span><span class="inline-flex shrink-0 items-center rounded border border-info-border bg-info-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-info-text">modified</span></button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Composer: AgentConsole.tsx:179-219 -->
+    <form class="border-t border-border bg-surface px-md py-sm md:px-lg" onsubmit="return false">
+      <div class="mx-auto max-w-4xl">
+        <!-- :181 -->
+        <p role="alert" class="mb-xs text-body-sm text-danger" data-state="send-error">Agent runs are disabled. Turn them on in Settings (AI agents).</p>
+        <div class="mb-xs flex flex-wrap items-center gap-sm">
+          <!-- agent select :183-189 -->
+          <label class="flex items-center gap-xs text-body-sm text-text-secondary">Agent
+            <select class="h-control-compact rounded border border-border-strong bg-surface px-sm text-body-sm text-text" data-state="new agents-off claude-missing"><option selected>Claude (main)</option><option>@legacy-analyst (read-only)</option><option>@reviewer (read-only)</option><option>@implementer</option></select>
+            <select class="h-control-compact rounded border border-border-strong bg-surface px-sm text-body-sm text-text" data-state="prefilled"><option selected>Claude (main)</option><option>@legacy-analyst (read-only)</option><option>@reviewer (read-only)</option><option>@implementer</option></select>
+            <select disabled title="A conversation keeps its agent. Start a new one to switch." class="h-control-compact rounded border border-border-strong bg-surface px-sm text-body-sm text-text disabled:opacity-60" data-state="thread running diff-revert send-error run-loading"><option selected>Claude (main)</option></select>
+          </label>
+          <!-- mode :190-197 (a11y: roving tabindex added, spec §8) -->
+          <div role="radiogroup" aria-label="Mode" class="flex rounded border border-border-strong p-0.5">
+            <button type="button" role="radio" aria-checked="true" tabindex="0" class="rounded-sm bg-surface-strong px-sm py-0.5 text-body-sm font-semibold text-text" data-state="new thread send-error agents-off claude-missing run-loading">Plan (read-only)</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" class="rounded-sm px-sm py-0.5 text-body-sm text-text-secondary" data-state="new thread send-error agents-off claude-missing run-loading">Edit files</button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" class="rounded-sm px-sm py-0.5 text-body-sm text-text-secondary" data-state="prefilled running diff-revert">Plan (read-only)</button>
+            <button type="button" role="radio" aria-checked="true" tabindex="0" class="rounded-sm bg-warning-surface px-sm py-0.5 text-body-sm font-semibold text-warning-text" data-state="prefilled running diff-revert">Edit files</button>
+          </div>
+          <!-- skills :198-202 (a11y: role=group added) -->
+          <div role="group" aria-label="Skills" class="flex flex-wrap gap-xs">
+            <button type="button" title="Write the spec of one Epic" class="rounded-full border border-border px-2 py-0.5 font-mono text-mono-sm text-text-secondary hover:border-border-strong hover:text-text">/job-spec</button>
+            <button type="button" title="Implement one Epic test-first" class="rounded-full border border-border px-2 py-0.5 font-mono text-mono-sm text-text-secondary hover:border-border-strong hover:text-text">/implement-job</button>
+            <button type="button" title="Trace one legacy route" class="rounded-full border border-border px-2 py-0.5 font-mono text-mono-sm text-text-secondary hover:border-border-strong hover:text-text">/trace-legacy</button>
+            <button type="button" title="Record an owner decision with options" class="rounded-full border border-border px-2 py-0.5 font-mono text-mono-sm text-text-secondary hover:border-border-strong hover:text-text">/raise-decision</button>
+            <button type="button" title="Review the code of a group" class="rounded-full border border-border px-2 py-0.5 font-mono text-mono-sm text-text-secondary hover:border-border-strong hover:text-text">/review-code</button>
+          </div>
+        </div>
+        <div class="flex items-end gap-sm">
+          <label for="prompt-new" class="sr-only" data-state="new agents-off claude-missing">Message</label>
+          <textarea id="prompt-new" rows="3" placeholder="Ask about the legacy code, write a spec, implement a job… (Ctrl+Enter to send)" class="min-h-[4.5rem] min-w-0 flex-1 resize-y rounded border border-border-strong bg-surface px-sm py-1.5 text-body-md text-text placeholder:text-text-muted focus:border-action focus:outline-none" data-state="new agents-off claude-missing"></textarea>
+          <label for="prompt-pre" class="sr-only" data-state="prefilled">Message</label>
+          <textarea id="prompt-pre" rows="3" class="min-h-[4.5rem] min-w-0 flex-1 resize-y rounded border border-border-strong bg-surface px-sm py-1.5 text-body-md text-text focus:border-action focus:outline-none" data-state="prefilled">/raise-decision </textarea>
+          <label for="prompt-thread" class="sr-only" data-state="thread running diff-revert send-error run-loading">Message</label>
+          <textarea id="prompt-thread" rows="3" placeholder="Reply in this conversation… (Ctrl+Enter to send)" class="min-h-[4.5rem] min-w-0 flex-1 resize-y rounded border border-border-strong bg-surface px-sm py-1.5 text-body-md text-text placeholder:text-text-muted focus:border-action focus:outline-none" data-state="thread running diff-revert send-error run-loading"></textarea>
+          <!-- Send :212 (disabled: blank prompt / runs off) -->
+          <button type="submit" disabled class="inline-flex h-control-standard shrink-0 items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse disabled:cursor-not-allowed disabled:opacity-50" data-state="new thread diff-revert agents-off claude-missing run-loading"><span class="icon text-[16px]" aria-hidden="true">send</span>Send</button>
+          <button type="submit" class="inline-flex h-control-standard shrink-0 items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container" data-state="prefilled send-error"><span class="icon text-[16px]" aria-hidden="true">send</span>Send</button>
+          <!-- Stop :209-210 -->
+          <button type="button" class="inline-flex h-control-standard shrink-0 items-center gap-2 rounded border border-danger-border bg-danger-surface-soft px-4 text-body-sm font-semibold text-danger hover:bg-danger-surface" data-state="running"><span class="icon text-[16px]" aria-hidden="true">stop_circle</span>Stop</button>
+        </div>
+        <!-- :215-217 -->
+        <p class="mt-xs text-label-md font-normal text-text-muted" data-state="new thread send-error agents-off claude-missing run-loading">Plan mode: Claude reads and proposes; nothing is changed until you approve.</p>
+        <p class="mt-xs text-label-md font-normal text-text-muted" data-state="prefilled running diff-revert">Edit mode: Claude may change files in backend/, frontend/ and docs/. The legacy code, secrets, guardrails and decision outcomes stay protected by hooks.</p>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: console/page.tsx:13 → src/components/common/NoWorkspace.tsx:5-13 ===== -->
+<div class="mx-auto max-w-2xl p-margin" data-state="no-workspace">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

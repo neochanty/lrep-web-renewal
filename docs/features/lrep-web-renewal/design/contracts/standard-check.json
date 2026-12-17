@@ -1,0 +1,190 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — standard-check (JOB-006)",
+    "version": "0.1.0-draft",
+    "summary": "Standard check route of lrep-web (Harness Standard validation), contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W3 contract, menu group `standard-check` (JOB-006): 1 route file, 2 operations. Made from the legacy baseline route file (x-source = reference file:line), not from what lrep/lib/contract.mjs declares. Same /api path, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept. Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w3.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-006",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/6-routes-runs-harness-later.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (Next.js default 3000 or PORT; legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter (OncePerRequestFilter on /api/**). Every method: Host header with :port and [ ] stripped must be localhost, 127.0.0.1 or ::1, else 403 {error:'LREP only accepts requests on localhost.'}. POST (harness POST calls checkRequest(req,true)): Origin must be present and URL(origin).host must equal the raw Host header, else 403 {error:'Cross-origin request refused.'}; Content-Type must contain 'application/json', else 415 {error:'JSON body required.'}; then WorkspaceViews.changed() (view-generation bump, guard.ts:23). GET: Host check only.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on handlers annotated @RequiresWorkspace: no open workspace (LREP_WORKSPACE env, else settings.workspace, valid only when <ws>/.lrep/project.json exists; config.ts:15,22-27) → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}.",
+      "body": "Neither operation reads the request body (harness/route.ts:7-19); the POST still needs Content-Type application/json (415) because the guard checks it.",
+      "person": "Neither operation calls person(): no name check (harness/route.ts:7-19).",
+      "order": "filter → interceptor (@RequiresWorkspace) → route logic, as in harness/route.ts:8-9,15-16.",
+      "cache": "No response is cached on the server: force-dynamic (harness/route.ts:5; legacy-analysis 7c C.3.1). Only headers the route sets explicitly are part of the contract (none here)."
+    }
+  },
+  "paths": {
+    "/api/harness": {
+      "get": {
+        "operationId": "harnessChecks",
+        "tags": ["Standard check"],
+        "summary": "Compute the Harness Standard checks now from the workspace files (nothing is written).",
+        "description": "Returns { checks, files: null }. The checks are computed by standardChecks(ws): ids C01, C02, … numbered in the order they are added (harness.mjs:98); the number of checks varies, because some are added only when they apply (G1/G2 per piece when a piece plan exists, harness.mjs:124-138; screen compare, common design and menu links only when screen designs apply, harness.mjs:185-202; batch jobs only when the legacy has batch jobs, harness.mjs:204-210). Spawns `git -C <ws> log -50 --format=%s` (errors swallowed, harness.mjs:163).",
+        "x-source": [
+          "src/app/api/harness/route.ts:7-11",
+          "src/app/api/harness/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/harness/route.ts:10 (response { checks, files: null })",
+          "lrep/lib/harness.mjs:27 (Check typedef)",
+          "lrep/lib/harness.mjs:79-93 (harnessReach)",
+          "lrep/lib/harness.mjs:96-212 (standardChecks)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.standard.HarnessController#checks",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no server-side cache",
+          "service": "com.kosign.lrep.service.standard.HarnessService#standardChecks(ws): the same checks, areas, texts, PASS/WARN/FAIL rules and order as harness.mjs:96-212 (id = 'C' + two-digit position)."
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/harness/page.tsx:18 standardChecks(p.ws) → StandardCheck initial { checks, files: null })"],
+        "x-open-question": ["Q-W2-500: the route has no try/catch (harness/route.ts:10); an exception inside standardChecks becomes an unhandled Next.js 500 whose body the legacy does not fix (legacy-analysis 6 open items)."],
+        "responses": {
+          "200": { "description": "harness/route.ts:10", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StandardCheckView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      },
+      "post": {
+        "operationId": "harnessWrite",
+        "tags": ["Standard check"],
+        "summary": "Run the checks and write the validation report, the state file and the traceability matrix.",
+        "description": "writeHarness(ws) (harness.mjs:249-264): computes standardChecks(ws), creates the parent folders, then writes three files in the workspace, overwriting them: docs/.harness-state.yaml (stateYaml, derived only, harness.mjs:215-246), mapping/trace/requirements-trace.csv (header req_id,epic,menu_group,status,legacy_citations,api_endpoints,parity,new_code; RFC-4180-style quoting of cells with \", comma or newline; trailing newline; harness.mjs:72,256) and reviews/standard-validation-<yyyyMMdd>.md (local date, harness.mjs:251-252,258-262). Returns the checks, the number of trace rows and the three workspace-relative paths. The body is not read.",
+        "x-source": [
+          "src/app/api/harness/route.ts:13-19",
+          "src/app/api/harness/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/harness/route.ts:18 (thrown → 400)",
+          "lrep/lib/harness.mjs:36-46 (newCodeTrace)",
+          "lrep/lib/harness.mjs:49-68 (traceRows)",
+          "lrep/lib/harness.mjs:72 (csvCell)",
+          "lrep/lib/harness.mjs:215-246 (stateYaml)",
+          "lrep/lib/harness.mjs:249-264 (writeHarness)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.standard.HarnessController#write",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). No person check; body not read.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "service": "com.kosign.lrep.service.standard.HarnessService#write(ws): same three files, same content and the same order of writes (state, trace, report) as harness.mjs:253-262; any exception → 400 {error: message}.",
+          "notes": "The generated state file is the product's own derived file inside the user's workspace (harness.mjs:239-240), not this repository's docs/.harness-state.yaml."
+        },
+        "x-screen": ["src/app/(app)/harness/page.tsx:18 → StandardCheck.tsx:23 (button 'Write report, state file and trace matrix'; written files then downloaded via /api/files, StandardCheck.tsx:29)"],
+        "x-open-question": ["Q-W2-500: the 400 body carries the raw Node.js error message for file-system errors (harness/route.ts:18), which Java cannot reproduce exactly; the parity test compares status plus the presence of `error` (same proposal as Q-W2-500)."],
+        "requestBody": {
+          "required": false,
+          "description": "Not read by the route. The screen sends {} (StandardCheck.tsx:23).",
+          "content": { "application/json": { "schema": { "type": "object" } } }
+        },
+        "responses": {
+          "200": { "description": "harness.mjs:263", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HarnessWriteResult" } } } },
+          "400": {
+            "description": "Any thrown error from writeHarness (harness/route.ts:18): message passed through as is.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "thrown": { "summary": "Template", "value": { "error": "<Error.message>" }, "x-source": "src/app/api/harness/route.ts:18" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "x-source": "every NextResponse.json({ error }) in the routes"
+      },
+      "Check": {
+        "type": "object",
+        "required": ["id", "area", "check", "result", "detail", "where"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^C\\d{2,}$", "description": "'C' + position padded to two digits (harness.mjs:98)." },
+          "area": { "type": "string", "description": "Area names used: Requirements, Traceability, Design, Gates, Implementation, Quality, Security, Delivery (harness.mjs:105-208)." },
+          "check": { "type": "string" },
+          "result": { "type": "string", "enum": ["PASS", "WARN", "FAIL"] },
+          "detail": { "type": "string" },
+          "where": { "type": "string", "description": "The file, folder or command the check looked at." }
+        },
+        "x-source": "lrep/lib/harness.mjs:27,98"
+      },
+      "StandardCheckView": {
+        "type": "object",
+        "required": ["checks", "files"],
+        "properties": {
+          "checks": { "type": "array", "items": { "$ref": "#/components/schemas/Check" } },
+          "files": { "type": "null", "description": "Always null on GET (harness/route.ts:10)." }
+        },
+        "x-source": "src/app/api/harness/route.ts:10"
+      },
+      "HarnessFiles": {
+        "type": "object",
+        "required": ["state", "trace", "report"],
+        "description": "Workspace-relative paths (path.relative(ws, …); OS separator), harness.mjs:252,263.",
+        "properties": {
+          "state": { "type": "string", "description": "docs/.harness-state.yaml" },
+          "trace": { "type": "string", "description": "mapping/trace/requirements-trace.csv" },
+          "report": { "type": "string", "description": "reviews/standard-validation-<yyyyMMdd>.md" }
+        },
+        "x-source": "lrep/lib/harness.mjs:252,263"
+      },
+      "HarnessWriteResult": {
+        "type": "object",
+        "required": ["checks", "rows", "files"],
+        "properties": {
+          "checks": { "type": "array", "items": { "$ref": "#/components/schemas/Check" } },
+          "rows": { "type": "integer", "minimum": 0, "description": "Number of traceability rows written (header excluded)." },
+          "files": { "$ref": "#/components/schemas/HarnessFiles" }
+        },
+        "x-source": "lrep/lib/harness.mjs:263"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json (even when the route reads no body).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

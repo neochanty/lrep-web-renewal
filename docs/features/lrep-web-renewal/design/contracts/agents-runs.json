@@ -1,0 +1,1098 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — agents-runs (JOB-007)",
+    "version": "0.1.0-draft",
+    "summary": "Runs and Reviews routes of lrep-web, contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W3 contract, menu group `agents-runs` (JOB-007): 10 route files, 13 operations. Made from the legacy baseline route files (x-source = reference file:line), not from what lrep/lib/contract.mjs declares. Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept. No route here streams over HTTP: run output is polled with GET /api/runs/{id}?after=<seq> (legacy-analysis 6, 'All responses'). Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w3.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-007",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/6-routes-runs-harness-later.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (Next.js default 3000 or PORT; legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:9-17 (whoAmI, person)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter (OncePerRequestFilter on /api/**). Every method: Host header with :port and [ ] stripped must be localhost, 127.0.0.1 or ::1, else 403 {error:'LREP only accepts requests on localhost.'}. POST (every POST handler here calls checkRequest(req,true)): Origin must be present and URL(origin).host must equal the raw Host header, else 403 {error:'Cross-origin request refused.'}; Content-Type must contain 'application/json', else 415 {error:'JSON body required.'}; then WorkspaceViews.changed() (view-generation bump, guard.ts:23). GET: Host check only.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on handlers annotated @RequiresWorkspace (every operation in this file): no open workspace (LREP_WORKSPACE env, else settings.workspace, valid only when <ws>/.lrep/project.json exists; config.ts:15,22-27) → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}.",
+      "body": "com.kosign.lrep.web.JsonBodyReader: the body is read as a JSON object; missing, unparsable, null or array → {} (never a 400 from the JSON parser); reading it bumps the view generation again (guard.ts:38). Exception: POST /api/runs reads the body with req.json() itself and answers 400 'invalid body' (see that operation). Field coercion (String(x), === true) is done in the controller exactly as the route does.",
+      "person": "com.kosign.lrep.service.Who#person: LREP_USER, else settings userName, else git -C <ws> config user.name, else 'unknown' → 400 {error:'Set your name in Settings first: LREP records who made each change.'} where a route calls person() (copy, revert, share). reviews POST uses whoAmI with its own 400 text.",
+      "pathVariables": "{id} = Next.js [id] → @PathVariable String id (decoded segment). Validation stays where the legacy has it: readMeta/readEvents return 'absent' unless id matches ^[\\w-]{1,80}$ (runs.ts:106,119,142) → each route's own 404/409; share does not validate the id (lookup in the team run log only).",
+      "order": "filter → interceptor → person check (when the route has one) → path variable / meta checks → body → route logic, as in each route file.",
+      "cache": "No route in this file is cached on the server: every response is computed per request (force-dynamic or a request-reading handler; legacy-analysis 7c C.3.1). Only headers the route sets explicitly are part of the contract.",
+      "runEngine": "Starting, cancelling and finishing runs (child processes claude / node lrep.mjs, .lrep/runs/<id>.json|.jsonl ledger, locks, snapshots, worktree copies, run-finished hooks) is com.kosign.lrep.service.runs.RunManager, reproducing src/lib/server/runs.ts as described in legacy-analysis 6 'Cross-cutting: run engine'. The live-process map is per JVM, as the legacy's is per Node process (runs.ts:99-101)."
+    }
+  },
+  "paths": {
+    "/api/runs": {
+      "get": {
+        "operationId": "runsList",
+        "tags": ["Runs"],
+        "summary": "Run list, or the latest run per step prompt (?latest), or runs finished since a time (?finished).",
+        "description": "Three shapes, chosen in this order: ?finished=<non-empty> → FinishedRuns; else ?latest=<non-empty> → LatestRuns; else RunList (max 200, newest first). The ?finished branch also reads .lrep/runs/autopilot.json (readAutopilot) and, when auto-pilot stopped after <since>, puts one synthetic entry first. Auto-pilot itself is a later feature; reading its state file here is kept.",
+        "x-source": [
+          "src/app/api/runs/route.ts:9-24",
+          "src/app/api/runs/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/route.ts:15-21 (?finished)",
+          "src/app/api/runs/route.ts:19 (synthetic auto-pilot entry)",
+          "src/app/api/runs/route.ts:22 (?latest)",
+          "src/app/api/runs/route.ts:23 (list)",
+          "src/lib/server/runs.ts:118-128 (readMeta, derived interrupted status)",
+          "src/lib/server/runs.ts:130-138 (listRunMetas)",
+          "src/lib/server/runs.ts:180-196 (FinishedRun, finishedSince, runLabel)",
+          "src/lib/server/runs.ts:204-212 (latestRunsByPrompt)",
+          "src/lib/server/autopilot.ts:14-21 (readAutopilot, stopped)",
+          "src/lib/server/config.ts:30 (agentsEnabled)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#list",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameters finished, latest)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no server-side cache",
+          "notes": "Query values are tested for non-empty string (q.get(x) truthy), not parsed as booleans. ?finished with an unparsable date gives finished = [] plus the auto-pilot entry only if Date.parse(ap.at) > NaN, which is never true → []. Times compared as Date.parse ms and ISO strings exactly as runs.ts:186-187."
+        },
+        "x-screen": [
+          "src/app/(app)/runs/page.tsx:5 → RunsTable.tsx:50 (list)",
+          "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:70 (list)",
+          "AgentStepButton.tsx:16 (?latest=1; rendered on business-jobs-explorer/page.tsx:106-107, my-work/page.tsx:38, contracts/page.tsx:47, contracts/[group]/page.tsx:29, design/page.tsx:17, security-compliance-audit/page.tsx:35, NextStepBar.tsx:26, GatesBoard.tsx:79, JobWorkbench.tsx:80-82 and others)",
+          "src/app/(app)/layout.tsx:30 → RunNotices.tsx:29 (?finished)"
+        ],
+        "x-open-question": ["Q-W2-500: a corrupt .lrep/runs/<id>.json makes JSON.parse throw in readMeta (runs.ts:120) outside any try/catch → unhandled Next.js 500; the 500 body shape is not fixed by the legacy."],
+        "parameters": [
+          { "name": "finished", "in": "query", "required": false, "description": "ISO time; any non-empty value selects the FinishedRuns shape (runs/route.ts:15).", "schema": { "type": "string" } },
+          { "name": "latest", "in": "query", "required": false, "description": "Any non-empty value selects the LatestRuns shape (runs/route.ts:22). Ignored when finished is set.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "One of three shapes (runs/route.ts:20,22,23).",
+            "content": { "application/json": { "schema": { "oneOf": [
+              { "$ref": "#/components/schemas/FinishedRuns" },
+              { "$ref": "#/components/schemas/LatestRuns" },
+              { "$ref": "#/components/schemas/RunList" }
+            ] } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      },
+      "post": {
+        "operationId": "runsStart",
+        "tags": ["Runs"],
+        "summary": "Start an lrep command run (kind 'command') or a Claude Code agent run (anything else).",
+        "description": "The body is read with req.json() (not readBody): unparsable, missing or a JSON non-object (null, string, number) → 400 'invalid body'; a JSON array passes as an object (typeof 'object') and takes the agent branch. Command branch: startCommandRun(ws, body.command, Array.isArray(body.only) ? body.only : undefined) → 201; not subject to the agents-enabled check. Agent branch: agents off → 403; prompt = String(body.prompt ?? '') cut to 20 000 chars; agent = String(body.agent ?? 'main'); mode = 'edit' only when exactly 'edit', else 'plan'; parentId only when a string; allowTools = array mapped with String, else []; ignoreLimit only when === true. Returns as soon as the child process is spawned; the run continues in the server process.",
+        "x-source": [
+          "src/app/api/runs/route.ts:26-49",
+          "src/app/api/runs/route.ts:29-30 (req.json, invalid body)",
+          "src/app/api/runs/route.ts:32-34 (command branch → 201)",
+          "src/app/api/runs/route.ts:35 (agents off → 403)",
+          "src/app/api/runs/route.ts:36-43 (agent branch → 201)",
+          "src/app/api/runs/route.ts:45 (RunDuplicateError → 200 existing)",
+          "src/app/api/runs/route.ts:46 (RunLimitError → 429)",
+          "src/app/api/runs/route.ts:47 (RunConflictError → 409, else 400)",
+          "src/app/api/runs/route.ts:4 (import registers the auto-pilot run-finished hook)",
+          "src/lib/server/runs.ts:171-177 (error classes, RunLimitError message)",
+          "src/lib/server/runs.ts:267-412 (startAgentRun)",
+          "src/lib/server/runs.ts:433-455 (CommandName, COMMANDS, startCommandRun)",
+          "src/lib/server/limits.ts:10 (UsageLimit)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#start",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). No person check in the route (startAgentRun records by = whoAmI).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "body": "This operation does NOT use JsonBodyReader's {} fallback: parse the raw body with Jackson as JsonNode; parse failure, missing body, or a node that is not an object or array → 400 {error:'invalid body'}.",
+          "errors": "RunManager throws RunDuplicateException(run) → 200 {run, existing:true}; RunLimitException(limit) → 429 {error, limit}; RunConflictException → 409 {error}; any other exception → 400 {error: message}.",
+          "notes": "Command names: gate | scan | analyze | check | status (runs.ts:433-434). gate + non-empty only → '--only' + only items matching ^[\\w-]+$ joined by ','. The auto-pilot finish hook (later feature) is registered at start-up in Spring, not by importing a route."
+        },
+        "x-screen": [
+          "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:95 (agent run)",
+          "AgentStepButton.tsx:50 (agent run; rendered on the pages listed under GET ?latest)",
+          "src/app/(app)/runs/page.tsx:5 → RunsTable.tsx:57 (command run)",
+          "RunCommandButton.tsx:16 (command run; ci-cd-pipelines/page.tsx:26, legacy-analysis-results/page.tsx:49, menu-groups/page.tsx:31,83, security-compliance-audit/page.tsx:80)",
+          "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:57 (command analyze)",
+          "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:26 (command analyze)"
+        ],
+        "x-open-question": [
+          "Q-W3-CMDNAME: startCommandRun tests the name with the JS 'in' operator (runs.ts:438), so inherited names such as 'constructor' or 'toString' pass the check and then fail with a JS TypeError (→ 400 with the engine's message) instead of 'unknown command'. The contract keeps 400; the exact message for these names cannot be reproduced in Java."
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunStart" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "The same step (agent, mode, trimmed prompt, no parentId) is already running: that run is returned instead (runs/route.ts:45; runs.ts:198-201,282).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunExisting" } } }
+          },
+          "201": {
+            "description": "Run started (runs/route.ts:33,43).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunStarted" } } }
+          },
+          "400": {
+            "description": "Invalid body, or any thrown error other than conflict / limit / duplicate (runs/route.ts:30,47).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "invalidBody": { "value": { "error": "invalid body" }, "x-source": "runs/route.ts:30" },
+              "unknownCommand": { "value": { "error": "unknown command" }, "x-source": "runs.ts:438" },
+              "emptyPrompt": { "value": { "error": "prompt is empty" }, "x-source": "runs.ts:269" },
+              "agentName": { "value": { "error": "invalid agent name" }, "x-source": "runs.ts:270" },
+              "unknownAgent": { "summary": "Template", "value": { "error": "unknown agent: <agent>" }, "x-source": "runs.ts:271" },
+              "allowTools": { "summary": "Template", "value": { "error": "only exact commands can be allowed from the console; not allowed: <rules, max 300 chars>" }, "x-source": "runs.ts:273" },
+              "protect": { "summary": "Template", "value": { "error": "<first protectProblems(ws) message>" }, "x-source": "runs.ts:276" },
+              "writeOnly": { "value": { "error": "writeOnly must list workspace files" }, "x-source": "runs.ts:286" },
+              "scope": { "value": { "error": "a run bounded to files needs a scope the guard enforces" }, "x-source": "runs.ts:291" },
+              "parent": { "value": { "error": "parent run has no session to continue" }, "x-source": "runs.ts:293" },
+              "work": { "summary": "Template", "value": { "error": "<workProblem(ws, target, by) message>" }, "x-source": "runs.ts:298" }
+            } } }
+          },
+          "403": {
+            "description": "Guard (Host / Origin), or an agent run while agent runs are off (runs/route.ts:35). Command runs are not checked.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+              "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" },
+              "agentsOff": { "value": { "error": "Agent runs are disabled. Turn them on in Settings (AI agents)." }, "x-source": "runs/route.ts:35" }
+            } } }
+          },
+          "409": {
+            "description": "No workspace (guard), or RunConflictError (runs/route.ts:47).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "commandRunning": { "summary": "Template", "value": { "error": "lrep <name> is already running." }, "x-source": "runs.ts:440" },
+              "fileBusy": { "summary": "Template", "value": { "error": "Another run (<id>) is changing <file> now. Wait until it finishes." }, "x-source": "runs.ts:245" },
+              "teamRunLog": { "summary": "Template", "value": { "error": "<by> started an edit run on <target> on <machine> at <yyyy-mm-dd hh:mm> and it has not finished (team run log). Wait for it, or ask them; a run that stopped without finishing counts as interrupted after 6 hours." }, "x-source": "lrep/lib/runlog.mjs:74" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" },
+          "429": {
+            "description": "A Claude usage limit is active and ignoreLimit is not true (runs/route.ts:46; runs.ts:316-320).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunLimitErrorBody" }, "example": { "error": "Claude usage limit reached: <message> (resets <resetsText>). Agent runs start again after the reset.", "limit": { "message": "<message>", "kind": "session", "resetsAt": null, "resetsText": "<resetsText>", "at": "<ISO time>" } } } },
+            "x-source": "src/lib/server/runs.ts:174"
+          }
+        }
+      }
+    },
+    "/api/runs/{id}": {
+      "get": {
+        "operationId": "runGet",
+        "tags": ["Runs"],
+        "summary": "One run's record and its events after a sequence number (the polling endpoint for live output).",
+        "description": "Events are the lines of .lrep/runs/<id>.jsonl with line index > after. Lines without 'ev' are CLI hook-ledger lines converted to events (seq = line index); unparsable lines are skipped. A console run still marked running with no live process is returned as 'interrupted'; a CLI run silent for more than 1 h as 'interrupted' with endedAt = last activity.",
+        "x-source": [
+          "src/app/api/runs/[id]/route.ts:7-15",
+          "src/app/api/runs/[id]/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/[id]/route.ts:12 (404)",
+          "src/app/api/runs/[id]/route.ts:13-14 (after: Number(), non-finite → -1)",
+          "src/lib/server/runs.ts:97 (StoredEvent)",
+          "src/lib/server/runs.ts:106,118-128 (SAFE_ID, readMeta)",
+          "src/lib/server/runs.ts:141-163 (readEvents, cliLineToEvent)",
+          "src/lib/server/claude-stream.ts:6-15 (RunEvent)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "@PathVariable String id; not matching ^[\\w-]{1,80}$ or no meta file → 404 'not found'",
+          "contentType": "application/json (polled; no SSE or chunked body in the legacy, so none in the rebuild)",
+          "cache": "force-dynamic → no cache",
+          "notes": "after = JS Number(param ?? -1): '' → 0, 'abc' → NaN → -1, '1e2' → 100; reproduce JS Number() semantics."
+        },
+        "x-screen": [
+          "src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:53",
+          "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:169 → RunTranscript.tsx:53",
+          "DecisionWorkbench.tsx:29 → DecisionAdvisor.tsx:63 → RunTranscript.tsx:53",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:87 / SectionCard.tsx:104 → AskClaude.tsx:26",
+          "src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:54",
+          "src/app/setup/page.tsx:22 → SetupWizard.tsx:31"
+        ],
+        "x-open-question": ["Q-W2-500: a corrupt meta file makes readMeta throw (runs.ts:120) → unhandled Next.js 500; body not fixed by the legacy."],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Run id (run-…, cmd-…, cli-…); must match ^[\\w-]{1,80}$ (runs.ts:106).", "schema": { "type": "string" } },
+          { "name": "after", "in": "query", "required": false, "description": "Last seen line index; default -1 (all events). Non-finite → -1 (runs/[id]/route.ts:13-14).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "runs/[id]/route.ts:14", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Invalid id or no meta (runs/[id]/route.ts:12).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "not found" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/runs/{id}/cancel": {
+      "post": {
+        "operationId": "runCancel",
+        "tags": ["Runs"],
+        "summary": "Stop a run that this server process started.",
+        "description": "Only runs live in this server process can be stopped. Sends SIGTERM to the child, then SIGKILL after 5 s if it is still live. The final 'cancelled' status is written later, when the child closes, not by this request. Body not read (but the guard still needs Content-Type application/json).",
+        "x-source": [
+          "src/app/api/runs/[id]/cancel/route.ts:5-10",
+          "src/app/api/runs/[id]/cancel/route.ts:9 (ok / 409)",
+          "src/lib/server/runs.ts:555-563 (cancelRun)",
+          "src/lib/server/runs.ts:99-101 (live map per process)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#cancel",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). No person check.",
+          "pathVariables": "@PathVariable String id; not live in this JVM, or readMeta absent (incl. id not matching ^[\\w-]{1,80}$) → 409 'run is not active'",
+          "contentType": "application/json",
+          "cache": "no segment config; POST → never cached",
+          "notes": "Process#destroy() (SIGTERM) then destroyForcibly() after 5 s on a daemon timer; the direct child only, as the legacy (see Q-W3-CANCELTREE)."
+        },
+        "x-screen": ["src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:112"],
+        "x-open-question": ["Q-W3-CANCELTREE: the legacy kills only the direct claude/node PID, never its process tree (runs.ts:360,560-561); Claude's own tool sub-processes may survive. The contract keeps the legacy behaviour until the PM decides."],
+        "responses": {
+          "200": { "description": "cancel/route.ts:9", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or the run is not live in this process / has no meta (cancel/route.ts:9).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "notActive": { "value": { "error": "run is not active" }, "x-source": "cancel/route.ts:9" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/runs/{id}/copy": {
+      "post": {
+        "operationId": "runCopyAction",
+        "tags": ["Runs"],
+        "summary": "Merge back, or discard, the run's own workspace copy kept after a conflict.",
+        "description": "Order: guard → workspace → person (400) → meta and copy check (404) → live check (409) → body. action === 'discard' → remove the copy (git worktree remove --force, git worktree prune), history 'run-copy-discarded', 200 {removed:true}. Any other action, including missing → merge (three-way git merge-file per file changed on both sides), history 'run-copy-merged' with counts, 200 MergeResult; the copy is removed when there are no conflicts. Any thrown error → 409.",
+        "x-source": [
+          "src/app/api/runs/[id]/copy/route.ts:14-29",
+          "src/app/api/runs/[id]/copy/route.ts:8 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/[id]/copy/route.ts:17 (person → 400)",
+          "src/app/api/runs/[id]/copy/route.ts:20 (no copy → 404)",
+          "src/app/api/runs/[id]/copy/route.ts:21 (still running → 409)",
+          "src/app/api/runs/[id]/copy/route.ts:24 (discard)",
+          "src/app/api/runs/[id]/copy/route.ts:25-27 (merge)",
+          "src/app/api/runs/[id]/copy/route.ts:28 (thrown → 409)",
+          "lrep/lib/worktree.mjs:86-89 (runCopy)",
+          "lrep/lib/worktree.mjs:96-142 (mergeRunCopy)",
+          "lrep/lib/worktree.mjs:145-157 (removeRunCopy)",
+          "lrep/lib/history.mjs:39 (recordHistory)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#copy",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "@PathVariable String id; readMeta absent (incl. invalid id) or copy folder missing → 404 'This run has no copy.'",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "git invoked through the process gateway with an argument list (no shell), as worktree.mjs does."
+        },
+        "x-screen": ["src/app/(app)/runs/[id]/page.tsx:36 → RunCopy.tsx:16"],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunCopyAction" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Discard (copy/route.ts:24) or merge (copy/route.ts:27).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/Removed" }, { "$ref": "#/components/schemas/MergeResult" } ] } } }
+          },
+          "400": {
+            "description": "No name (copy/route.ts:17).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Set your name in Settings first: LREP records who made each change." } } },
+            "x-source": "src/lib/server/who.ts:16"
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "No meta or no copy (copy/route.ts:20).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "This run has no copy." } } } },
+          "409": {
+            "description": "No workspace (guard), still running (copy/route.ts:21) or any thrown error (copy/route.ts:28).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "running": { "value": { "error": "The run is still running." }, "x-source": "copy/route.ts:21" },
+              "noCopy": { "summary": "Template", "value": { "error": "<id> has no copy." }, "x-source": "lrep/lib/worktree.mjs:98" },
+              "gone": { "summary": "Template", "value": { "error": "The copy of <id> is gone (<dir>)." }, "x-source": "lrep/lib/worktree.mjs:100" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/runs/{id}/diff": {
+      "get": {
+        "operationId": "runDiff",
+        "tags": ["Runs"],
+        "summary": "What the run changed: from its before/after snapshot when it has one, else the changed files against git now.",
+        "description": "Ended run with a snapshot → source 'snapshot': files from the snapshot (max 1000), extra = filesChanged not in the snapshot, diffed against git. Otherwise → source 'git': diffFiles(filesChanged) (max 50), extra []. Diff text cut at 60 000 chars (truncated true); files > 2 000 000 bytes → '(file too large to show)'; snapshot object missing → '(file too large to keep a copy)'; a path outside the workspace → status 'unknown', diff 'outside workspace'.",
+        "x-source": [
+          "src/app/api/runs/[id]/diff/route.ts:8-20",
+          "src/app/api/runs/[id]/diff/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/[id]/diff/route.ts:13 (404)",
+          "src/app/api/runs/[id]/diff/route.ts:15-16 (git source)",
+          "src/app/api/runs/[id]/diff/route.ts:18-19 (snapshot source)",
+          "src/lib/server/diff.ts:6 (MAX 60 000)",
+          "src/lib/server/diff.ts:8-16 (git -C, rev-parse --show-toplevel)",
+          "src/lib/server/diff.ts:18 (FileDiff)",
+          "src/lib/server/diff.ts:21-44 (diffFiles)",
+          "src/lib/server/diff.ts:50-63 (runDiff)",
+          "lrep/lib/snapshots.mjs:146,160,167-185 (runChanges, objectText, lineDiff)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#diff",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "@PathVariable String id; invalid id or no meta → 404 'not found'",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "git commands with argument lists, stderr ignored, 4 MiB output cap, any failure → null (diff.ts:8-10). The LCS line diff falls back to full -/+ blocks when the line-count product exceeds 4 000 000, 3 lines of context (snapshots.mjs:170,183-185)."
+        },
+        "x-screen": ["src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:130 → DiffView.tsx:19 (components/agents)"],
+        "x-open-question": ["Q-W2-500: readMeta on a corrupt meta file (runs.ts:120), or statSync/readFileSync on a file removed between existsSync and the read (diff.ts:26,37-38), throw outside any try/catch → unhandled Next.js 500."],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Run id; must match ^[\\w-]{1,80}$.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "diff/route.ts:16,19", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunDiff" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Invalid id or no meta (diff/route.ts:13).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "not found" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/runs/{id}/revert": {
+      "post": {
+        "operationId": "runRevert",
+        "tags": ["Runs"],
+        "summary": "Undo an agent run: files the agent wrote go back to their state before the run, unless changed since.",
+        "description": "Order: guard → workspace → person (400) → meta (404) → live (409) → body. all === true also restores files changed during the run another way. Every check is done before the first write; per-file refusals are listed in a 200 response, not errors. Restores from .lrep/runs/objects (not git). History 'run-revert'.",
+        "x-source": [
+          "src/app/api/runs/[id]/revert/route.ts:10-21",
+          "src/app/api/runs/[id]/revert/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/[id]/revert/route.ts:13 (person → 400)",
+          "src/app/api/runs/[id]/revert/route.ts:16 (404)",
+          "src/app/api/runs/[id]/revert/route.ts:17 (still running → 409)",
+          "src/app/api/runs/[id]/revert/route.ts:19 (all === true)",
+          "src/app/api/runs/[id]/revert/route.ts:20 (thrown → 409)",
+          "lrep/lib/snapshots.mjs:195-236 (revertRun)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#revert",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "@PathVariable String id; invalid id or no meta → 404 'not found'",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:130 → DiffView.tsx:23 (components/agents)"],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunRevertRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "snapshots.mjs:235", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RevertResult" } } } },
+          "400": {
+            "description": "No name (revert/route.ts:13).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Set your name in Settings first: LREP records who made each change." } } },
+            "x-source": "src/lib/server/who.ts:16"
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Invalid id or no meta (revert/route.ts:16).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "not found" } } } },
+          "409": {
+            "description": "No workspace (guard), still running (revert/route.ts:17) or thrown by revertRun (revert/route.ts:20).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "running": { "value": { "error": "The run is still running. Stop it first." }, "x-source": "revert/route.ts:17" },
+              "name": { "value": { "error": "Set your name first: a revert records who undid the run." }, "x-source": "lrep/lib/snapshots.mjs:196" },
+              "roster": { "summary": "Template", "value": { "error": "<by> is not in the roster (Team page)." }, "x-source": "lrep/lib/snapshots.mjs:197" },
+              "undone": { "summary": "Template", "value": { "error": "<id> was already undone." }, "x-source": "lrep/lib/snapshots.mjs:198" },
+              "work": { "summary": "Template", "value": { "error": "<workProblem(ws, target, by) message>" }, "x-source": "lrep/lib/snapshots.mjs:200-201" },
+              "noSnapshot": { "value": { "error": "This run has no before/after snapshot (it ran before LREP kept them, on another machine, or is still running)." }, "x-source": "lrep/lib/snapshots.mjs:203" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/runs/{id}/share": {
+      "post": {
+        "operationId": "runShare",
+        "tags": ["Runs"],
+        "summary": "A person shares a summary of a finished run with the team (appended to .lrep/run-log.jsonl).",
+        "description": "No git command: 'share' appends the run's line with summary, sharedBy and sharedAt to the team run log, which the team shares through git separately. The summary is trimmed, \\r removed, cut to 2000 chars, at least 10 chars, and refused when the secret rules (SECRET_* in lrep/lib/rules.mjs) match. The run must be in the team run log and not running. Every thrown error → 409.",
+        "x-source": [
+          "src/app/api/runs/[id]/share/route.ts:9-17",
+          "src/app/api/runs/[id]/share/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/[id]/share/route.ts:12 (person → 400)",
+          "src/app/api/runs/[id]/share/route.ts:15 (summary = String(b.summary ?? ''))",
+          "src/app/api/runs/[id]/share/route.ts:16 (thrown → 409)",
+          "lrep/lib/runlog.mjs:8-14 (file, RunLogEntry)",
+          "lrep/lib/runlog.mjs:26-35 (readRunLog: latest line per id, files default [])",
+          "lrep/lib/runlog.mjs:42-54 (shareRunSummary)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#share",
+          "guard": "LoopbackGuardFilter, POST. @RequiresWorkspace (409). Who#person → 400.",
+          "pathVariables": "@PathVariable String id; not validated against SAFE_ID: an unknown id gives the 409 'not in the team run log' text",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "The secret check reuses the renewal's port of lrep/lib/rules.mjs textRisks (only rules whose id starts with SECRET_). The LREP_AGENT=1 refusal reads the server's own environment."
+        },
+        "x-screen": ["src/app/(app)/runs/[id]/page.tsx:45 → ShareRun.tsx:21"],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunShareRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "share/route.ts:15", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunShareResult" } } } },
+          "400": {
+            "description": "No name (share/route.ts:12).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Set your name in Settings first: LREP records who made each change." } } },
+            "x-source": "src/lib/server/who.ts:16"
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or thrown by shareRunSummary (share/route.ts:16).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "agent": { "value": { "error": "A person shares a run summary, after reading it." }, "x-source": "lrep/lib/runlog.mjs:43" },
+              "name": { "value": { "error": "Set your name first: a shared summary says who shared it." }, "x-source": "lrep/lib/runlog.mjs:44" },
+              "short": { "value": { "error": "Write the summary (at least 10 characters)." }, "x-source": "lrep/lib/runlog.mjs:46" },
+              "secret": { "summary": "Template", "value": { "error": "The summary contains what looks like a secret (<rule title>). Remove it before sharing." }, "x-source": "lrep/lib/runlog.mjs:48" },
+              "notLogged": { "summary": "Template", "value": { "error": "<id> is not in the team run log (only finished agent runs started from LREP are)." }, "x-source": "lrep/lib/runlog.mjs:50" },
+              "running": { "value": { "error": "The run is still running." }, "x-source": "lrep/lib/runlog.mjs:51" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/runs/by-group": {
+      "get": {
+        "operationId": "runsByGroup",
+        "tags": ["Runs"],
+        "summary": "Agent work per confirmed menu group: runs, spend, blocked actions, failures, the last run and what the Epic waits on.",
+        "description": "One row per confirmed group (mapping analysis confirmed.groups), in that order. Agent runs with a prompt are assigned by a JOB-<n> id in '@agent prompt' (mapped to its Epic's group) or by the group id as a token in the prompt; others count as unassigned. Step label from the STEPS regex table, else 'Other'.",
+        "x-source": [
+          "src/app/api/runs/by-group/route.ts:8-12",
+          "src/app/api/runs/by-group/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/lib/server/run-summary.ts:5-10 (STEPS)",
+          "src/lib/server/run-summary.ts:11 (GroupRuns)",
+          "src/lib/server/run-summary.ts:14-39 (runsByGroup)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunsController#byGroup",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "costUsd is a JSON number summed as IEEE-754 double in the legacy (run-summary.ts:34); see Q-W3-COSTSUM."
+        },
+        "x-screen": ["src/app/(app)/runs/page.tsx:5 → RunsTable.tsx:51"],
+        "x-open-question": [
+          "Q-W3-COSTSUM: costUsd (Claude spend in USD, a budget figure, not money movement) is summed as a JS double (run-summary.ts:34). Summing in BigDecimal (STANDARD §5.6) can give a different last digit in the JSON. Keep double for byte parity, or BigDecimal with the parity test comparing to a tolerance.",
+          "Q-W2-500: loadMapAnalysis / loadJobs / readMeta errors are not caught (run-summary.ts:15-18) → unhandled Next.js 500."
+        ],
+        "responses": {
+          "200": { "description": "run-summary.ts:38", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunsByGroup" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/runs/queue": {
+      "get": {
+        "operationId": "runQueueGet",
+        "tags": ["Runs"],
+        "summary": "The step queue ('Run all my agent steps'): waiting, running, errors and how many run at once.",
+        "x-source": [
+          "src/app/api/runs/queue/route.ts:10-14",
+          "src/app/api/runs/queue/route.ts:6 (dynamic = 'force-dynamic')",
+          "src/app/api/runs/queue/route.ts:8 (view)",
+          "src/lib/server/run-queue.ts:10 (parallelRuns)",
+          "src/lib/server/run-queue.ts:12-24 (QueueState, file, readRunQueue, queueRunning)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunQueueController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "atOnce = clamp(1..10, floor(Number(LREP_PARALLEL_RUNS)) || 3). A missing or unparsable .lrep/runs/step-queue.json reads as empty."
+        },
+        "x-screen": ["src/app/(app)/my-work/page.tsx:30 → RunAllSteps.tsx:15"],
+        "responses": {
+          "200": { "description": "queue/route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunQueueView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "runQueueUpdate",
+        "tags": ["Runs"],
+        "summary": "Queue agent steps (skill prompts) to run a few at a time, or clear what waits.",
+        "description": "clear truthy → empty 'waiting' only (runs already going continue), 200 view; checked before the agents check. Else agents off → 400. Else runAll(prompts): keeps unique trimmed prompts matching ^/[\\w-]+(\\s|$); none → 400 'No agent steps to run.'; skips prompts already waiting or running; resets errors; then starts startAgentRun({agent:'main', mode:'edit', prompt}) while running < atOnce (duplicate → recorded as started; conflict or limit → stays waiting; other error → errors[]). A run-finished hook keeps pumping the queue server-side.",
+        "x-source": [
+          "src/app/api/runs/queue/route.ts:17-25",
+          "src/app/api/runs/queue/route.ts:21 (clear)",
+          "src/app/api/runs/queue/route.ts:22 (agents off → 400)",
+          "src/app/api/runs/queue/route.ts:23-24 (runAll, thrown → 400)",
+          "src/lib/server/run-queue.ts:27-44 (pumpRunQueue)",
+          "src/lib/server/run-queue.ts:47-56 (runAll)",
+          "src/lib/server/run-queue.ts:59 (clearRunQueue)",
+          "src/lib/server/run-queue.ts:62 (run-finished hook)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.RunQueueController#update",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). No person check.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "clear uses JS truthiness (true, non-empty string, non-zero number, object). prompts used only when an array; items coerced with String(p || '')."
+        },
+        "x-screen": ["src/app/(app)/my-work/page.tsx:30 → RunAllSteps.tsx:17"],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunQueueRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "queue/route.ts:21,23", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunQueueView" } } } },
+          "400": {
+            "description": "Agent runs off (queue/route.ts:22, 400 here vs 403 in POST /api/runs) or thrown by runAll (queue/route.ts:24).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "agentsOff": { "value": { "error": "Agent runs are off (Settings → You and AI agents)." }, "x-source": "queue/route.ts:22" },
+              "none": { "value": { "error": "No agent steps to run." }, "x-source": "run-queue.ts:49" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/reviews": {
+      "get": {
+        "operationId": "reviewsGet",
+        "tags": ["Reviews"],
+        "summary": "Review state of an Epic's spec (kind=spec, target=JOB id) or a group's code (kind=code, target=group id).",
+        "description": "state: none (never reviewed), changes-requested (last verdict), accepted (last accepted hash equals the content hash now) or changed. problems = what LREP still finds before a person may accept. files = the group's code files for kind=code, [] for spec.",
+        "x-source": [
+          "src/app/api/reviews/route.ts:14-21",
+          "src/app/api/reviews/route.ts:9 (dynamic = 'force-dynamic')",
+          "src/app/api/reviews/route.ts:11 (KINDS)",
+          "src/app/api/reviews/route.ts:19 (400)",
+          "src/lib/server/reviews.ts:19-22 (reviewView)",
+          "lrep/lib/reviews.mjs:26-27 (Review)",
+          "lrep/lib/reviews.mjs:52-57 (codeFiles)",
+          "lrep/lib/reviews.mjs:70-76 (reviewState)",
+          "lrep/lib/reviews.mjs:91-108 (acceptProblems)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.ReviewsController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameters kind, target)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:42,46,47 → ReviewPanel.tsx:36 (reload after a review; the first view is server-rendered with reviewView)"
+        ],
+        "x-open-question": ["Q-W2-500: errors inside reviewView (Epic, analysis or code-trace reads) are not caught → unhandled Next.js 500."],
+        "parameters": [
+          { "name": "kind", "in": "query", "required": true, "description": "spec | code (reviews/route.ts:11,18).", "schema": { "type": "string", "enum": ["spec", "code"] } },
+          { "name": "target", "in": "query", "required": true, "description": "JOB id (spec) or group id (code); must be non-empty.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "reviews.ts:21", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewView" } } } },
+          "400": { "description": "kind not spec/code, or target empty (reviews/route.ts:19).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "kind (spec|code) and target required" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      },
+      "post": {
+        "operationId": "reviewsRecord",
+        "tags": ["Reviews"],
+        "summary": "A person reviews an agent run ({run}) or an Epic's spec / a group's code ({kind, target}).",
+        "description": "Order: guard → workspace → body → whoAmI 'unknown' → 400 → verdict → note (String, cut to 2000). run is a string → reviewRun: accepting a spec or build/review run also accepts the Epic's spec or the group's code; changes-requested needs a note and, when the run has a Claude session, continues it with a follow-up edit run (agents must be on). Else kind/target: changes-requested needs a note; with agents on a follow-up edit run starts with prompt '/job-spec <target> …' (spec) or '/implement-job <target> …' (code); with agents off it is recorded without a follow-up. recordReview checks name, roster and role (Team Lead for an assigned reviewer, Tech Lead for spec, Developer or Tech Lead for code), four eyes for code, and acceptProblems for accepted; appends .lrep/reviews.jsonl and history 'review'. RunConflictError → 409, every other error → 400.",
+        "x-source": [
+          "src/app/api/reviews/route.ts:30-53",
+          "src/app/api/reviews/route.ts:34-35 (whoAmI → 400)",
+          "src/app/api/reviews/route.ts:36-37 (verdict → 400)",
+          "src/app/api/reviews/route.ts:38 (note)",
+          "src/app/api/reviews/route.ts:40 (run review)",
+          "src/app/api/reviews/route.ts:41-42 (kind/target → 400)",
+          "src/app/api/reviews/route.ts:44-47 (changes-requested, follow-up run)",
+          "src/app/api/reviews/route.ts:48-49 (recordReview)",
+          "src/app/api/reviews/route.ts:51 (409 / 400)",
+          "src/lib/server/reviews.ts:25-31 (artifactOf)",
+          "src/lib/server/reviews.ts:37-58 (reviewRun)",
+          "lrep/lib/reviews.mjs:117-149 (recordReview)",
+          "lrep/lib/signed.mjs:19-25 (keepSigned → content id)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.runs.ReviewsController#record",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). Who#whoAmI 'unknown' → 400 with this route's own text (not Who#person).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "errors": "RunConflictException → 409 {error}; any other exception → 400 {error: message}."
+        },
+        "x-screen": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:42,46,47 → ReviewPanel.tsx:34 (kind/target)",
+          "src/app/(app)/runs/[id]/page.tsx:46 → RunReview.tsx:29 (run)"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Run review (reviews.ts:47,57) or kind/target review (reviews/route.ts:49).",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/RunReviewResult" }, { "$ref": "#/components/schemas/ReviewResult" } ] } } }
+          },
+          "400": {
+            "description": "Route checks (reviews/route.ts:35,37,42,45) or any thrown error that is not a RunConflictError (reviews/route.ts:51).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "name": { "value": { "error": "Set your name in Settings first: a review records who reviewed." }, "x-source": "reviews/route.ts:35" },
+              "verdict": { "value": { "error": "verdict must be accepted or changes-requested" }, "x-source": "reviews/route.ts:37" },
+              "target": { "value": { "error": "run, or kind (spec|code) and target, required" }, "x-source": "reviews/route.ts:42" },
+              "note": { "value": { "error": "Say what has to change." }, "x-source": "reviews/route.ts:45; reviews.ts:49" },
+              "unknownRun": { "value": { "error": "Unknown agent run." }, "x-source": "src/lib/server/reviews.ts:39" },
+              "stillWorking": { "value": { "error": "The run is still working; review it when it ends." }, "x-source": "src/lib/server/reviews.ts:40" },
+              "agentsOff": { "value": { "error": "Agent runs are off: turn them on in Settings to send the change request to the agent." }, "x-source": "src/lib/server/reviews.ts:52" },
+              "notReady": { "summary": "Template", "value": { "error": "Not ready to accept:\n- <problem>\n- <problem>" }, "x-source": "lrep/lib/reviews.mjs:136" },
+              "role": { "summary": "Template", "value": { "error": "Reviewing an Epic spec needs the role Tech Lead in the team roster; <name> does not have it." }, "x-source": "lrep/lib/reviews.mjs:127; lrep/lib/team.mjs:53" },
+              "owner": { "summary": "Template", "value": { "error": "<by> owns <JOB id>; another developer reviews and accepts its code." }, "x-source": "lrep/lib/reviews.mjs:130" },
+              "roster": { "summary": "Template", "value": { "error": "<by> is not in the team roster." }, "x-source": "lrep/lib/reviews.mjs:131" },
+              "startRun": { "summary": "Template", "value": { "error": "<any startAgentRun message, see POST /api/runs 400>" }, "x-source": "src/lib/server/runs.ts:269-298" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or RunConflictError from the follow-up run (reviews/route.ts:51).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "conflict": { "summary": "Template", "value": { "error": "<RunConflictError message, see POST /api/runs 409>" }, "x-source": "src/lib/server/runs.ts:292,300" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "x-source": "every NextResponse.json({ error }) in the routes"
+      },
+      "Ok": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": { "ok": { "type": "boolean", "const": true } },
+        "x-source": "src/app/api/runs/[id]/cancel/route.ts:9"
+      },
+      "UsageLimit": {
+        "type": "object",
+        "required": ["message", "kind", "resetsAt", "resetsText", "at"],
+        "properties": {
+          "message": { "type": "string" },
+          "kind": { "type": "string", "enum": ["session", "weekly", "usage", "credit", "rate", "model"] },
+          "resetsAt": { "type": ["string", "null"] },
+          "resetsText": { "type": ["string", "null"] },
+          "at": { "type": "string" },
+          "runId": { "type": "string" },
+          "model": { "type": ["string", "null"] }
+        },
+        "x-source": "src/lib/server/limits.ts:10"
+      },
+      "RunLimitErrorBody": {
+        "type": "object",
+        "required": ["error", "limit"],
+        "properties": { "error": { "type": "string" }, "limit": { "$ref": "#/components/schemas/UsageLimit" } },
+        "x-source": "src/app/api/runs/route.ts:46; src/lib/server/runs.ts:174"
+      },
+      "RunMeta": {
+        "type": "object",
+        "description": "The run record as stored in .lrep/runs/<id>.json and returned as parsed (extra fields in the file, e.g. lastAt written by the CLI hook ledger, runs.ts:125, pass through). status is derived on read (runs.ts:122,126). Optional fields are omitted from the JSON when not set. by is personal data (ADR-002, AMB-008).",
+        "required": ["id", "source", "kind", "agent", "mode", "prompt", "command", "status", "startedAt", "endedAt", "sessionId", "parentId", "model", "costUsd", "durationMs", "numTurns", "filesChanged", "tools", "denials", "exitCode", "error", "events"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string", "description": "run-<yyyyMMddHHmmss>-<6 hex> (agent, runs.ts:304), cmd-… (command, runs.ts:442), cli-… (terminal session)." },
+          "source": { "type": "string", "enum": ["console", "cli"], "description": "Defaults to 'cli' in the list when missing (runs.ts:136)." },
+          "kind": { "type": "string", "enum": ["agent", "command"], "description": "Defaults to 'agent' in the list when missing (runs.ts:136)." },
+          "agent": { "type": ["string", "null"] },
+          "mode": { "type": ["string", "null"], "enum": ["plan", "edit", null] },
+          "prompt": { "type": ["string", "null"] },
+          "command": { "type": ["array", "null"], "items": { "type": "string" } },
+          "program": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/RunStatus" },
+          "startedAt": { "type": "string" },
+          "endedAt": { "type": ["string", "null"] },
+          "sessionId": { "type": ["string", "null"] },
+          "parentId": { "type": ["string", "null"] },
+          "step": { "type": ["string", "null"] },
+          "target": { "type": ["string", "null"] },
+          "by": { "type": ["string", "null"] },
+          "model": { "type": ["string", "null"] },
+          "costUsd": { "type": ["number", "null"] },
+          "durationMs": { "type": ["number", "null"] },
+          "numTurns": { "type": ["number", "null"] },
+          "filesChanged": { "type": "array", "items": { "type": "string" } },
+          "snapshot": { "type": "boolean" },
+          "limit": { "oneOf": [{ "$ref": "#/components/schemas/UsageLimit" }, { "type": "null" }] },
+          "retriedAs": { "type": "string" },
+          "copy": { "type": "string" },
+          "merge": {
+            "type": "object",
+            "required": ["merged", "conflicts", "kept"],
+            "properties": { "merged": { "type": "array", "items": { "type": "string" } }, "conflicts": { "type": "array", "items": { "type": "string" } }, "kept": { "type": "boolean" } }
+          },
+          "writeOnly": { "type": ["array", "null"], "items": { "type": "string" } },
+          "scope": { "type": ["string", "null"] },
+          "tools": { "type": "object", "additionalProperties": { "type": "number" } },
+          "denials": { "type": "array", "items": { "type": "object", "required": ["tool", "input"], "properties": { "tool": { "type": "string" }, "input": { "type": "object" } } } },
+          "exitCode": { "type": ["number", "null"] },
+          "error": { "type": ["string", "null"] },
+          "answer": { "type": ["string", "null"] },
+          "events": { "type": "number" }
+        },
+        "x-source": "src/lib/server/runs.ts:50-95"
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": ["running", "succeeded", "failed", "cancelled", "interrupted", "idle", "ended"],
+        "x-source": "src/lib/server/runs.ts:48"
+      },
+      "RunEvent": {
+        "type": "object",
+        "description": "One of: init {model, sessionId, permissionMode, cwd, agents[]}; text {text, agent?}; tool_use {id, name, summary, input, agent?}; tool_result {toolUseId, isError, preview}; result {subtype, isError, costUsd, durationMs, numTurns, text, denials[]}; output {text}; stderr {text}; status {status, note?}; prompt {text, agent, mode}.",
+        "required": ["type"],
+        "additionalProperties": true,
+        "properties": { "type": { "type": "string", "enum": ["init", "text", "tool_use", "tool_result", "result", "output", "stderr", "status", "prompt"] } },
+        "x-source": "src/lib/server/claude-stream.ts:6-15; src/lib/server/runs.ts:158-163"
+      },
+      "StoredEvent": {
+        "type": "object",
+        "required": ["seq", "t", "ev"],
+        "properties": { "seq": { "type": "number" }, "t": { "type": "string" }, "ev": { "$ref": "#/components/schemas/RunEvent" } },
+        "x-source": "src/lib/server/runs.ts:97,150,166"
+      },
+      "RunList": {
+        "type": "object",
+        "required": ["runs", "agentsEnabled"],
+        "properties": { "runs": { "type": "array", "maxItems": 200, "items": { "$ref": "#/components/schemas/RunMeta" } }, "agentsEnabled": { "type": "boolean" } },
+        "x-source": "src/app/api/runs/route.ts:23"
+      },
+      "LatestRun": {
+        "type": "object",
+        "required": ["id", "status", "mode", "startedAt", "endedAt"],
+        "properties": { "id": { "type": "string" }, "status": { "$ref": "#/components/schemas/RunStatus" }, "mode": { "type": ["string", "null"] }, "startedAt": { "type": "string" }, "endedAt": { "type": ["string", "null"] } },
+        "x-source": "src/lib/server/runs.ts:204-212"
+      },
+      "LatestRuns": {
+        "type": "object",
+        "required": ["latest", "agentsEnabled"],
+        "properties": {
+          "latest": { "type": "object", "description": "Trimmed prompt → latest top-level agent run (no parentId).", "additionalProperties": { "$ref": "#/components/schemas/LatestRun" } },
+          "agentsEnabled": { "type": "boolean" }
+        },
+        "x-source": "src/app/api/runs/route.ts:22"
+      },
+      "FinishedRun": {
+        "type": "object",
+        "required": ["id", "kind", "status", "endedAt", "error", "label"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string", "enum": ["agent", "command", "autopilot"], "description": "'autopilot' only for the synthetic first entry (runs/route.ts:19)." },
+          "status": { "type": "string", "description": "A RunStatus, or 'needs-you' / 'ended' for the auto-pilot entry." },
+          "endedAt": { "type": "string" },
+          "error": { "type": ["string", "null"], "description": "Cut to 200 chars (runs.ts:189)." },
+          "label": { "type": "string", "description": "runLabel (runs.ts:191-196), or 'Auto-pilot stopped: <reason>'." }
+        },
+        "x-source": "src/lib/server/runs.ts:180-190; src/app/api/runs/route.ts:19"
+      },
+      "FinishedRuns": {
+        "type": "object",
+        "required": ["finished", "now"],
+        "properties": { "finished": { "type": "array", "description": "Up to 10 runs newest first, plus at most one auto-pilot entry in front.", "items": { "$ref": "#/components/schemas/FinishedRun" } }, "now": { "type": "string" } },
+        "x-source": "src/app/api/runs/route.ts:20"
+      },
+      "RunStart": {
+        "type": "object",
+        "description": "Command run when kind === 'command'; otherwise an agent run. Values coerced as the route does.",
+        "properties": {
+          "kind": { "type": "string", "description": "'command' selects a command run; anything else (or missing) an agent run." },
+          "command": { "type": "string", "enum": ["gate", "scan", "analyze", "check", "status"], "description": "Command run only (runs.ts:433-434)." },
+          "only": { "type": "array", "items": { "type": "string" }, "description": "Command run, gate only: gate ids; items not matching ^[\\w-]+$ dropped (runs.ts:439)." },
+          "prompt": { "type": "string", "description": "String(prompt ?? ''), cut to 20 000 chars; empty after trim → 400." },
+          "agent": { "type": "string", "description": "Default 'main'; else ^[a-z][\\w-]{0,40}$ with .claude/agents/<agent>.md present." },
+          "mode": { "type": "string", "description": "'edit' if exactly that, else 'plan'." },
+          "parentId": { "type": ["string", "null"], "description": "Used only when a string: continue that run's Claude session." },
+          "allowTools": { "type": "array", "items": { "type": "string" }, "description": "Exact tool rules only (isNarrowToolRule)." },
+          "ignoreLimit": { "type": "boolean", "description": "Only true counts." }
+        },
+        "x-source": "src/app/api/runs/route.ts:32-41"
+      },
+      "RunStarted": {
+        "type": "object",
+        "required": ["run"],
+        "properties": { "run": { "$ref": "#/components/schemas/RunMeta" } },
+        "x-source": "src/app/api/runs/route.ts:33,43"
+      },
+      "RunExisting": {
+        "type": "object",
+        "required": ["run", "existing"],
+        "properties": { "run": { "$ref": "#/components/schemas/RunMeta" }, "existing": { "type": "boolean", "const": true } },
+        "x-source": "src/app/api/runs/route.ts:45"
+      },
+      "RunView": {
+        "type": "object",
+        "required": ["meta", "events"],
+        "properties": { "meta": { "$ref": "#/components/schemas/RunMeta" }, "events": { "type": "array", "items": { "$ref": "#/components/schemas/StoredEvent" } } },
+        "x-source": "src/app/api/runs/[id]/route.ts:14"
+      },
+      "RunCopyAction": {
+        "type": "object",
+        "properties": { "action": { "type": "string", "description": "'discard' removes the copy; any other value or missing merges (copy/route.ts:24-25)." } },
+        "x-source": "src/app/api/runs/[id]/copy/route.ts:22-25"
+      },
+      "Removed": {
+        "type": "object",
+        "required": ["removed"],
+        "properties": { "removed": { "type": "boolean", "const": true } },
+        "x-source": "src/app/api/runs/[id]/copy/route.ts:24"
+      },
+      "MergeResult": {
+        "type": "object",
+        "required": ["merged", "conflicts", "logs", "kept", "dir"],
+        "properties": {
+          "merged": { "type": "array", "items": { "type": "string" } },
+          "conflicts": { "type": "array", "items": { "type": "string" } },
+          "logs": { "type": "number", "description": "Log lines brought back (history, run-log, reviews)." },
+          "kept": { "type": "boolean", "description": "true when conflicts remain and the copy is kept." },
+          "dir": { "type": "string", "description": "The copy's folder (absolute path)." }
+        },
+        "x-source": "lrep/lib/worktree.mjs:94,141"
+      },
+      "FileDiff": {
+        "type": "object",
+        "required": ["path", "status", "diff", "truncated"],
+        "properties": {
+          "path": { "type": "string" },
+          "status": { "type": "string", "enum": ["modified", "added", "deleted", "unknown"] },
+          "diff": { "type": "string", "maxLength": 60000 },
+          "truncated": { "type": "boolean" },
+          "by": { "type": "string", "enum": ["agent", "other"], "description": "Snapshot source only." }
+        },
+        "x-source": "src/lib/server/diff.ts:18"
+      },
+      "RunDiff": {
+        "type": "object",
+        "required": ["source", "files", "extra"],
+        "properties": {
+          "source": { "type": "string", "enum": ["snapshot", "git"] },
+          "files": { "type": "array", "items": { "$ref": "#/components/schemas/FileDiff" } },
+          "extra": { "type": "array", "description": "[] for source git.", "items": { "$ref": "#/components/schemas/FileDiff" } }
+        },
+        "x-source": "src/app/api/runs/[id]/diff/route.ts:16,19"
+      },
+      "RunRevertRequest": {
+        "type": "object",
+        "properties": { "all": { "type": "boolean", "description": "Only true counts (revert/route.ts:19)." } },
+        "x-source": "src/app/api/runs/[id]/revert/route.ts:18-19"
+      },
+      "RevertResult": {
+        "type": "object",
+        "required": ["restored", "refused"],
+        "properties": {
+          "restored": { "type": "array", "items": { "type": "string" } },
+          "refused": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "why"],
+              "properties": {
+                "path": { "type": "string" },
+                "why": { "type": "string", "description": "One of the texts at snapshots.mjs:211,215,216,219,223,232." }
+              }
+            }
+          }
+        },
+        "x-source": "lrep/lib/snapshots.mjs:208,235"
+      },
+      "RunShareRequest": {
+        "type": "object",
+        "properties": { "summary": { "type": "string", "description": "String(summary ?? ''); trimmed, \\r removed, ≤ 2000 chars, ≥ 10 chars." } },
+        "x-source": "src/app/api/runs/[id]/share/route.ts:15; lrep/lib/runlog.mjs:45-46"
+      },
+      "RunLogEntry": {
+        "type": "object",
+        "description": "by and sharedBy are personal data (ADR-002, AMB-008). The latest line per id wins; files defaults to [].",
+        "required": ["id", "by", "agent", "mode", "step", "target", "prompt", "status", "startedAt", "endedAt", "costUsd", "files", "machine", "parentId"],
+        "additionalProperties": true,
+        "properties": {
+          "id": { "type": "string" },
+          "by": { "type": ["string", "null"] },
+          "agent": { "type": ["string", "null"] },
+          "mode": { "type": ["string", "null"] },
+          "step": { "type": ["string", "null"] },
+          "target": { "type": ["string", "null"] },
+          "prompt": { "type": ["string", "null"], "maxLength": 300 },
+          "status": { "type": "string" },
+          "startedAt": { "type": "string" },
+          "endedAt": { "type": ["string", "null"] },
+          "costUsd": { "type": ["number", "null"] },
+          "files": { "type": "array", "items": { "type": "string" } },
+          "machine": { "type": ["string", "null"] },
+          "parentId": { "type": ["string", "null"] },
+          "summary": { "type": "string" },
+          "sharedBy": { "type": "string" },
+          "sharedAt": { "type": "string" },
+          "model": { "type": ["string", "null"] }
+        },
+        "x-source": "lrep/lib/runlog.mjs:11-13,21,32"
+      },
+      "RunShareResult": {
+        "type": "object",
+        "required": ["entry"],
+        "properties": { "entry": { "$ref": "#/components/schemas/RunLogEntry" } },
+        "x-source": "src/app/api/runs/[id]/share/route.ts:15"
+      },
+      "GroupRuns": {
+        "type": "object",
+        "required": ["id", "title", "epic", "waitsOn", "runs", "costUsd", "blocked", "failed", "last", "steps"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "epic": { "oneOf": [{ "type": "object", "required": ["id", "status"], "properties": { "id": { "type": "string" }, "status": { "type": "string" } } }, { "type": "null" }] },
+          "waitsOn": { "type": ["string", "null"], "description": "'spec: …', 'decisions … (people)', the first build problem, or 'ready to be <next>' (run-summary.ts:22)." },
+          "runs": { "type": "number" },
+          "costUsd": { "type": "number" },
+          "blocked": { "type": "number", "description": "Sum of permission denials." },
+          "failed": { "type": "number" },
+          "last": { "oneOf": [{ "type": "object", "required": ["id", "at", "status", "step"], "properties": { "id": { "type": "string" }, "at": { "type": "string" }, "status": { "type": "string" }, "step": { "type": "string" } } }, { "type": "null" }] },
+          "steps": { "type": "object", "description": "Step label (run-summary.ts:5-10, or 'Other') → count.", "additionalProperties": { "type": "number" } }
+        },
+        "x-source": "src/lib/server/run-summary.ts:11"
+      },
+      "RunsByGroup": {
+        "type": "object",
+        "required": ["groups", "unassigned"],
+        "properties": { "groups": { "type": "array", "items": { "$ref": "#/components/schemas/GroupRuns" } }, "unassigned": { "type": "number" } },
+        "x-source": "src/lib/server/run-summary.ts:14,38"
+      },
+      "RunQueueView": {
+        "type": "object",
+        "required": ["waiting", "running", "errors", "atOnce"],
+        "properties": {
+          "waiting": { "type": "array", "items": { "type": "object", "required": ["prompt", "at"], "properties": { "prompt": { "type": "string" }, "at": { "type": "string" } } } },
+          "running": { "type": "array", "description": "Queue entries whose run is running now.", "items": { "type": "object", "required": ["prompt", "run"], "properties": { "prompt": { "type": "string" }, "run": { "type": "string" } } } },
+          "errors": { "type": "array", "items": { "type": "object", "required": ["prompt", "error"], "properties": { "prompt": { "type": "string" }, "error": { "type": "string" } } } },
+          "atOnce": { "type": "integer", "minimum": 1, "maximum": 10 }
+        },
+        "x-source": "src/app/api/runs/queue/route.ts:8; src/lib/server/run-queue.ts:10,12,24"
+      },
+      "RunQueueRequest": {
+        "type": "object",
+        "properties": {
+          "clear": { "description": "Any truthy value empties the waiting list (queue/route.ts:21).", "type": ["boolean", "string", "number", "object", "null"] },
+          "prompts": { "type": "array", "items": { "type": "string" }, "description": "Skill prompts (^/[\\w-]+(\\s|$)); used only when an array." }
+        },
+        "x-source": "src/app/api/runs/queue/route.ts:21-23"
+      },
+      "Review": {
+        "type": "object",
+        "description": "by is personal data (ADR-002, AMB-008). content (accepted spec/code only) is the id of the kept approved content (signed.mjs:19-25), omitted otherwise.",
+        "required": ["at", "kind", "target", "verdict", "hash", "by", "note", "run", "followUp"],
+        "properties": {
+          "at": { "type": "string" },
+          "kind": { "type": "string", "enum": ["spec", "code", "run"] },
+          "target": { "type": "string" },
+          "verdict": { "type": "string", "enum": ["accepted", "changes-requested"] },
+          "hash": { "type": ["string", "null"] },
+          "content": { "type": "string" },
+          "by": { "type": "string" },
+          "note": { "type": "string", "description": "Whitespace collapsed, trimmed, ≤ 2000 (reviews.mjs:121)." },
+          "run": { "oneOf": [{ "type": "object", "required": ["id", "step", "prompt", "files"], "properties": { "id": { "type": "string" }, "step": { "type": ["string", "null"] }, "prompt": { "type": ["string", "null"] }, "files": { "type": "array", "items": { "type": "string" } } } }, { "type": "null" }] },
+          "followUp": { "type": ["string", "null"] }
+        },
+        "x-source": "lrep/lib/reviews.mjs:26-27,143"
+      },
+      "ReviewView": {
+        "type": "object",
+        "required": ["kind", "target", "state", "last", "problems", "files"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["spec", "code"] },
+          "target": { "type": "string" },
+          "state": { "type": "string", "enum": ["none", "accepted", "changed", "changes-requested"] },
+          "last": { "oneOf": [{ "$ref": "#/components/schemas/Review" }, { "type": "null" }] },
+          "problems": { "type": "array", "items": { "type": "string" } },
+          "files": { "type": "array", "items": { "type": "string" }, "description": "Code files for kind=code; [] for spec." }
+        },
+        "x-source": "src/lib/server/reviews.ts:21; lrep/lib/reviews.mjs:70-76"
+      },
+      "ReviewRequest": {
+        "type": "object",
+        "properties": {
+          "verdict": { "type": "string", "enum": ["accepted", "changes-requested"] },
+          "note": { "type": "string", "description": "String(note ?? ''), cut to 2000; required (non-blank) for changes-requested." },
+          "run": { "type": "string", "description": "When a string: review that agent run (kind/target ignored)." },
+          "kind": { "type": "string", "enum": ["spec", "code"] },
+          "target": { "type": "string" }
+        },
+        "x-source": "src/app/api/reviews/route.ts:36-42"
+      },
+      "RunReviewResult": {
+        "type": "object",
+        "required": ["review", "artifact", "followUp"],
+        "properties": {
+          "review": { "$ref": "#/components/schemas/Review" },
+          "artifact": { "oneOf": [{ "$ref": "#/components/schemas/Review" }, { "type": "null" }], "description": "The spec/code review recorded with an accepted run; null otherwise." },
+          "followUp": { "type": ["string", "null"], "description": "Id of the follow-up run, or null." }
+        },
+        "x-source": "src/lib/server/reviews.ts:47,57"
+      },
+      "ReviewResult": {
+        "type": "object",
+        "required": ["review", "followUp"],
+        "properties": { "review": { "$ref": "#/components/schemas/Review" }, "followUp": { "type": ["string", "null"] } },
+        "x-source": "src/app/api/reviews/route.ts:49"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json (even when the route reads no body).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

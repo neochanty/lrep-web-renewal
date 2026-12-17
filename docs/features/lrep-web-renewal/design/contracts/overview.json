@@ -1,0 +1,559 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — overview (JOB-001)",
+    "version": "0.1.0-draft",
+    "summary": "Overview routes of lrep-web (start questions, next step, live activity, changes since approval, my work), contracted 1:1 for the Spring Boot rebuild.",
+    "description": "W3 contract, menu group `overview` (JOB-001): 5 route files, 7 operations (5 GET, 2 POST). Made from the legacy baseline route files (x-source = reference file:line). Same /api paths, methods, field names, JSON shapes, status codes and error texts as the legacy; legacy inconsistencies are kept. GET handlers here have no try/catch around their library calls (start, next, activity, my-work): an unexpected library error becomes a framework 500 whose body the legacy does not fix (Q-W2-500); no specific throw was found, so no 500 response is listed. Status: draft for G2, not accepted by anyone. Parity: mapping/contract-legacy-parity-w3.md.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-epic": "JOB-001",
+    "x-analysis": "docs/features/lrep-web-renewal/mapping/legacy-analysis/4-routes-understand-overview.md"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001). The legacy fixes no port (Next.js default 3000 or PORT; legacy-analysis OI-22).",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/lib/server/guard.ts:36-40 (readBody)",
+      "src/lib/server/who.ts:9-10 (whoAmI: LREP_USER, settings userName, git user.name, else 'unknown')"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter (OncePerRequestFilter on /api/**). Every method: Host header with :port and [ ] stripped must be localhost, 127.0.0.1 or ::1, else 403 {error:'LREP only accepts requests on localhost.'}. POST (both POST handlers here call checkRequest(req,true)): Origin must be present and URL(origin).host must equal the raw Host header, else 403 {error:'Cross-origin request refused.'}; Content-Type must contain 'application/json', else 415 {error:'JSON body required.'}; then WorkspaceViews.changed() (view-generation bump, guard.ts:23). GET: Host check only.",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on handlers annotated @RequiresWorkspace (all 7 operations here): no open workspace → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}.",
+      "body": "com.kosign.lrep.web.JsonBodyReader: the body is read as a JSON object; missing, unparsable, null or array → {} (never a 400 from the JSON parser); reading it bumps the view generation again (guard.ts:38). Field coercion (String(x), === true, !== undefined) is done in the controller exactly as the route does.",
+      "person": "com.kosign.lrep.service.Who#whoAmI returns the name or 'unknown'. Neither route here calls person(): /api/next POST checks 'unknown' itself with its own text (next/route.ts:33); /api/start POST leaves the check to the library (start.mjs:43,106).",
+      "order": "filter → interceptor → whoAmI → (next POST: 'unknown' check) → body → route logic, as in each route file.",
+      "cache": "Every route here has dynamic = 'force-dynamic': no server-side response cache. /api/next GET keeps the legacy in-process view memo (generation + 120 s, background refresh after 3 s; memo.ts:21-22,32) in com.kosign.lrep.service.platform.WorkspaceViews."
+    }
+  },
+  "paths": {
+    "/api/start": {
+      "get": {
+        "operationId": "startGet",
+        "tags": ["Overview"],
+        "summary": "The 12 start questions with LREP's suggestion and the saved answer of each, and how the renewal is gated.",
+        "x-source": [
+          "src/app/api/start/route.ts:9-13",
+          "src/app/api/start/route.ts:6 (dynamic = 'force-dynamic')",
+          "lrep/lib/start.mjs:18-31 (QUESTIONS)",
+          "lrep/lib/start.mjs:38 (gatesOnce: project.json gates === 'once')",
+          "lrep/lib/start.mjs:54 (readAnswers: docs/planning/start.json answers)",
+          "lrep/lib/start.mjs:57-85 (suggestions)",
+          "lrep/lib/start.mjs:88-92 (startView)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.StartController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/renewal-start/page.tsx:22 startView(p.ws) → StartQuestions initial)"],
+        "responses": {
+          "200": { "description": "start/route.ts:12; start.mjs:91", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StartView" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "startUpdate",
+        "tags": ["Overview"],
+        "summary": "A person answers start questions, or the PM chooses how the renewal is gated.",
+        "description": "Branch mode (b.mode !== undefined, so a JSON null also selects it): setGatesMode — mode must be 'once' or 'per-piece', a name is needed, PM role; writes .lrep/project.json gates only when it changes and appends history {type:'gates-mode'}; returns startView. Else: answers = each own key of b.answers (when an object) → String(v ?? ''); saveAnswers(ws, answers, by, {useSuggested: b.useSuggested === true}) — name needed; every id must be one of the 12 (checked before anything is written); text has \\r removed, is trimmed and cut to 4000 chars; empty text deletes the answer; unchanged text is skipped; useSuggested also saves LREP's suggestion for every open question that has one and is not in answers; writes docs/planning/start.json {$comment, answers} and rewrites docs/planning/PROJECT-PROPOSAL.md on every call; appends history {type:'start-answers'} when something changed; returns startView.",
+        "x-source": [
+          "src/app/api/start/route.ts:16-27",
+          "src/app/api/start/route.ts:19 (whoAmI, no pre-check)",
+          "src/app/api/start/route.ts:22 (mode branch)",
+          "src/app/api/start/route.ts:23-25 (answers, useSuggested)",
+          "src/app/api/start/route.ts:26 (thrown → 400)",
+          "lrep/lib/start.mjs:41-51 (setGatesMode)",
+          "lrep/lib/start.mjs:105-125 (saveAnswers)",
+          "lrep/lib/start.mjs:128-132 (proposalMarkdown)",
+          "lrep/lib/team.mjs:50-54 (requireRole)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.StartController#update",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). No person() pre-check.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "Test the mode branch with Map#containsKey('mode') semantics (present, including null), not with a non-null check."
+        },
+        "x-screen": [
+          "src/app/(app)/renewal-start/page.tsx:22 → StartQuestions.tsx:22 (post)",
+          "StartQuestions.tsx:25,59,68,70 (answers: {<id>: text}; Save answer, Use this, Hold)",
+          "StartQuestions.tsx:35 (mode: once | per-piece)",
+          "StartQuestions.tsx:40 (answers: {}, useSuggested: true)"
+        ],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StartUpdate" } } } },
+        "responses": {
+          "200": { "description": "startView after the change (start/route.ts:22,25).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StartView" } } } },
+          "400": {
+            "description": "Any thrown error (start/route.ts:26).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "mode": { "value": { "error": "mode is once or per-piece" }, "x-source": "start.mjs:42" },
+              "modeName": { "value": { "error": "Set your name first." }, "x-source": "start.mjs:43" },
+              "role": { "summary": "Template", "value": { "error": "Choosing how the renewal is gated needs the role PM in the team roster; <name> does not have it | <name> is not in the roster[ (it is: <names>)]." }, "x-source": "start.mjs:44 → team.mjs:53" },
+              "answerName": { "value": { "error": "Set your name first: answers record who gave them." }, "x-source": "start.mjs:106" },
+              "question": { "summary": "Template", "value": { "error": "No question \"<id>\"." }, "x-source": "start.mjs:113" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/next": {
+      "get": {
+        "operationId": "nextGet",
+        "tags": ["Overview"],
+        "summary": "The one next step of the piece being built, for the person at this machine.",
+        "description": "shownNextStep(ws, whoAmI(ws)) = remembered('next:<ws>:<by>', nextStep): reused while the view generation is unchanged and < 120 s old, refreshed in the background after 3 s; LREP_MEMO=0 turns it off.",
+        "x-source": [
+          "src/app/api/next/route.ts:22-26",
+          "src/app/api/next/route.ts:19 (dynamic = 'force-dynamic')",
+          "src/lib/server/views.ts:5 (shownNextStep)",
+          "src/lib/server/memo.ts:21-22,26,32 (FRESH_MS, MAX_MS, off, remembered)",
+          "lrep/lib/nextstep.mjs:194-283 (nextStep)",
+          "lrep/lib/nextstep.mjs:289-319 (onceGates)",
+          "lrep/lib/nextstep.mjs:154-191 (releaseStep)",
+          "lrep/lib/nextstep.mjs:35-115 (resolve: problem line → action)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.NextController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no HTTP cache; the in-process memo keyed 'next:<ws>:<by>' is reproduced in com.kosign.lrep.service.platform.WorkspaceViews"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/renewal-start/page.tsx:21 shownNextStep(p.ws, whoAmI(p.ws)) → NextStep initial; the component src/components/build/NextStep is not in the baseline, legacy-analysis D5)"],
+        "x-open-question": ["Q-W3-NEXTSTEP: src/components/build/NextStep (imported at renewal-start/page.tsx:6) is missing from the baseline (D5); whether it polls GET /api/next or posts kinds such as pick, parity, save-pieces or accept-piece is unknown. The route shape is fixed by nextstep.mjs regardless."],
+        "responses": {
+          "200": { "description": "nextstep.mjs:196,199,227,304; releaseStep :159-190", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NextStep" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      },
+      "post": {
+        "operationId": "nextDo",
+        "tags": ["Overview"],
+        "summary": "A person does the next step from the guide; each kind runs the same checks as on its own page.",
+        "description": "Order: guard → workspace → whoAmI 'unknown' → 400 (before the body is read) → body → switch on b.kind. Kinds and fields: sign {gate: 'G1'|'G2' (else 400 'gate must be G1 or G2'), hash?: string} → signGateAsAll(ws, gate, by, '', {hash}); fill-drafts → fillDrafts; save-pieces → savePieces(ws, proposePieces(ws), by); status {job, status} → setJobStatus (no `from`) then writeMenuManifest when a piece plan exists; accept-review {review: 'spec' else code, target, verdict: 'changes-requested' else accepted, note} → recordReview; accept-contract {group} → reviewContract; accept-screens {group} → acceptScreen for each draft or changed screen of that group (unknown group → 400 'No such menu group.'); compare {paths: array → String, first 40} → compareScreen per path (async, launches a browser), per-path failures are collected in `compared` (still 200); gate → startCommandRun(ws,'gate') spawns `lrep gate` and returns at once with `run`; pick {piece} → startPiece; parity → freshBackend (may restart the new back-end and poll it) then runParity, returns `done`; accept-piece {piece, note} → acceptPiece (may commit on a git branch), returns `done`; anything else → 400 'unknown step'. After the switch the response is nextStep(ws, by) computed fresh (not the memo). Thrown ConflictError → 409, any other error → 400 (RunConflictError 'lrep gate is already running.' is not a ConflictError → 400).",
+        "x-source": [
+          "src/app/api/next/route.ts:29-72",
+          "src/app/api/next/route.ts:33 (unknown name → 400)",
+          "src/app/api/next/route.ts:37 (sign)",
+          "src/app/api/next/route.ts:38 (fill-drafts)",
+          "src/app/api/next/route.ts:39 (save-pieces)",
+          "src/app/api/next/route.ts:40 (status)",
+          "src/app/api/next/route.ts:41 (accept-review)",
+          "src/app/api/next/route.ts:42 (accept-contract)",
+          "src/app/api/next/route.ts:43-48 (accept-screens)",
+          "src/app/api/next/route.ts:49-59 (compare)",
+          "src/app/api/next/route.ts:60 (gate)",
+          "src/app/api/next/route.ts:61 (pick)",
+          "src/app/api/next/route.ts:62 (parity)",
+          "src/app/api/next/route.ts:63-67 (accept-piece)",
+          "src/app/api/next/route.ts:68 (unknown step)",
+          "src/app/api/next/route.ts:70 (nextStep)",
+          "src/app/api/next/route.ts:71 (ConflictError → 409, else 400)",
+          "lrep/lib/signoff.mjs:381-402,409-417 (signGate, signGateAsAll)",
+          "lrep/lib/workspace.mjs:669 (ConflictError)",
+          "src/lib/server/runs.ts:171,436-452 (RunConflictError, startCommandRun)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.NextController#doStep",
+          "guard": "LoopbackGuardFilter, POST (Origin 403, JSON 415). @RequiresWorkspace (409). whoAmI 'unknown' → 400 with this route's own text.",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache; the response is computed fresh, then the view generation bump (guard) invalidates the GET memo",
+          "notes": "compare and parity run long inside the request (browser per path; back-end restart with up to 90 polls, then the parity run): keep them synchronous for parity and give the endpoint a request timeout above the legacy's worst case. gate returns while the child process continues (process gateway). The parity kind uses the parity library behind the later route /api/parity; the kind itself is part of this MVP route."
+        },
+        "x-screen": [
+          "src/app/(app)/gates/page.tsx:21 → GatesBoard.tsx:46-49 (body = a gate todo's action; link and agent kinds are not posted; labels GatesBoard.tsx:16: accept-review, accept-contract, accept-screens, compare, gate, status, fill-drafts, sign)",
+          "src/app/(app)/renewal-start/page.tsx:21 → NextStep (component missing in baseline, D5; see x-open-question)"
+        ],
+        "x-open-question": ["Q-W3-NEXTSTEP: the NextStep component (D5) is not in the baseline, so callers of the kinds pick, parity, save-pieces and accept-piece cannot be cited."],
+        "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NextDo" } } } },
+        "responses": {
+          "200": { "description": "nextStep(ws, by) (next/route.ts:70), or with compared (:57), run (:60) or done (:62,66).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NextStepResult" } } } },
+          "400": {
+            "description": "No name (:33), unknown kind (:68), or any thrown error that is not a ConflictError (:71).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "name": { "value": { "error": "Set your name in Settings first: every step records who did it." }, "x-source": "next/route.ts:33" },
+              "unknown": { "value": { "error": "unknown step" }, "x-source": "next/route.ts:68" },
+              "gate": { "value": { "error": "gate must be G1 or G2" }, "x-source": "next/route.ts:37" },
+              "group": { "value": { "error": "No such menu group." }, "x-source": "next/route.ts:45" },
+              "noRole": { "summary": "Template", "value": { "error": "<gate> still needs <roles joined by ' + '>; <name> holds none of these roles." }, "x-source": "signoff.mjs:414" },
+              "signed": { "summary": "Template", "value": { "error": "<gate> is already signed." }, "x-source": "signoff.mjs:414" },
+              "notReady": { "summary": "Template", "value": { "error": "<gate> is not ready to sign:\n- <problem>" }, "x-source": "signoff.mjs:393" },
+              "gateRunning": { "value": { "error": "lrep gate is already running." }, "x-source": "runs.ts:440" }
+            } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": {
+            "description": "No workspace (guard), or a thrown ConflictError (next/route.ts:71).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+              "noWorkspace": { "value": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." }, "x-source": "src/lib/server/guard.ts:30" },
+              "hash": { "summary": "Template", "value": { "error": "The documents of <gate> changed since you opened the page. Reload and look at what changed before signing." }, "x-source": "signoff.mjs:391" }
+            } } }
+          },
+          "415": { "$ref": "#/components/responses/UnsupportedMediaType" }
+        }
+      }
+    },
+    "/api/activity": {
+      "get": {
+        "operationId": "activityGet",
+        "tags": ["Overview"],
+        "summary": "What the agents and LREP are doing now, and the Claude usage limit in force (the top bar polls it).",
+        "description": "items = liveWork(ws): running runs of this machine (agent and command), screens waiting in the screen queue, and edit runs other machines logged as running in the team run log. limit = activeLimit(listRunMetas(ws)): the latest ended agent run with a usage limit whose reset (or seen + 1 h) has not passed, unless a later run succeeded; null otherwise. at = server time (ISO).",
+        "x-source": [
+          "src/app/api/activity/route.ts:10-14",
+          "src/app/api/activity/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/lib/server/activity.ts:8-16 (DOING table)",
+          "src/lib/server/activity.ts:18-36 (LiveItem)",
+          "src/lib/server/activity.ts:43-79 (liveWork)",
+          "src/lib/server/limits.ts:10 (UsageLimit)",
+          "src/lib/server/limits.ts:55-65 (activeLimit)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.ActivityController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache (the caller also fetches with cache: 'no-store')"
+        },
+        "x-screen": ["src/app/(app)/layout.tsx:25 → TopBar.tsx:48 → ActivityIndicator.tsx:31 (polled every 5 s, :33)"],
+        "responses": {
+          "200": { "description": "activity/route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Activity" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/changes": {
+      "get": {
+        "operationId": "changesGet",
+        "tags": ["Overview"],
+        "summary": "What changed since a person signed or accepted: a gate role's signature, a spec or code acceptance, a contract review.",
+        "description": "kind=gate with target matching ^G[123]$ → gateChanges(ws, target, role); kind=spec|code with a non-empty target → reviewChanges; kind=contract with a non-empty target → contractChanges; anything else → 400. changes is null when there is no signature or acceptance, or its content was not kept; else one entry per changed file (sorted by path).",
+        "x-source": [
+          "src/app/api/changes/route.ts:10-23",
+          "src/app/api/changes/route.ts:7 (dynamic = 'force-dynamic')",
+          "src/app/api/changes/route.ts:14 (query: kind, target ?? '', role ?? '')",
+          "src/app/api/changes/route.ts:16-19 (dispatch)",
+          "lrep/lib/signoff.mjs:374-378 (gateChanges)",
+          "lrep/lib/reviews.mjs:85-88 (reviewChanges)",
+          "lrep/lib/contract.mjs:276-279 (contractChanges)",
+          "lrep/lib/signed.mjs:39-52 (changedSince)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.ChangesController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none (query parameters)",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache",
+          "notes": "diff is the legacy lineDiff text (signed.mjs:47-49); the Java port must produce the same unified-style text for parity."
+        },
+        "x-screen": [
+          "src/app/(app)/gates/page.tsx:21 → GatesBoard.tsx:99 → ChangesSince.tsx:20 (kind=gate, role)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:42,46,47 → ReviewPanel.tsx:50 → ChangesSince.tsx:20 (kind=spec|code)",
+          "src/app/(app)/contracts/[group]/page.tsx:31 → ContractEditor.tsx:85 → ChangesSince.tsx:20 (kind=contract)"
+        ],
+        "parameters": [
+          { "name": "kind", "in": "query", "required": false, "description": "gate | spec | code | contract; anything else → 400.", "schema": { "type": "string" } },
+          { "name": "target", "in": "query", "required": false, "description": "G1|G2|G3 for gate; Epic id or group for spec/code; group id for contract. Missing → '' → 400.", "schema": { "type": "string" } },
+          { "name": "role", "in": "query", "required": false, "description": "Gate role whose latest signature is compared (kind=gate only). Missing → ''.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "changes/route.ts:21", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChangesView" } } } },
+          "400": {
+            "description": "Bad kind/target (:20) or any thrown error (:22).",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "kind must be gate, spec, code or contract, with a target" } } }
+          },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/my-work": {
+      "get": {
+        "operationId": "myWorkGet",
+        "tags": ["Overview"],
+        "summary": "What is waiting for the person at this machine now, computed from the workspace files.",
+        "description": "myWorkNow(ws): first the runs of this machine whose copy is kept with changes that did not come back (run-review), then myWork(ws, whoAmI) — [] when the name is empty or 'unknown', or when a roster exists and the person is not in it.",
+        "x-source": [
+          "src/app/api/my-work/route.ts:7-11",
+          "src/app/api/my-work/route.ts:5 (dynamic = 'force-dynamic')",
+          "src/lib/server/team.ts:47-53 (myWorkNow)",
+          "lrep/lib/mywork.mjs:16 (WorkItem)",
+          "lrep/lib/mywork.mjs:20-101 (myWork)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.overview.MyWorkController#get",
+          "guard": "LoopbackGuardFilter, GET. @RequiresWorkspace (409).",
+          "pathVariables": "none",
+          "contentType": "application/json",
+          "cache": "force-dynamic → no cache"
+        },
+        "x-screen": ["none in baseline (server-rendered: src/app/(app)/my-work/page.tsx:23 myWorkNow(p.ws))"],
+        "responses": {
+          "200": { "description": "my-work/route.ts:10", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MyWork" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "x-source": "every NextResponse.json({ error }) in the routes"
+      },
+      "StartAnswer": {
+        "type": "object",
+        "required": ["text", "by", "at"],
+        "description": "Personal data field: by (a person's name; ADR-002, AMB-008).",
+        "properties": {
+          "text": { "type": "string", "maxLength": 4000, "description": "The answer, or '[보류]' (held)." },
+          "by": { "type": "string" },
+          "at": { "type": "string", "description": "Local date (todayLocal)." }
+        },
+        "x-source": "lrep/lib/start.mjs:32,53,117"
+      },
+      "StartRow": {
+        "type": "object",
+        "required": ["n", "id", "q", "decides", "answer", "suggestion"],
+        "properties": {
+          "n": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "id": { "type": "string", "enum": ["goal", "why", "users", "scenarios", "screens", "interfaces", "nfr", "constraints", "kpi", "risks", "stack", "approval"] },
+          "q": { "type": "string" },
+          "decides": { "type": "string" },
+          "answer": { "oneOf": [{ "$ref": "#/components/schemas/StartAnswer" }, { "type": "null" }] },
+          "suggestion": { "type": ["string", "null"], "description": "null for 'why' always, and where LREP measured nothing (start.mjs:73,75)." }
+        },
+        "x-source": "lrep/lib/start.mjs:18-31,90"
+      },
+      "StartView": {
+        "type": "object",
+        "required": ["once", "rows", "answered", "total"],
+        "properties": {
+          "once": { "type": "boolean" },
+          "rows": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "$ref": "#/components/schemas/StartRow" } },
+          "answered": { "type": "integer" },
+          "total": { "type": "integer", "const": 12 }
+        },
+        "x-source": "lrep/lib/start.mjs:88-92"
+      },
+      "StartUpdate": {
+        "type": "object",
+        "description": "mode present (any value, null included) selects the gating branch; otherwise answers/useSuggested.",
+        "properties": {
+          "mode": { "description": "'once' | 'per-piece'; anything else → 400.", "type": ["string", "null", "number", "boolean", "object", "array"] },
+          "answers": { "type": "object", "description": "Question id → text; each value coerced with String(v ?? ''). Ignored unless an object.", "additionalProperties": true },
+          "useSuggested": { "description": "Only === true counts.", "type": ["boolean", "string", "number", "null"] }
+        },
+        "x-source": "src/app/api/start/route.ts:22-25"
+      },
+      "Stage": {
+        "type": "object",
+        "required": ["key", "title", "done"],
+        "properties": { "key": { "type": "string" }, "title": { "type": "string" }, "done": { "type": "boolean" } },
+        "x-source": "lrep/lib/nextstep.mjs:21,155,166,212-223,295-302"
+      },
+      "Action": {
+        "type": "object",
+        "required": ["kind"],
+        "description": "Union by kind (nextstep.mjs:20): link; accept-review {target, prompt, review?}; accept-contract {group}; accept-screens {group}; compare {paths}; gate; sign {gate, roles}; fill-drafts {count}; save-pieces; status {job, status}; agent {prompt, compare?, acceptCode?}; accept-piece {piece}; parity.",
+        "properties": {
+          "kind": { "type": "string", "enum": ["link", "accept-review", "accept-contract", "accept-screens", "compare", "gate", "sign", "fill-drafts", "save-pieces", "status", "agent", "accept-piece", "parity"] },
+          "target": { "type": "string" },
+          "prompt": { "type": "string" },
+          "review": { "type": "string", "enum": ["code", "spec"] },
+          "group": { "type": "string" },
+          "paths": { "type": "array", "items": { "type": "string" } },
+          "gate": { "type": "string", "enum": ["G1", "G2"] },
+          "roles": { "type": "array", "items": { "type": "string" } },
+          "count": { "type": "integer" },
+          "job": { "type": "string" },
+          "status": { "type": "string" },
+          "compare": { "type": "array", "items": { "type": "string" } },
+          "acceptCode": { "type": "string" },
+          "piece": { "type": "string" }
+        },
+        "x-source": "lrep/lib/nextstep.mjs:20"
+      },
+      "NextStep": {
+        "type": "object",
+        "required": ["piece", "stages", "next"],
+        "properties": {
+          "piece": { "oneOf": [{ "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } }, { "type": "null" }] },
+          "stages": { "type": "array", "items": { "$ref": "#/components/schemas/Stage" } },
+          "choices": { "type": "array", "description": "Only on per-piece steps (nextstep.mjs:226-227): other menus the PM may pick while the current one has not started; absent on onceGates, releaseStep and the early returns.", "items": { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string" }, "title": { "type": "string" } } } },
+          "next": {
+            "type": "object",
+            "required": ["title", "why", "href", "action", "todo"],
+            "properties": {
+              "title": { "type": "string" },
+              "why": { "type": "string" },
+              "href": { "type": "string" },
+              "action": { "$ref": "#/components/schemas/Action" },
+              "todo": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "x-source": "lrep/lib/nextstep.mjs:159-190,196,199,227,304"
+      },
+      "NextStepResult": {
+        "allOf": [
+          { "$ref": "#/components/schemas/NextStep" },
+          {
+            "type": "object",
+            "properties": {
+              "compared": { "type": "array", "items": { "type": "string" }, "description": "compare kind with failures: '<path>: <n> difference(s)[ — <detail>]' or '<path>: <error>' (next/route.ts:54-57)." },
+              "run": { "type": "string", "description": "gate kind: the command run id (next/route.ts:60)." },
+              "done": { "type": "string", "description": "parity and accept-piece kinds: the result sentence (next/route.ts:62,66)." }
+            }
+          }
+        ],
+        "x-source": "src/app/api/next/route.ts:57,60,62,66,70"
+      },
+      "NextDo": {
+        "type": "object",
+        "required": [],
+        "description": "kind selects the step; the other fields are read per kind and coerced with String(x ?? '') as in the route. Unknown kind → 400 'unknown step'.",
+        "properties": {
+          "kind": { "type": "string", "enum": ["sign", "fill-drafts", "save-pieces", "status", "accept-review", "accept-contract", "accept-screens", "compare", "gate", "pick", "parity", "accept-piece"] },
+          "gate": { "type": "string", "description": "sign: 'G1' or 'G2' only." },
+          "hash": { "type": "string", "description": "sign: the gate hash the person saw; ignored unless a string." },
+          "job": { "type": "string", "description": "status" },
+          "status": { "type": "string", "description": "status" },
+          "review": { "type": "string", "description": "accept-review: 'spec', else code." },
+          "target": { "type": "string", "description": "accept-review" },
+          "verdict": { "type": "string", "description": "accept-review: 'changes-requested', else accepted." },
+          "note": { "type": "string", "description": "accept-review, accept-piece" },
+          "group": { "type": "string", "description": "accept-contract, accept-screens" },
+          "paths": { "type": "array", "items": { "type": "string" }, "description": "compare: first 40, each String()." },
+          "piece": { "type": "string", "description": "pick, accept-piece" }
+        },
+        "x-source": "src/app/api/next/route.ts:36-68"
+      },
+      "LiveItem": {
+        "type": "object",
+        "required": ["runId", "kind", "doing", "target", "group", "job", "screen", "mode", "by", "startedAt", "continues", "machine"],
+        "description": "Personal data field: by (ADR-002). machine is a host name of another computer (teammate items only).",
+        "properties": {
+          "runId": { "type": ["string", "null"] },
+          "kind": { "type": "string", "enum": ["agent", "command", "queued", "teammate"] },
+          "doing": { "type": "string" },
+          "target": { "type": ["string", "null"] },
+          "group": { "type": ["string", "null"] },
+          "job": { "type": ["string", "null"] },
+          "screen": { "type": ["string", "null"] },
+          "mode": { "type": ["string", "null"] },
+          "by": { "type": ["string", "null"] },
+          "startedAt": { "type": ["string", "null"] },
+          "continues": { "type": ["string", "null"] },
+          "machine": { "type": ["string", "null"] }
+        },
+        "x-source": "src/lib/server/activity.ts:18-36,65,70,72,76"
+      },
+      "UsageLimit": {
+        "type": "object",
+        "required": ["message", "kind", "resetsAt", "resetsText", "at", "runId"],
+        "properties": {
+          "message": { "type": "string", "maxLength": 300 },
+          "kind": { "type": "string", "enum": ["session", "weekly", "usage", "credit", "rate", "model"] },
+          "resetsAt": { "type": ["string", "null"] },
+          "resetsText": { "type": ["string", "null"] },
+          "at": { "type": "string" },
+          "runId": { "type": "string", "description": "Always set by activeLimit (limits.ts:60)." },
+          "model": { "type": ["string", "null"], "description": "Present only when recorded on the run (kind 'model')." }
+        },
+        "x-source": "src/lib/server/limits.ts:10,48,60"
+      },
+      "Activity": {
+        "type": "object",
+        "required": ["items", "limit", "at"],
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/LiveItem" } },
+          "limit": { "oneOf": [{ "$ref": "#/components/schemas/UsageLimit" }, { "type": "null" }] },
+          "at": { "type": "string", "description": "new Date().toISOString()" }
+        },
+        "x-source": "src/app/api/activity/route.ts:13"
+      },
+      "SignedChange": {
+        "type": "object",
+        "required": ["path", "change", "diff"],
+        "properties": {
+          "path": { "type": "string" },
+          "change": { "type": "string", "enum": ["added", "modified", "deleted"] },
+          "diff": { "type": "string", "description": "lineDiff(then, now, path) text." }
+        },
+        "x-source": "lrep/lib/signed.mjs:43-49"
+      },
+      "ChangesView": {
+        "type": "object",
+        "required": ["changes"],
+        "properties": { "changes": { "oneOf": [{ "type": "array", "items": { "$ref": "#/components/schemas/SignedChange" } }, { "type": "null" }] } },
+        "x-source": "src/app/api/changes/route.ts:21; lrep/lib/signed.mjs:40-41"
+      },
+      "WorkItem": {
+        "type": "object",
+        "required": ["kind", "id", "title", "what", "href", "agent"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["epic", "spec-review", "code-review", "decision", "gate", "run-review", "contract-review", "screen", "integrity", "security", "reassign"] },
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "what": { "type": "string" },
+          "href": { "type": "string" },
+          "agent": { "type": ["string", "null"], "description": "Agent prompt for the step (e.g. '/job-spec <id>'), or null." }
+        },
+        "x-source": "lrep/lib/mywork.mjs:16; src/lib/server/team.ts:51"
+      },
+      "MyWork": {
+        "type": "object",
+        "required": ["items"],
+        "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/WorkItem" } } },
+        "x-source": "src/app/api/my-work/route.ts:10"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback (every method), or Origin not same-origin (POST).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "examples": {
+          "host": { "value": { "error": "LREP only accepts requests on localhost." }, "x-source": "src/lib/server/guard.ts:15" },
+          "origin": { "value": { "error": "Cross-origin request refused." }, "x-source": "src/lib/server/guard.ts:20" }
+        } } }
+      },
+      "UnsupportedMediaType": {
+        "description": "Guard: a POST whose Content-Type does not contain application/json.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "JSON body required." } } },
+        "x-source": "src/lib/server/guard.ts:21"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}

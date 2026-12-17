@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status report · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="project-dashboard" data-states="loaded,gate-blocked,empty,section-error,loading,error,no-workspace">
+<main id="main">
+
+<div data-state="loaded gate-blocked empty section-error">
+  <!-- status/page.tsx:40 -->
+  <h1 class="sr-only">Project dashboard: sample-shop</h1>
+
+  <!-- StaleNotice.tsx:14-21 (shown when sync error or staleReason) -->
+  <div role="status" class="flex items-center gap-sm border-b border-l-4 border-warning-border border-l-warning bg-warning-surface px-lg py-sm text-body-sm text-warning-text" data-state="gate-blocked">
+    <span class="icon text-[18px]" aria-hidden="true">hourglass_top</span>
+    <span>Data may be out of date: the legacy changed after the analysis; last analysis <time datetime="2026-12-14T08:00:00Z" class="font-semibold">2 days ago</time>.</span>
+  </div>
+
+  <!-- GateAlertBanner.tsx:8-30 (only while the gate is blocked) -->
+  <section role="alert" aria-labelledby="gate-banner-title" class="border-b border-l-4 border-danger-border border-l-danger bg-danger-surface px-lg py-md" data-state="gate-blocked">
+    <div class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex min-w-0 flex-1 items-start gap-md">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-danger text-text-inverse"><span class="icon text-[20px]" data-filled="true" aria-hidden="true">gpp_maybe</span></span>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-sm">
+            <h2 id="gate-banner-title" class="text-headline-sm font-bold text-danger-text">2 blocking unknowns require an owner decision</h2>
+            <span class="inline-flex items-center rounded border border-danger bg-danger px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Gate 1 blocked</span>
+          </div>
+          <p class="mt-0.5 max-w-[80ch] text-body-sm text-danger-text">The Scope sign-off (G1) can't be given until the owner answers or defers them.</p>
+        </div>
+      </div>
+      <div class="flex shrink-0 flex-wrap items-center gap-sm">
+        <a href="/unknowns-and-decisions" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-danger bg-danger px-3 text-body-sm font-semibold text-text-inverse hover:bg-danger-text"><span class="icon text-[16px]" aria-hidden="true">priority_high</span>Review 2 blocking unknowns</a>
+        <a href="/unknowns-and-decisions" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">verified_user</span>Open decisions</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- NextStepBar.tsx:13-30 + AgentStepButton.tsx:59-80 (not shown when there is no next step) -->
+  <section aria-labelledby="next-step-title" class="border-b border-l-4 border-border border-l-brand bg-surface px-lg py-sm" data-state="loaded gate-blocked section-error">
+    <div class="flex flex-wrap items-center gap-md">
+      <span class="icon text-[18px] text-brand" aria-hidden="true">bolt</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-sm">
+          <h2 id="next-step-title" class="text-label-md uppercase text-text-muted">Next step · phase 1 Analysis, menu groups &amp; scope</h2>
+          <span class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">Tech Lead</span>
+        </div>
+        <p class="mt-0.5 text-body-md text-text">Confirm the menu groups<span class="text-text-muted"> (+2 more on the same check)</span></p>
+        <p class="text-body-sm text-text-muted">CLI: <code class="font-mono text-mono-sm">lrep groups --confirm</code></p>
+      </div>
+      <div class="flex flex-wrap items-start gap-sm">
+        <span class="inline-flex flex-col items-start gap-1">
+          <button type="button" title="/next" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Let the agent do the next step</button>
+          <a href="/runs/r-0398" class="text-body-sm text-text-muted hover:underline">Done Dec 15, 09:12 · open</a>
+        </span>
+        <a href="/menu-groups" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">arrow_forward</span>Open</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ScheduleStrip.tsx:9-17 (only when the schedule applies) -->
+  <div class="mx-lg mt-sm flex flex-wrap items-center gap-sm rounded border border-border bg-surface px-md py-sm text-body-sm" data-state="loaded gate-blocked section-error">
+    <span class="icon text-[16px]" aria-hidden="true">schedule</span>
+    <span class="text-text-secondary">Expected release sign-off:</span>
+    <strong class="tabular text-text">2027-03-12</strong>
+    <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">estimated, sign-off time not included</span>
+    <span class="text-text-secondary">· target 2027-03-05 · 5 working days late</span>
+    <a href="/schedule" class="ml-auto text-action hover:underline">Schedule →</a>
+  </div>
+
+  <!-- ScopeHero.tsx:39-77 -->
+  <section aria-labelledby="scope-title" class="border-b border-border bg-surface px-lg py-lg">
+    <div class="flex flex-col justify-between gap-lg 2xl:flex-row 2xl:items-center">
+      <div class="min-w-0 flex-1">
+        <div class="mb-xs flex flex-wrap items-center gap-2">
+          <h2 id="scope-title" class="text-label-sm uppercase text-text-muted">System renewal scope</h2>
+          <span class="font-mono text-mono-sm font-semibold text-text-muted">• repo: sample-shop</span>
+          <a href="/legacy-analysis-results" class="ml-auto inline-flex items-center gap-1 text-body-sm text-action hover:underline"><span class="icon text-[16px]" aria-hidden="true">account_tree</span>Legacy architecture diagram</a>
+        </div>
+        <div class="flex flex-col gap-md lg:flex-row lg:items-center">
+          <div class="min-w-[17.5rem] flex-1 rounded border border-border bg-surface-muted px-md py-sm">
+            <div class="mb-1 flex items-center justify-between gap-sm"><span class="text-label-sm uppercase text-text-muted">Legacy</span><span class="inline-flex rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-secondary">As-is</span></div>
+            <div class="font-mono text-body-sm font-semibold text-text">Java 8 • JSP • Oracle</div>
+            <div class="mt-0.5 font-mono text-mono-sm text-text-muted">Struts • jQuery</div>
+          </div>
+          <div class="flex items-center gap-1 self-center text-action" aria-label="re-architected to">
+            <span class="icon text-[24px]" aria-hidden="true">trending_flat</span>
+            <span class="inline-flex rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-action-hover">Re-architect</span>
+          </div>
+          <div class="min-w-[17.5rem] flex-1 rounded bg-brand-container px-md py-sm text-text-inverse">
+            <div class="mb-1 flex items-center justify-between gap-sm"><span class="text-label-sm uppercase text-on-brand-container">Target</span><span class="inline-flex rounded border border-action bg-action px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">To-be</span></div>
+            <div class="font-mono text-body-sm font-semibold text-text-inverse">Spring Boot 3.5 • React 19</div>
+            <div class="mt-0.5 font-mono text-mono-sm text-on-brand-container">Java 21 • Vite • Tailwind</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-lg 2xl:justify-end">
+        <div class="flex items-center gap-sm">
+          <svg width="48" height="48" viewBox="0 0 36 36" role="img" aria-label="Screens in confirmed groups: 28 / 41"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--color-surface-strong)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--color-action)" stroke-width="4" stroke-dasharray="64 94" transform="rotate(-90 18 18)"/></svg>
+          <div class="flex flex-col"><span class="text-label-sm uppercase text-text-muted">Screens in confirmed groups</span><span class="tabular text-headline-sm text-text">28 / 41</span><span class="font-mono text-mono-sm text-text-muted">confirmed by a person on Menu Groups</span></div>
+        </div>
+        <div class="flex items-center gap-sm">
+          <svg width="48" height="48" viewBox="0 0 36 36" role="img" aria-label="Jobs renewed: 1 / 6 jobs"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--color-surface-strong)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--color-success)" stroke-width="4" stroke-dasharray="16 94" transform="rotate(-90 18 18)"/></svg>
+          <div class="flex flex-col"><span class="text-label-sm uppercase text-text-muted">Jobs renewed</span><span class="tabular text-headline-sm text-text">1 / 6 jobs</span><span class="font-mono text-mono-sm text-success">2 in progress</span></div>
+        </div>
+        <div class="flex items-center gap-md rounded border border-border bg-surface-subtle px-md py-sm">
+          <div class="flex flex-col">
+            <span class="text-label-sm uppercase text-text-muted">Owner gate</span>
+            <div class="mt-0.5 flex items-center gap-1.5" data-state="loaded empty section-error"><span class="h-2.5 w-2.5 rounded-full bg-success" aria-hidden="true"></span><span class="text-headline-sm font-bold text-success">No blocking decision</span></div>
+            <div class="mt-0.5 flex items-center gap-1.5" data-state="gate-blocked"><span class="h-2.5 w-2.5 rounded-full bg-danger" aria-hidden="true"></span><span class="text-headline-sm font-bold text-danger">Blocked at Gate 1</span></div>
+            <span class="font-mono text-mono-sm text-text-muted">1 / 8 phases complete</span>
+          </div>
+          <a href="/ci-cd-pipelines" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Gates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PhasePipeline.tsx:69-88 -->
+  <section aria-labelledby="pipeline-title" class="border-b border-border bg-surface-muted px-lg py-md">
+    <div class="mb-sm flex flex-wrap items-center justify-between gap-sm">
+      <div class="flex flex-wrap items-center gap-sm">
+        <span class="icon text-[20px] text-brand" aria-hidden="true">account_tree</span>
+        <h2 id="pipeline-title" class="text-headline-md text-text">LREP 10-Phase Transformation Pipeline</h2>
+        <span class="inline-flex rounded border border-transparent bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">Phase 1 active</span>
+      </div>
+      <ul aria-label="Legend" class="flex flex-wrap items-center gap-md text-label-sm text-text-muted">
+        <li class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span> Complete</li>
+        <li class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-action" aria-hidden="true"></span> In progress</li>
+        <li class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-warning" aria-hidden="true"></span> At risk</li>
+        <li class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-danger" aria-hidden="true"></span> Blocked</li>
+        <li class="flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-locked" aria-hidden="true"></span> Locked</li>
+      </ul>
+    </div>
+    <div class="@container">
+      <ol class="grid grid-cols-2 gap-xs @[640px]:grid-cols-5 @[1280px]:grid-cols-10">
+        <!-- PhaseCard: PhasePipeline.tsx:19-64 -->
+        <li aria-current="step" class="min-w-0"><span class="sr-only">Phase 1: In progress. </span>
+          <div class="flex h-full flex-col justify-between rounded border border-action bg-surface p-sm ring-2 ring-action">
+            <div class="mb-1 flex items-center justify-between gap-1"><span class="font-mono text-mono-sm font-bold text-action">01. PARSE</span><span class="h-2 w-2 rounded-full bg-action" aria-hidden="true"></span></div>
+            <div><h3 class="text-body-sm font-semibold leading-snug text-text">Analysis, menu groups &amp; scope</h3>
+              <div class="mt-1 flex items-center justify-between gap-1 font-mono text-mono-sm"><span class="font-semibold text-action">68%</span><span class="text-text-muted">Tech Lead · PM</span></div>
+              <div role="progressbar" aria-label="Analysis, menu groups &amp; scope progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" aria-valuetext="68%, In progress" class="mt-1.5 flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-action" style="width:68%"></div></div></div>
+            <a href="/menu-groups" class="mt-sm flex items-center justify-between rounded bg-surface-muted px-1.5 py-1 font-mono text-mono-sm text-action hover:underline"><span class="truncate">Menu groups</span><span class="icon text-[12px]" aria-hidden="true">chevron_right</span><span class="sr-only"> for phase 1, Analysis, menu groups &amp; scope</span></a>
+          </div></li>
+        <li class="min-w-0"><span class="sr-only">Phase 2: Blocked. </span>
+          <div class="flex h-full flex-col justify-between rounded border border-danger-border bg-danger-surface p-sm">
+            <div class="mb-1 flex items-center justify-between gap-1"><span class="font-mono text-mono-sm font-bold text-danger-text">02. DECISIONS</span><span class="icon text-[16px] text-danger" aria-hidden="true">lock</span></div>
+            <div><h3 class="text-body-sm font-semibold leading-snug text-danger-text">Owner decisions</h3>
+              <div class="mt-1 flex items-center justify-between gap-1 font-mono text-mono-sm"><span class="font-semibold text-danger">40% Blocked</span><span class="text-danger-text">Owner</span></div>
+              <div role="progressbar" aria-label="Owner decisions progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-valuetext="40%, Blocked" class="mt-1.5 flex h-1 w-full overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-danger" style="width:40%"></div></div></div>
+            <a href="/unknowns-and-decisions" class="mt-sm flex items-center justify-between rounded bg-surface px-1.5 py-1 font-mono text-mono-sm font-bold text-danger hover:underline"><span class="truncate">Decisions</span><span class="icon text-[12px]" aria-hidden="true">warning</span><span class="sr-only"> for phase 2, Owner decisions</span></a>
+          </div></li>
+        <li class="min-w-0"><span class="sr-only">Phase 3: Locked. </span>
+          <div title="Unlocks after Gate 1 approval and all prior phases complete" class="flex h-full flex-col justify-between rounded border border-border bg-surface-strong p-sm">
+            <div class="mb-1 flex items-center justify-between gap-1"><span class="font-mono text-mono-sm font-bold text-text-muted">03. G1</span><span class="icon text-[16px] text-text-muted" aria-hidden="true">lock_clock</span></div>
+            <div><h3 class="text-body-sm font-semibold leading-snug text-text-secondary">Epic specs (G1)</h3>
+              <div class="mt-1 flex items-center justify-between gap-1 font-mono text-mono-sm"><span class="font-semibold text-text-muted">0% Locked</span><span class="text-text-muted">PM</span></div>
+              <div role="progressbar" aria-label="Epic specs (G1) progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, Locked" class="mt-1.5 flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-locked" style="width:0%"></div></div></div>
+            <a href="/business-jobs-explorer" class="mt-sm flex items-center justify-between rounded bg-surface px-1.5 py-1 font-mono text-mono-sm text-text-muted hover:underline"><span class="truncate">Epics</span><span class="icon text-[12px]" aria-hidden="true">chevron_right</span><span class="sr-only"> for phase 3, Epic specs (G1)</span></a>
+          </div></li>
+        <li class="min-w-0"><span class="sr-only">Phase 4: Locked. </span>
+          <div class="flex h-full flex-col justify-between rounded border border-border bg-surface-strong p-sm">
+            <div class="mb-1 flex items-center justify-between gap-1"><span class="font-mono text-mono-sm font-bold text-text-muted">04. TARGET</span><span class="icon text-[16px] text-text-muted" aria-hidden="true">lock_clock</span></div>
+            <div><h3 class="text-body-sm font-semibold leading-snug text-text-secondary">Contracts, screens &amp; stack (G2)</h3>
+              <div class="mt-1 flex items-center justify-between gap-1 font-mono text-mono-sm"><span class="font-semibold text-text-muted">0% Locked</span><span class="text-text-muted">Architect</span></div>
+              <div role="progressbar" aria-label="Contracts, screens &amp; stack (G2) progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, Locked" class="mt-1.5 flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"></div></div>
+            <a href="/gates" class="mt-sm flex items-center justify-between rounded bg-surface px-1.5 py-1 font-mono text-mono-sm text-text-muted hover:underline"><span class="truncate">Gates</span><span class="icon text-[12px]" aria-hidden="true">chevron_right</span><span class="sr-only"> for phase 4</span></a>
+          </div></li>
+        <li class="min-w-0"><span class="sr-only">Phase 5: Not started. </span>
+          <div class="flex h-full flex-col justify-between rounded border border-border bg-surface p-sm">
+            <div class="mb-1 flex items-center justify-between gap-1"><span class="font-mono text-mono-sm font-bold text-text-muted">05. BUILD</span><span class="h-2 w-2 rounded-full bg-locked" aria-hidden="true"></span></div>
+            <div><h3 class="text-body-sm font-semibold leading-snug text-text">Build</h3>
+              <div class="mt-1 flex items-center justify-between gap-1 font-mono text-mono-sm"><span class="font-semibold text-text-muted">0%</span><span class="text-text-muted">Dev Team</span></div>
+              <div role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%, Not started" class="mt-1.5 flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"></div></div>
+            <a href="/build" class="mt-sm flex items-center justify-between rounded bg-surface-muted px-1.5 py-1 font-mono text-mono-sm text-action hover:underline"><span class="truncate">Build</span><span class="icon text-[12px]" aria-hidden="true">chevron_right</span><span class="sr-only"> for phase 5, Build</span></a>
+          </div></li>
+      </ol>
+      <p class="mt-xs text-body-sm text-text-muted">(Phases 06 PARITY, 07 QUALITY, 08 G3 use the same card.)</p>
+    </div>
+  </section>
+
+  <!-- MetricGrid.tsx:47-53; MetricCard :5-44; card data derive.ts:90-131 -->
+  <section aria-label="Key metrics" class="px-lg py-md">
+    <ul class="grid grid-cols-1 gap-md md:grid-cols-2 lg:grid-cols-4">
+      <li><a href="/legacy-analysis-results" class="group block rounded-lg border border-border bg-surface p-md hover:border-border-strong">
+        <div class="mb-xs flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Analyzed Files</span><span class="icon text-[20px] text-brand" aria-hidden="true">folder_code</span></div>
+        <div class="flex flex-wrap items-baseline gap-x-2"><span class="tabular text-display-lg text-text">1,284</span><span class="font-mono text-mono-sm font-semibold text-text-muted">Profiled</span></div>
+        <p class="mt-1 min-h-[1rem] font-mono text-mono-sm text-text-muted">source files counted by lrep analyze</p><div class="mt-sm h-1.5" aria-hidden="true"></div></a></li>
+      <li><a href="/business-jobs-explorer" class="group block rounded-lg border border-border bg-surface p-md hover:border-border-strong">
+        <div class="mb-xs flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Discovered Jobs</span><span class="icon text-[20px] text-brand" aria-hidden="true">account_tree</span></div>
+        <div class="flex flex-wrap items-baseline gap-x-2"><span class="tabular text-display-lg text-text">6</span><span class="font-mono text-mono-sm font-semibold text-text-muted">Job specs</span></div>
+        <p class="mt-1 min-h-[1rem] font-mono text-mono-sm text-text-muted">1 renewed • 2 active • 3 pending spec</p>
+        <div role="progressbar" aria-label="Discovered Jobs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%" class="mt-sm flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-success" style="width:17%"></div><div class="h-full rounded-full bg-action" style="width:33%"></div></div></a></li>
+      <li data-state="loaded empty section-error"><a href="/unknowns-and-decisions" class="group block rounded-lg border border-border bg-surface p-md hover:border-border-strong">
+        <div class="mb-xs flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Unknowns &amp; Decisions</span><span class="icon text-[20px] text-brand" aria-hidden="true">assignment_late</span></div>
+        <div class="flex flex-wrap items-baseline gap-x-2"><span class="tabular text-display-lg text-text">9</span><span class="font-mono text-mono-sm font-semibold text-success">None blocking</span></div>
+        <p class="mt-1 min-h-[1rem] font-mono text-mono-sm text-text-muted">3 open • 6 resolved</p><div class="mt-sm h-1.5" aria-hidden="true"></div></a></li>
+      <li data-state="gate-blocked"><a href="/unknowns-and-decisions" class="group block rounded-lg border border-danger-border bg-danger-surface p-md text-danger-text hover:border-border-strong">
+        <div class="mb-xs flex items-center justify-between"><span class="text-label-sm uppercase text-danger-text">Unknowns &amp; Decisions</span><span class="icon text-[20px] text-danger" aria-hidden="true">assignment_late</span></div>
+        <div class="flex flex-wrap items-baseline gap-x-2"><span class="tabular text-display-lg text-danger">9</span><span class="inline-flex rounded border border-danger bg-danger px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">2 BLOCKING</span></div>
+        <p class="mt-1 min-h-[1rem] font-mono text-mono-sm text-danger-text">3 open • 6 resolved</p>
+        <div role="progressbar" aria-label="Unknowns &amp; Decisions" aria-valuemin="0" aria-valuemax="100" aria-valuenow="22" aria-valuetext="22%" class="mt-sm flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-danger" style="width:22%"></div></div></a></li>
+      <li><a href="/ci-cd-pipelines" class="group block rounded-lg border border-border bg-surface p-md hover:border-border-strong">
+        <div class="mb-xs flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Automated Tests</span><span class="icon text-[20px] text-brand" aria-hidden="true">verified</span></div>
+        <div class="flex flex-wrap items-baseline gap-x-2"><span class="tabular text-display-lg text-text">—</span><span class="font-mono text-mono-sm font-semibold text-text-muted">No results yet</span></div>
+        <p class="mt-1 min-h-[1rem] font-mono text-mono-sm text-text-muted">Run the quality gate to record tests</p><div class="mt-sm h-1.5" aria-hidden="true"></div></a></li>
+    </ul>
+    <p class="mt-xs text-body-sm text-text-muted">(8 cards in all: also Screens &amp; UX, Renewal Workboard, Security Audit, Ship Readiness.)</p>
+  </section>
+
+  <!-- status/page.tsx:49-64 two columns -->
+  <div class="grid grid-cols-1 gap-lg px-lg py-md lg:grid-cols-12">
+    <div class="flex min-w-0 flex-col gap-lg lg:col-span-7">
+      <!-- DecisionQueue.tsx:44-66 -->
+      <section aria-labelledby="queue-title" class="rounded-lg border border-border bg-surface p-lg" data-state="loaded gate-blocked empty">
+        <div class="flex flex-wrap items-start justify-between gap-x-md gap-y-xs">
+          <div class="min-w-0">
+            <div class="flex items-center gap-sm"><span class="icon text-[20px] text-danger" aria-hidden="true">emergency_home</span><h2 id="queue-title" class="text-headline-lg text-text">Critical path: blocking decisions</h2></div>
+            <p class="mt-0.5 text-body-sm text-text-muted" data-state="gate-blocked">Showing 2 of 2 blocking. The production branch can’t merge until owners resolve them.</p>
+            <p class="mt-0.5 text-body-sm text-text-muted" data-state="loaded empty">No blocking decisions. Open ones still need an answer or a deferral before their group is specified.</p>
+          </div>
+          <a href="/unknowns-and-decisions" class="inline-flex items-center gap-1 text-body-sm font-semibold text-action hover:underline">Manage all 9 unknowns<span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <!-- DecisionCard: DecisionQueue.tsx:13-37 -->
+        <div class="mt-md space-y-sm" data-state="gate-blocked">
+          <article aria-labelledby="dec-DEC-004" class="rounded-lg border border-transparent bg-surface-muted p-md hover:bg-surface-subtle">
+            <div class="flex flex-col justify-between gap-md lg:flex-row lg:items-center">
+              <div class="min-w-0">
+                <div class="mb-1 flex flex-wrap items-center gap-2">
+                  <span class="inline-flex rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-danger-text">DEC-004</span>
+                  <span class="inline-flex rounded border border-danger bg-danger px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Blocking</span>
+                  <span class="inline-flex rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-secondary">Impact</span>
+                </div>
+                <h3 id="dec-DEC-004" class="text-headline-sm text-text"><a href="/unknowns-and-decisions/DEC-004" class="hover:underline">Keep the guest checkout?</a></h3>
+                <p class="mt-1 text-body-sm leading-relaxed text-text-secondary">The legacy lets a guest order without an account; the target sign-in flow assumes one.</p>
+                <div class="mt-sm flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-mono-sm text-text-muted">
+                  <span class="flex items-center gap-1"><span class="icon text-[12px]" aria-hidden="true">link</span> Affects: orders • customers</span>
+                  <span class="font-semibold text-danger">Pending: Sample Owner (Owner)</span>
+                </div>
+              </div>
+              <a href="/unknowns-and-decisions/DEC-004" aria-label="Resolve decision DEC-004" class="inline-flex h-control-compact shrink-0 items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Resolve decision</a>
+            </div>
+          </article>
+        </div>
+        <div class="mt-md flex items-center gap-sm rounded bg-surface-subtle p-md text-body-sm text-text-muted" data-state="loaded"><span class="icon text-[18px]" aria-hidden="true">pending</span> 3 open, none blocking. Each waits for a person to record or defer it.</div>
+        <div class="mt-md flex items-center gap-sm rounded bg-success-surface p-md text-body-sm text-success-text" data-state="empty"><span class="icon text-[18px]" aria-hidden="true">check_circle</span> No owner decisions yet.</div>
+      </section>
+      <!-- SectionBoundary.tsx:11-21 -->
+      <div role="alert" class="flex flex-wrap items-center justify-between gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg" data-state="section-error">
+        <div class="flex items-center gap-sm text-body-sm text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><span><strong class="font-semibold">Blocking decisions</strong> couldn’t load. Other sections are unaffected.</span></div>
+        <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-danger-border bg-surface px-3 text-body-sm font-semibold text-danger hover:bg-danger-surface"><span class="icon text-[16px]" aria-hidden="true">refresh</span> Retry</button>
+      </div>
+
+      <!-- TestTelemetry.tsx:11-50 -->
+      <section aria-labelledby="tests-title" class="rounded-lg border border-border bg-surface p-lg">
+        <div class="flex flex-wrap items-start justify-between gap-x-md gap-y-xs">
+          <div class="min-w-0"><h2 id="tests-title" class="text-headline-lg text-text">Automated tests &amp; verification</h2><p class="mt-0.5 text-body-sm text-text-muted">Results of the latest lrep gate run, read from .lrep/gates/latest.json.</p></div>
+          <span class="inline-flex rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">CI run #12</span>
+        </div>
+        <p class="mt-md rounded border border-border bg-surface-muted p-md text-body-sm text-text-secondary" data-state="empty">No test or build steps have run yet. Steps whose folder doesn't exist (e.g. backend/ before scaffolding) are skipped, not passed.</p>
+        <ul class="mt-md grid grid-cols-1 gap-md md:grid-cols-3" data-state="loaded gate-blocked section-error">
+          <li><div class="rounded-lg border border-transparent bg-surface-muted p-md"><div class="flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Unit</span><span class="icon text-[18px] text-success" role="img" aria-label="All passing">done_all</span></div><div class="tabular mt-1 text-headline-xl text-text">212 / 212</div><div class="mt-0.5 font-mono text-mono-sm font-semibold text-success">100% pass rate</div></div></li>
+          <li><div class="rounded-lg border border-transparent bg-surface-muted p-md"><div class="flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Integration</span><span class="icon text-[18px] text-danger" role="img" aria-label="Failing">error</span></div><div class="tabular mt-1 text-headline-xl text-text">38 / 40</div><div class="mt-0.5 font-mono text-mono-sm font-semibold text-danger">2 failing • 95% pass</div></div></li>
+          <li><div class="rounded-lg border border-transparent bg-surface-muted p-md"><div class="flex items-center justify-between"><span class="text-label-sm uppercase text-text-muted">Build</span><span class="icon text-[18px] text-success" role="img" aria-label="All passing">done_all</span></div><div class="tabular mt-1 text-headline-xl text-text">3 / 3<span class="ml-xs text-body-sm font-normal text-text-muted">check</span></div><div class="mt-0.5 font-mono text-mono-sm font-semibold text-success">100% pass rate</div></div></li>
+        </ul>
+        <div class="mt-md rounded border border-border bg-surface-strong p-md">
+          <div class="flex flex-wrap items-center justify-between gap-1"><div class="flex items-center gap-2"><span class="icon text-[18px] text-brand" aria-hidden="true">hub</span><h3 class="text-body-sm font-bold text-text">Screens in confirmed menu groups</h3></div><span class="font-mono text-body-sm font-bold text-brand">68.3% confirmed</span></div>
+          <div role="progressbar" aria-label="Traceability coverage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68" aria-valuetext="68%" class="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-brand" style="width:68%"></div></div>
+          <div class="mt-1.5 flex flex-wrap items-center justify-between gap-x-md font-mono text-mono-sm text-text-muted"><span>28 / 41 screens confirmed by a person</span><span>helper scripts: not measured</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-lg lg:col-span-5">
+      <!-- BusinessJobs.tsx:43-58 -->
+      <section aria-labelledby="jobs-title" class="rounded-lg border border-border bg-surface p-lg">
+        <div class="flex flex-wrap items-start justify-between gap-x-md gap-y-xs">
+          <div class="min-w-0"><h2 id="jobs-title" class="text-headline-lg text-text">Business jobs renewal</h2><p class="mt-0.5 text-body-sm text-text-muted">One Epic job per confirmed menu group; status comes from each job file.</p></div>
+          <a href="/business-jobs-explorer" class="text-body-sm font-semibold text-action hover:underline">View all 6</a>
+        </div>
+        <ul class="mt-md space-y-sm">
+          <li><div class="rounded border border-transparent bg-surface-muted p-sm">
+            <div class="flex items-center justify-between gap-sm"><h3 class="truncate text-body-sm font-bold text-text">JOB-001 · Orders</h3><span class="inline-flex shrink-0 rounded border border-success bg-success px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Renewed</span></div>
+            <div class="mt-1 flex items-center justify-between gap-sm font-mono text-mono-sm text-text-muted"><span class="truncate">Domain: sales</span><span class="shrink-0 font-semibold text-success">100% • 24/24 tests green</span></div>
+            <div role="progressbar" aria-label="JOB-001 · Orders renewal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100%, Renewed" class="mt-2 flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-success" style="width:100%"></div></div></div></li>
+          <li><div class="rounded border border-danger-border bg-danger-surface-soft p-sm">
+            <div class="flex items-center justify-between gap-sm"><h3 class="truncate text-body-sm font-bold text-text">JOB-002 · Customers</h3><span class="inline-flex shrink-0 rounded border border-danger bg-danger px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-text-inverse">Blocked</span></div>
+            <div class="mt-1 flex items-center justify-between gap-sm font-mono text-mono-sm text-text-muted"><span class="truncate">Domain: sales</span><a href="/unknowns-and-decisions/DEC-004" class="shrink-0 font-semibold text-danger hover:underline">waits for DEC-004</a></div>
+            <div role="progressbar" aria-label="JOB-002 · Customers renewal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" aria-valuetext="20%, Blocked" class="mt-2 flex h-1 w-full overflow-hidden rounded-full bg-surface-strong"><div class="h-full rounded-full bg-danger" style="width:20%"></div></div></div></li>
+        </ul>
+        <div class="mt-md flex flex-wrap items-center justify-between gap-sm rounded bg-surface-strong p-sm">
+          <div class="flex items-center gap-2"><span class="icon text-[18px] text-action" aria-hidden="true">domain_verification</span><span class="text-label-md text-text">Domain parity audit: 1/6 complete</span></div>
+          <span class="font-mono text-mono-sm font-semibold text-text-secondary">16.7% parity</span>
+        </div>
+      </section>
+
+      <!-- EvidenceList.tsx:10-52 -->
+      <section aria-labelledby="evidence-title" class="rounded-lg border border-border bg-surface p-lg">
+        <div class="flex flex-wrap items-start justify-between gap-x-md gap-y-xs">
+          <div class="min-w-0"><div class="flex items-center gap-sm"><span class="icon text-[20px] text-brand" aria-hidden="true">inventory_2</span><h2 id="evidence-title" class="text-headline-lg text-text">Evidence &amp; artifacts</h2></div><p class="mt-0.5 text-body-sm text-text-muted">Analysis and gate files with their SHA-256, so a reviewer can check they were not changed.</p></div>
+          <span class="font-mono text-mono-sm font-semibold text-success" data-state="loaded empty section-error">2 files</span>
+          <span class="font-mono text-mono-sm font-semibold text-warning-text" data-state="gate-blocked">Pending sign-off</span>
+        </div>
+        <ul class="mt-md space-y-sm font-mono text-mono-sm">
+          <li class="flex items-center justify-between gap-sm rounded bg-surface-muted p-sm">
+            <div class="flex min-w-0 items-center gap-2"><span class="icon text-[16px] text-text-muted" aria-hidden="true">data_object</span>
+              <div class="min-w-0"><div class="truncate font-semibold text-text">map-analysis.json</div>
+                <div class="flex items-center gap-1 text-text-muted"><span>SHA-256: 3f9a…c21e</span><button type="button" aria-label="Copy SHA-256 of map-analysis.json" class="inline-flex h-5 w-5 items-center justify-center rounded text-text-muted hover:bg-surface-strong hover:text-text"><span class="icon text-[12px]" aria-hidden="true">content_copy</span></button></div></div></div>
+            <a href="/api/files?path=mapping/analysis/map-analysis.json" download aria-label="Download map-analysis.json" class="inline-flex h-7 shrink-0 items-center rounded border border-border-strong bg-surface px-2 font-mono text-body-sm font-semibold text-text hover:bg-surface-muted">Download</a>
+          </li>
+          <li class="flex items-center justify-between gap-sm rounded bg-surface-muted p-sm">
+            <div class="flex min-w-0 items-center gap-2"><span class="icon text-[16px] text-text-muted" aria-hidden="true">data_object</span>
+              <div class="min-w-0"><div class="truncate font-semibold text-text">gates/latest.json</div><div class="flex items-center gap-1 text-text-muted"><span>no gate run yet</span></div></div></div>
+            <a href="/ci-cd-pipelines" aria-label="Inspect gates/latest.json" class="inline-flex h-7 shrink-0 items-center rounded border border-border-strong bg-surface px-2 font-mono text-body-sm font-semibold text-text hover:bg-surface-muted">Inspect</a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <!-- FooterActionBar.tsx:8-20 -->
+  <footer class="mt-lg flex flex-wrap items-center justify-between gap-md border-t border-border bg-surface-muted px-lg py-md print:hidden">
+    <p class="flex items-center gap-sm font-mono text-mono-data text-text-muted"><span class="icon text-[16px]" aria-hidden="true">info</span><span>LREP Renewal Engine v0.9.0 • Commit #5e92767 • Last analysis sweep <time datetime="2026-12-14T08:00:00Z">2 days ago</time></span></p>
+    <div class="flex flex-wrap items-center gap-sm">
+      <button type="button" onclick="window.print()" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">download</span>Export status report (PDF)</button>
+      <a href="/unknowns-and-decisions" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Go to owner decisions</a>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== Loading: src/app/(app)/loading.tsx:4-21 ===== -->
+<div aria-busy="true" aria-label="Loading dashboard" data-state="loading">
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="border-b border-border bg-surface-muted px-lg py-md"><div class="skeleton mb-sm h-5 w-64 max-w-full"></div><div class="grid grid-cols-2 gap-xs md:grid-cols-5"><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div><div class="skeleton h-28"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+  <div class="grid grid-cols-1 gap-lg px-lg py-md lg:grid-cols-12"><div class="skeleton h-[28rem] rounded-lg lg:col-span-7"></div><div class="skeleton h-[28rem] rounded-lg lg:col-span-5"></div></div>
+</div>
+
+<!-- ===== Page error: src/app/(app)/error.tsx:5-14 ===== -->
+<div class="p-margin" data-state="error">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span><h1>This page couldn’t load</h1></div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace: the (app) layout redirects to /setup (layout.tsx:17); status/page.tsx:26 renders nothing ===== -->
+<div class="p-margin" data-state="no-workspace">
+  <p class="max-w-2xl rounded border border-dashed border-border-strong bg-surface p-md text-body-sm text-text-secondary">(Mock note) With no workspace the user never sees this page: the layout redirects to <a href="/setup" class="text-action underline">/setup</a>.</p>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

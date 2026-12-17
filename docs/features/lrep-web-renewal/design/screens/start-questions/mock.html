@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 start questions · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="renewal-start" data-states="loaded,editing,empty,confirm-suggestions,confirm-mode,post-error,loading,error,no-workspace">
+<main id="main">
+
+<!-- Route skeleton: src/app/(app)/loading.tsx:4-20 -->
+<div data-state="loading" aria-busy="true" aria-label="Loading dashboard" class="mx-auto max-w-5xl space-y-md p-margin">
+  <div class="skeleton h-6 w-64"></div><div class="skeleton h-20 rounded-lg"></div><div class="skeleton h-24 rounded-lg"></div><div class="skeleton h-24 rounded-lg"></div>
+</div>
+
+<!-- Route error: src/app/(app)/error.tsx:5-14 -->
+<div data-state="error" class="p-margin">
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span> This page couldn’t load</div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- NoWorkspace: src/components/common/NoWorkspace.tsx:5-14 -->
+<div data-state="no-workspace" class="mx-auto max-w-2xl p-margin">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+<!-- Page: src/app/(app)/renewal-start/page.tsx:16-24 -->
+<div data-state="loaded editing empty confirm-suggestions confirm-mode post-error" class="mx-auto max-w-5xl p-margin">
+  <p class="text-label-sm uppercase text-text-muted">Understand</p>
+  <h1 class="mt-xs text-headline-xl text-text">Start: 12 questions, then build</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">Answer the 12 questions (LREP suggests most answers from the analysis), sign the Scope sign-off (G1) and the Design sign-off (G2) once, then build sign-in, the menu, and one menu at a time.</p>
+
+  <!-- NextStep: renewal-start/page.tsx:21. Component src/components/build/NextStep is missing in the baseline (Q-BASELINE-FILTER D5, Q-W3-NEXTSTEP). Placeholder only. -->
+  <div class="mt-lg rounded-lg border-2 border-dashed border-border-strong bg-surface-muted p-md">
+    <p class="text-label-md uppercase text-text-muted">Next step (NextStep) — not designed</p>
+    <p class="mt-xs text-body-sm text-text-secondary">The component is not in the legacy baseline, so its look and actions cannot be cited. Data: <code class="font-mono text-mono-sm">GET /api/next</code>; actions: <code class="font-mono text-mono-sm">POST /api/next</code>. Open question Q-W3-NEXTSTEP.</p>
+  </div>
+
+  <!-- StartQuestions: src/components/start/StartQuestions.tsx:27-79 -->
+  <div class="mt-lg space-y-md">
+    <!-- gates mode card: :29-37 -->
+    <div class="rounded-lg border border-border bg-surface p-md">
+      <div class="flex flex-wrap items-center gap-sm">
+        <div class="min-w-0 flex-1 basis-64">
+          <h2 class="text-headline-sm text-text">Gates once (the Harness way)</h2>
+          <p class="text-body-sm text-text-secondary">The Scope sign-off (G1) approves these answers and the scope; the Design sign-off (G2) the stack, the plans and the shared style. Each menu's spec, contract and screens are checked when that menu starts.</p>
+        </div>
+        <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Switch to gates per piece</button>
+      </div>
+    </div>
+
+    <!-- progress: :38-41 -->
+    <div class="flex flex-wrap items-center gap-sm">
+      <span data-state="loaded editing confirm-suggestions confirm-mode post-error" class="text-headline-sm text-text">4/12 answered</span>
+      <span data-state="empty" class="text-headline-sm text-text">0/12 answered</span>
+      <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">done_all</span>Use the 6 suggestions</button>
+    </div>
+    <p data-state="post-error" role="alert" class="whitespace-pre-line text-body-sm text-danger">Sample error: set your name in Settings first.</p>
+
+    <!-- questions: :43-77 -->
+    <ol class="space-y-sm">
+      <!-- answered -->
+      <li data-state="loaded editing confirm-suggestions confirm-mode post-error"><div class="rounded-lg border border-border bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold" aria-hidden="true">1</span>
+          <h3 class="min-w-0 flex-1 basis-48 text-headline-sm text-text"><span class="sr-only">Question 1: </span>The renewal in one line</h3>
+          <span class="text-body-sm text-text-muted">Vision</span>
+          <span class="inline-flex items-center rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">Sample Lead · 2026-12-15</span>
+        </div>
+        <div class="mt-xs pl-9">
+          <div class="text-body-md text-text"><p>Move the sample shop to a supported stack without changing what users see.</p></div>
+          <div class="mt-xs flex flex-wrap gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Change</button>
+            <button type="button" title="Not known yet: decide it later" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Hold</button>
+          </div>
+        </div>
+      </div></li>
+
+      <!-- held -->
+      <li data-state="loaded editing confirm-suggestions confirm-mode post-error"><div class="rounded-lg border border-border bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold" aria-hidden="true">2</span>
+          <h3 class="min-w-0 flex-1 basis-48 text-headline-sm text-text"><span class="sr-only">Question 2: </span>Why renew now? (the business problem)</h3>
+          <span class="text-body-sm text-text-muted">Value</span>
+          <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">held</span>
+        </div>
+        <div class="mt-xs pl-9">
+          <div class="text-body-md text-text"><p class="text-text-secondary">Held: not known yet, decided later.</p></div>
+          <div class="mt-xs flex flex-wrap gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Change</button>
+          </div>
+        </div>
+      </div></li>
+
+      <!-- not answered, with suggestion (shown in every loaded-like state, incl. empty) -->
+      <li><div class="rounded-lg border border-border border-l-4 border-l-warning bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold" aria-hidden="true">3</span>
+          <h3 class="min-w-0 flex-1 basis-48 text-headline-sm text-text"><span class="sr-only">Question 3: </span>Who uses it? (main users and roles)</h3>
+          <span class="text-body-sm text-text-muted">Users</span>
+          <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">not answered</span>
+        </div>
+        <div data-state="loaded empty confirm-suggestions confirm-mode post-error" class="mt-xs pl-9">
+          <div class="rounded border border-dashed border-border p-sm text-body-sm">
+            <span class="inline-flex items-center rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-action-hover">LREP suggests</span>
+            <div class="mt-xs text-text-secondary"><ul class="list-disc pl-lg"><li>Shop staff (orders, stock)</li><li>Administrators (members, settings)</li></ul></div>
+          </div>
+          <div class="mt-xs flex flex-wrap gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">check</span>Use this</button>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Write</button>
+            <button type="button" title="Not known yet: decide it later" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Hold</button>
+          </div>
+        </div>
+        <!-- editor: :54-61 -->
+        <div data-state="editing" class="mt-sm pl-9">
+          <textarea rows="3" aria-label="Who uses it? (main users and roles)" class="w-full rounded border border-border bg-surface p-sm text-body-md">- Shop staff (orders, stock)
+- Administrators (members, settings)</textarea>
+          <div class="mt-xs flex flex-wrap justify-end gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Cancel</button>
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">save</span>Save answer</button>
+          </div>
+        </div>
+      </div></li>
+
+      <!-- not answered, people only -->
+      <li><div class="rounded-lg border border-border border-l-4 border-l-warning bg-surface p-md">
+        <div class="flex flex-wrap items-center gap-sm">
+          <span class="flex h-7 w-7 items-center justify-center rounded-full bg-surface-muted font-mono text-mono-sm font-semibold" aria-hidden="true">9</span>
+          <h3 class="min-w-0 flex-1 basis-48 text-headline-sm text-text"><span class="sr-only">Question 9: </span>How do we know it succeeded?</h3>
+          <span class="text-body-sm text-text-muted">Success measure</span>
+          <span class="inline-flex items-center rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">not answered</span>
+        </div>
+        <div class="mt-xs pl-9">
+          <p class="text-body-sm italic text-text-muted">Only people know this one.</p>
+          <div class="mt-xs flex flex-wrap gap-sm">
+            <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">edit</span>Write</button>
+            <button type="button" title="Not known yet: decide it later" class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text">Hold</button>
+          </div>
+        </div>
+      </div></li>
+      <li class="text-body-sm text-text-muted">… questions 4–8 and 10–12 follow the same card patterns (mock shortened).</li>
+    </ol>
+  </div>
+</div>
+
+<!-- Confirm dialogs: StartQuestions.tsx:35,40 (window.confirm in the legacy; same text, accessible modal allowed) -->
+<div data-state="confirm-suggestions" class="fixed inset-0 z-modal flex items-center justify-center bg-scrim p-lg">
+  <div role="dialog" aria-modal="true" aria-labelledby="dlg-sugg-d" class="w-full max-w-md rounded-lg border border-border bg-surface p-lg shadow-modal">
+    <p id="dlg-sugg-d" class="text-body-md text-text-secondary">Save LREP's suggestion as the answer to the 6 open questions that have one? They are recorded under your name; read and change them before G1.</p>
+    <div class="mt-lg flex justify-end gap-sm">
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Cancel</button>
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">OK</button>
+    </div>
+  </div>
+</div>
+<div data-state="confirm-mode" class="fixed inset-0 z-modal flex items-center justify-center bg-scrim p-lg">
+  <div role="dialog" aria-modal="true" aria-labelledby="dlg-mode-d" class="w-full max-w-md rounded-lg border border-border bg-surface p-lg shadow-modal">
+    <p id="dlg-mode-d" class="text-body-md text-text-secondary">Go back to G1 and G2 per piece?</p>
+    <div class="mt-lg flex justify-end gap-sm">
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Cancel</button>
+      <button type="button" class="inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">OK</button>
+    </div>
+  </div>
+</div>
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>

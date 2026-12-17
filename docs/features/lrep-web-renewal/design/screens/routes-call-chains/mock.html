@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routes & call chains · LREP (screen mock)</title>
+<!-- Design tokens: lrep-web src/styles/tokens.css (from design/tokens.json); preset: design/tailwind.preset.cjs; base: src/styles/globals.css. See ../_shared/. -->
+<link rel="stylesheet" href="../_shared/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+<link rel="stylesheet" href="../_shared/base.css">
+<script src="https://cdn.tailwindcss.com/3.4.17?plugins=container-queries"></script>
+<script src="../_shared/tailwind-config.js"></script>
+</head>
+<body data-active="legacy-analysis-results" data-states="loaded,scan,empty,loading,error,no-workspace">
+<main id="main">
+
+<!-- ===== Loaded: analyze path — src/app/(app)/legacy-analysis-results/page.tsx:24-42 ===== -->
+<div data-state="loaded" class="p-margin">
+  <p class="text-label-sm uppercase text-text-muted">Understand</p>
+  <h1 class="mt-xs text-headline-xl text-text">Routes, screens &amp; tables</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">What <code class="font-mono text-mono-sm">lrep analyze</code> measured in <code class="font-mono text-mono-sm">../legacy/sample-shop</code> on 10/12/2026, 14:05:11, each with file:line. Rows outside the renewal scope are hidden until you show the whole legacy. Use <strong>Explain</strong> to have the legacy analyst read the code behind a route.</p>
+  <!-- metric cards: page.tsx:29-33 -->
+  <ul class="mt-lg grid grid-cols-2 gap-md md:grid-cols-3 xl:grid-cols-6">
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Server routes</div><div class="mt-xs text-display-lg tabular text-text">142</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Screens</div><div class="mt-xs text-display-lg tabular text-text">38</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Tables</div><div class="mt-xs text-display-lg tabular text-text">27</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Client calls matched</div><div class="mt-xs text-display-lg tabular text-text">96 / 101</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Routes called by screens</div><div class="mt-xs text-display-lg tabular text-text">88</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Unresolved links</div><div class="mt-xs text-display-lg tabular text-text">3</div></li>
+  </ul>
+
+  <!-- Legacy architecture: src/components/inventory/LegacyArchitecture.tsx:9-26 -->
+  <div class="mt-lg rounded-lg border border-border bg-surface p-lg">
+    <div class="flex flex-wrap items-center gap-sm">
+      <span class="icon text-[18px] text-brand" aria-hidden="true">account_tree</span>
+      <h2 class="text-headline-sm text-text">Legacy architecture today</h2>
+      <span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">measured · 10 Dec, 14:05</span>
+    </div>
+    <p class="mt-xs max-w-3xl text-body-sm text-text-secondary">Drawn from what <code class="font-mono text-mono-sm">lrep analyze</code> measured: the menu groups and their screens, the UI, server and data layers with the frameworks found in use, and how they connect. Nothing is drawn that was not measured; the target side is on Stack &amp; plans → Architecture overview.</p>
+    <!-- MermaidBlock (client-side render): sample static drawing -->
+    <figure class="mt-sm overflow-x-auto relative rounded border border-border bg-surface-muted p-md" role="img" aria-label="Diagram: 3 menu groups use JSP screens, which call Spring MVC controllers, which use MyBatis and an Oracle database">
+      <div class="flex min-w-[32rem] items-center justify-between gap-md text-body-sm text-text">
+        <div class="rounded border border-border-strong bg-surface px-sm py-xs">Menu groups (3)</div><span class="icon text-[16px] text-text-muted" aria-hidden="true">arrow_forward</span>
+        <div class="rounded border border-border-strong bg-surface px-sm py-xs">JSP + jQuery (38 screens)</div><span class="icon text-[16px] text-text-muted" aria-hidden="true">arrow_forward</span>
+        <div class="rounded border border-border-strong bg-surface px-sm py-xs">Spring MVC (142 routes)</div><span class="icon text-[16px] text-text-muted" aria-hidden="true">arrow_forward</span>
+        <div class="rounded border border-border-strong bg-surface px-sm py-xs">MyBatis → DB (27 tables)</div>
+      </div>
+    </figure>
+    <dl class="mt-sm grid gap-x-lg gap-y-1 text-body-sm md:grid-cols-2">
+      <div class="grid grid-cols-[8rem_1fr] gap-sm border-b border-border py-1 sm:grid-cols-[10rem_1fr]"><dt class="text-text-muted">UI</dt><dd class="min-w-0 text-text">JSP, jQuery <span class="font-mono text-mono-sm text-text-muted">· package.json:12</span></dd></div>
+      <div class="grid grid-cols-[8rem_1fr] gap-sm border-b border-border py-1 sm:grid-cols-[10rem_1fr]"><dt class="text-text-muted">Server</dt><dd class="min-w-0 text-text">Spring MVC 4 <span class="font-mono text-mono-sm text-text-muted">· pom.xml:40</span></dd></div>
+    </dl>
+  </div>
+
+  <!-- InventoryExplorer: src/components/inventory/InventoryExplorer.tsx:32-106 -->
+  <div class="mt-lg">
+    <div class="flex flex-wrap items-center gap-sm">
+      <div role="tablist" aria-label="What the analysis found" class="flex flex-wrap gap-sm">
+        <button role="tab" type="button" aria-selected="true" class="rounded border border-action bg-action px-sm py-1 text-body-sm text-text-inverse">Server routes <span class="tabular">96 / 142</span></button>
+        <button role="tab" type="button" aria-selected="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Screens <span class="tabular">24 / 38</span></button>
+        <button role="tab" type="button" aria-selected="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Tables <span class="tabular">20 / 27</span></button>
+        <button role="tab" type="button" aria-selected="false" class="rounded border border-border-strong bg-surface px-sm py-1 text-body-sm text-text hover:bg-surface-muted">Unresolved links <span class="tabular">2 / 3</span></button>
+      </div>
+      <div class="relative w-full max-w-sm md:ml-auto">
+        <span class="icon pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-text-muted" aria-hidden="true">search</span>
+        <label for="inv-q" class="sr-only">Filter</label>
+        <input id="inv-q" placeholder="Filter by path, file, table or group" class="h-control-standard w-full rounded border border-border-strong bg-surface pl-9 pr-sm text-body-sm focus:border-action focus:outline-none">
+      </div>
+      <label class="flex items-center gap-1 text-body-sm text-text-secondary"><input type="checkbox"> Show the whole legacy (not only the renewal scope)</label>
+    </div>
+    <div class="mt-sm overflow-x-auto relative rounded-lg border border-border bg-surface" role="region" aria-label="Server routes" tabindex="0">
+      <table class="w-full min-w-[52rem] text-body-sm">
+        <thead><tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted"><th scope="col" class="px-md py-2">Route</th><th scope="col" class="px-md py-2">Declared at</th><th scope="col" class="px-md py-2">Tables</th><th scope="col" class="px-md py-2">Data</th><th scope="col" class="px-md py-2">Called from</th><th scope="col" class="px-md py-2"><span class="sr-only">Action</span></th></tr></thead>
+        <tbody>
+          <tr class="border-b border-border align-top"><td class="px-md py-2 font-mono text-mono-sm text-text">GET /order/list.do<div class="font-sans text-text-muted">loginCheck</div></td><td class="px-md py-2"><span class="font-mono text-mono-sm text-text-secondary">src/main/java/shop/OrderController.java:31</span></td><td class="px-md py-2 font-mono text-mono-sm">TB_ORDER, TB_CUSTOMER</td><td class="px-md py-2"><span class="inline-flex whitespace-nowrap rounded border border-success-border bg-success-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-success-text">read-only</span></td><td class="px-md py-2">Orders</td><td class="px-md py-2 text-right"><button type="button" title="/trace-legacy GET /order/list.do" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Explain</button></td></tr>
+          <tr class="border-b border-border align-top"><td class="px-md py-2 font-mono text-mono-sm text-text">POST /order/save.do<div class="font-sans text-text-muted">loginCheck</div></td><td class="px-md py-2"><span class="font-mono text-mono-sm text-text-secondary">src/main/java/shop/OrderController.java:58</span></td><td class="px-md py-2 font-mono text-mono-sm">TB_ORDER</td><td class="px-md py-2"><span class="inline-flex whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-warning-text">writes</span></td><td class="px-md py-2">Orders</td><td class="px-md py-2 text-right"><span class="inline-flex flex-col items-end gap-1"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">pending</span>Explain: running — open</button></span></td></tr>
+          <tr class="border-b border-border align-top"><td class="px-md py-2 font-mono text-mono-sm text-text">GET /common/codeList.do</td><td class="px-md py-2"><span class="font-mono text-mono-sm text-text-secondary">src/main/java/shop/CommonController.java:19</span></td><td class="px-md py-2 font-mono text-mono-sm">TB_CODE</td><td class="px-md py-2"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">not proven read-only</span></td><td class="px-md py-2">Orders, Customers, Reports</td><td class="px-md py-2 text-right"><span class="inline-flex flex-col items-end gap-1"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Explain</button><a href="/runs/run-0007" class="text-body-sm text-text-muted hover:underline">Done Dec 10, 02:30 PM · open</a></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <details class="mt-lg max-w-3xl text-body-sm text-text-secondary">
+    <summary class="cursor-pointer font-semibold text-text">What static analysis can't see (2)</summary>
+    <ul class="mt-xs list-disc space-y-1 pl-6"><li>URLs built at runtime from strings are listed as unresolved.</li><li>Stored procedures are named, not read.</li></ul>
+    <p class="mt-sm">Read by: spring-mvc · mybatis · jsp</p>
+  </details>
+</div>
+
+<!-- ===== Scan fallback — page.tsx:61-79, src/components/pages/RoutesExplorer.tsx:12-77 ===== -->
+<div data-state="scan" class="p-margin">
+  <p class="text-label-sm uppercase text-text-muted">Understand</p>
+  <h1 class="mt-xs text-headline-xl text-text">Routes &amp; call chains</h1>
+  <p class="mt-xs max-w-3xl text-body-md text-text-secondary">Static analysis of <code class="font-mono text-mono-sm">../legacy/sample-shop</code> (scanned 01/12/2026, 09:00:00, commit 1a2b3c4). Each hop links to file:line evidence. Use <strong>Explain</strong> to have the legacy analyst read the code behind a route.</p>
+  <ul class="mt-lg grid grid-cols-2 gap-md md:grid-cols-3 xl:grid-cols-6">
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Routes</div><div class="mt-xs text-display-lg tabular text-text">142</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Controllers</div><div class="mt-xs text-display-lg tabular text-text">18</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">SQL statements</div><div class="mt-xs text-display-lg tabular text-text">204</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Tables</div><div class="mt-xs text-display-lg tabular text-text">27</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Unused statements</div><div class="mt-xs text-display-lg tabular text-text">5</div></li>
+    <li class="rounded-lg border border-border bg-surface p-md"><div class="text-label-sm uppercase text-text-muted">Unresolved links</div><div class="mt-xs text-display-lg tabular text-text">3</div></li>
+  </ul>
+  <div class="mt-lg flex flex-wrap items-center gap-sm">
+    <label for="route-q" class="sr-only">Filter routes</label>
+    <div class="relative w-full max-w-md">
+      <span class="icon pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-text-muted" aria-hidden="true">search</span>
+      <input id="route-q" placeholder="Filter by path, class, statement or table (e.g. TB_ORDER)" class="h-control-standard w-full rounded border border-border-strong bg-surface pl-9 pr-sm text-body-sm focus:border-action focus:outline-none">
+    </div>
+    <span class="text-body-sm text-text-muted">142 of 142</span>
+  </div>
+  <div class="mt-sm overflow-x-auto relative rounded-lg border border-border bg-surface" role="region" aria-label="Routes and call chains" tabindex="0">
+    <table class="w-full min-w-[52rem] text-body-sm">
+      <thead><tr class="border-b border-border-strong bg-surface-muted text-left text-label-sm uppercase text-text-muted"><th scope="col" class="px-md py-2">Route</th><th scope="col" class="px-md py-2">Handler</th><th scope="col" class="px-md py-2">Response</th><th scope="col" class="px-md py-2">Tables</th><th scope="col" class="px-md py-2">Job</th><th scope="col" class="px-md py-2"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>
+        <tr class="border-b border-border align-top hover:bg-surface-muted">
+          <td class="px-md py-2"><button type="button" aria-expanded="true" class="flex items-center gap-xs text-left"><span class="icon text-[16px]" aria-hidden="true">expand_less</span><span class="inline-flex whitespace-nowrap rounded border border-action-tint bg-action-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-action-hover">GET</span><span class="font-mono text-mono-data text-text">/order/list.do</span></button></td>
+          <td class="px-md py-2"><div class="text-text">OrderController.list</div><div class="font-mono text-mono-sm text-text-muted">src/main/java/shop/OrderController.java:31</div></td>
+          <td class="px-md py-2 text-text-secondary">order/list</td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">TB_ORDER</span></div></td>
+          <td class="px-md py-2"><span class="inline-flex whitespace-nowrap rounded border border-brand-tint bg-brand-tint px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-on-brand-tint">JOB-001</span> <span class="ml-xs inline-flex whitespace-nowrap rounded border border-danger-border bg-danger-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-danger-text">1 risk</span></td>
+          <td class="px-md py-2 text-right"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Explain</button></td>
+        </tr>
+        <tr class="border-b border-border bg-surface-muted"><td colspan="6" class="px-md py-sm">
+          <ol class="space-y-1">
+            <li class="font-mono text-mono-sm text-text"><span class="text-text-muted">controller</span> OrderController.list <span class="text-text-muted">— src/main/java/shop/OrderController.java:31</span></li>
+            <li class="font-mono text-mono-sm text-text" style="padding-left:12px"><span class="text-text-muted">service</span> OrderService.find <span class="text-text-muted">— src/main/java/shop/OrderService.java:22</span></li>
+            <li class="font-mono text-mono-sm text-text" style="padding-left:24px"><span class="text-text-muted">dao</span> order.selectList <span class="text-text-muted">— src/main/resources/sql/order.xml:8</span><span class="text-action"> → TB_ORDER</span></li>
+            <li class="font-mono text-mono-sm text-text"><span class="text-text-muted">view</span> WEB-INF/jsp/order/list.jsp</li>
+          </ol>
+        </td></tr>
+        <tr class="border-b border-border align-top hover:bg-surface-muted">
+          <td class="px-md py-2"><button type="button" aria-expanded="false" class="flex items-center gap-xs text-left"><span class="icon text-[16px]" aria-hidden="true">expand_more</span><span class="inline-flex whitespace-nowrap rounded border border-warning-border bg-warning-surface px-1.5 py-0.5 font-mono text-mono-sm font-semibold uppercase text-warning-text">POST</span><span class="font-mono text-mono-data text-text">/order/save.do</span></button></td>
+          <td class="px-md py-2"><div class="text-text">OrderController.save</div><div class="font-mono text-mono-sm text-text-muted">src/main/java/shop/OrderController.java:58</div></td>
+          <td class="px-md py-2 text-text-secondary">json</td>
+          <td class="px-md py-2"><div class="flex flex-wrap gap-xs"><span class="inline-flex whitespace-nowrap rounded border border-border-strong bg-surface-strong px-1.5 py-0.5 font-mono text-mono-sm font-semibold text-text-secondary">TB_ORDER</span></div></td>
+          <td class="px-md py-2"><span class="text-text-muted">—</span></td>
+          <td class="px-md py-2 text-right"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 whitespace-nowrap rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">smart_toy</span>Explain</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <details class="mt-lg max-w-3xl text-body-sm text-text-secondary">
+    <summary class="cursor-pointer font-semibold text-text">What static analysis can't see (1)</summary>
+    <ul class="mt-xs list-disc space-y-1 pl-6"><li>URLs built at runtime from strings are listed as unresolved.</li></ul>
+    <p class="mt-sm">Statements no route reaches: <span class="font-mono text-mono-sm">order.selectOld, order.deleteAll</span></p>
+  </details>
+</div>
+
+<!-- ===== Empty: no analysis — page.tsx:44-55 (renew mode; evolve mode shows "Map the codebase") ===== -->
+<div data-state="empty" class="p-margin">
+  <h1 class="text-headline-xl text-text">Routes &amp; call chains</h1>
+  <div class="mt-lg max-w-2xl rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">No analysis yet. Analyze the legacy source from the Menu groups page; routes, screens and tables appear here with file:line.</p>
+    <a href="/menu-groups" class="mt-md inline-flex h-control-compact items-center rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Menu groups</a>
+  </div>
+  <p class="mt-md max-w-2xl text-body-sm text-text-muted">Evolve mode variant (page.tsx:49): the card reads "<code class="font-mono">lrep analyze</code> maps this codebase…" with the button below.</p>
+  <div class="mt-sm max-w-2xl space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary"><code class="font-mono">lrep analyze</code> maps this codebase: server routes, screens, tables and the calls between them, each with file:line. The code analyst can then trace any feature from it.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-brand bg-brand px-3 text-body-sm font-semibold text-text-inverse hover:bg-brand-container"><span class="icon text-[16px]" aria-hidden="true">search</span>Map the codebase</button>
+  </div>
+</div>
+
+<!-- ===== Loading — src/app/(app)/loading.tsx:4-21 ===== -->
+<div data-state="loading" aria-busy="true" aria-label="Loading dashboard">
+  <h1 class="sr-only">Routes &amp; call chains (loading)</h1>
+  <div class="border-b border-border bg-surface px-lg py-lg"><div class="skeleton mb-sm h-3 w-48"></div><div class="flex gap-md"><div class="skeleton h-16 flex-1"></div><div class="skeleton h-16 flex-1"></div><div class="skeleton hidden h-16 w-64 md:block"></div></div></div>
+  <div class="grid grid-cols-1 gap-md px-lg py-md md:grid-cols-2 lg:grid-cols-4"><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div><div class="skeleton h-32 rounded-lg"></div></div>
+  <div class="px-lg py-md"><div class="skeleton h-[20rem] rounded-lg"></div></div>
+</div>
+
+<!-- ===== Error — src/app/(app)/error.tsx:5-14 ===== -->
+<div data-state="error" class="p-margin">
+  <h1 class="sr-only">Routes &amp; call chains</h1>
+  <div role="alert" class="flex max-w-2xl flex-col items-start gap-md rounded-lg border border-danger-border bg-danger-surface-soft p-lg">
+    <div class="flex items-center gap-sm text-headline-md text-danger-text"><span class="icon text-[20px]" aria-hidden="true">error</span> This page couldn’t load</div>
+    <p class="text-body-sm text-text-secondary">An unexpected error occurred.</p>
+    <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Try again</button>
+  </div>
+</div>
+
+<!-- ===== No workspace — src/components/common/NoWorkspace.tsx:5-14 ===== -->
+<div data-state="no-workspace" class="mx-auto max-w-2xl p-margin">
+  <h1 class="flex items-center gap-sm text-headline-xl text-text"><span class="icon text-[24px] text-brand" aria-hidden="true">folder_supervised</span> No workspace is open</h1>
+  <div class="mt-lg space-y-md rounded-lg border border-border bg-surface p-lg">
+    <p class="text-body-md text-text-secondary">The dashboard only shows data computed from a workspace on this machine. Choose a legacy folder or an existing workspace on the Setup page.</p>
+    <a href="/setup" class="inline-flex h-control-standard items-center gap-2 rounded border border-brand bg-brand px-4 text-body-sm font-semibold text-text-inverse hover:bg-brand-container">Open Setup <span class="icon text-[16px]" aria-hidden="true">arrow_forward</span></a>
+  </div>
+</div>
+
+</main>
+<script src="../_shared/shell.js"></script>
+</body>
+</html>
