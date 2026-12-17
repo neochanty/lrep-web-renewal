@@ -104,6 +104,9 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md) — W3 contract ↔ legacy parity: 37 route files, 51 operations, 0 missing, 0 extra
 - [docs/design/sprint-1-tasks.md](docs/design/sprint-1-tasks.md) — sprint 1 task list (after G2)
 - [docs/features/lrep-web-renewal/design/screens/README.md](docs/features/lrep-web-renewal/design/screens/README.md) — index of the 21 MVP screen designs; 21/21 drafted (spec.md + mock.html each, shared mock base in `_shared/`), acceptance pending PM; Legacy coverage carries a CR-001 note (re-check against the newer `coverage/page.tsx` before acceptance); data-load gaps in questions-log Q-SCREEN-LOAD (items 1–30)
+- [docs/features/lrep-web-renewal/mapping/legacy-coverage.md](docs/features/lrep-web-renewal/mapping/legacy-coverage.md) — legacy coverage (REQ-F-COV-001): 0 uncovered across 65 MVP routes (86 operations), 21 screens, 37 pages, shell and non-route functions; CR-001 open; baseline hash recomputed 2026-12-17, identical
+- [docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md](docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md) — 07 standard check 2026-12-17: FAIL 0, WARN 12 (4 accepted; 8 from the pending AMB-006 migration, G1 hash drift and TEST-PLAN attribution)
+- [docs/features/lrep-web-renewal/reviews/gates/G2-draft.md](docs/features/lrep-web-renewal/reviews/gates/G2-draft.md) — G2 record, ready and NOT signed: SHA-256 of every G2 document, preconditions, empty PM + Architect signature table
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)
 - [README.md](README.md)
 - [ONBOARDING.md](ONBOARDING.md)
