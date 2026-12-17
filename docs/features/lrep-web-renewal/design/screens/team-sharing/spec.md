@@ -142,7 +142,7 @@ Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`
 
 - **Server-rendered data → SPA load calls**:
   - `teamView(p.ws)` → `GET /api/team` (`starting.json#teamGet`, same `TeamView` shape that `POST /api/team` returns).
-  - `spend(p.ws)` → **GAP: no contract operation** returns the spend summary (`team/page.tsx:22`; shape `SpendCard.tsx:4`). `GET /api/runs/by-group` returns per-group spend only, not per piece/step/model/Epic/person. See Q-SCREEN-TEAM-1.
+  - `spend(p.ws)` → `viewsSpend` (`GET /api/views/spend`, renewal-only, AMB-010) returns the spend summary (`team/page.tsx:22`; shape `SpendCard.tsx:4`), with every row list whole so the card can show the first 8 and "+N more". `GET /api/runs/by-group` returns per-group spend only, not per piece/step/model/Epic/person. See Q-SCREEN-TEAM-1.
 - No `router.refresh()` here: every POST returns the full `TeamView` and replaces the state (`TeamBoard.tsx:29`). The SpendCard does not refresh after a POST in the legacy; keep that.
 - `NoWorkspace` → the SPA shows the same card when `GET /api/team` answers 409 (no workspace).
 - Dates use the browser locale (`toLocaleString`, `TeamBoard.tsx:109,240,254`); keep that.
@@ -157,5 +157,5 @@ Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`
 
 ## 9. Gaps and open questions
 
-- **Q-SCREEN-TEAM-1 (new, proposed)** — the Team page server-renders `spend(p.ws)` (`team/page.tsx:22`; `@lrep/lib/spend.mjs`), the agent spend per piece, step, model, Epic and person, and no contract operation returns it (`teamGet`'s `TeamView` has no spend; `runsByGroup` is per menu group only). The SPA needs a source: (A) add `spend` to `GET /api/team` (a deliberate addition, listed in parity), or (B) a new read-only `GET` (e.g. under starting or agents-runs). Also note `usd` totals are JS doubles summed from Claude-reported costs (same class as Q-W3-COSTSUM).
+- **Q-SCREEN-TEAM-1 (new, proposed)** — the Team page server-renders `spend(p.ws)` (`team/page.tsx:22`; `@lrep/lib/spend.mjs`), the agent spend per piece, step, model, Epic and person, and no contract operation returns it (`teamGet`'s `TeamView` has no spend; `runsByGroup` is per menu group only). The SPA needs a source: (A) add `spend` to `GET /api/team` (a deliberate addition, listed in parity), or (B) a new read-only `GET` (e.g. under starting or agents-runs). Also note `usd` totals are JS doubles summed from Claude-reported costs (same class as Q-W3-COSTSUM). — **Answered (AMB-010, 2026-12-17)**: `viewsSpend` (`GET /api/views/spend`) in `design/contracts/renewal-views.json`. Its `x-target.notes` asks for BigDecimal sums rounded to cents.
 - The `share`, `pull` and `fetch` actions run git; their step texts come from the server and are shown as-is.

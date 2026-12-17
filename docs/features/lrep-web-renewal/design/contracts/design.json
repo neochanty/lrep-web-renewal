@@ -71,7 +71,10 @@
           "cache": "force-dynamic → no server-side cache",
           "notes": "GET writes files (design docs refresh) exactly as the legacy; the service call order ensureHarnessCandidates → writeDesignDocs → read is kept."
         },
-        "x-screen": ["none in baseline (server-rendered: src/app/(app)/design/page.tsx:19 designView(p.ws) → DesignWorkbench initial)"],
+        "x-screen": [
+          "none in baseline (server-rendered: src/app/(app)/design/page.tsx:19 designView(p.ws) → DesignWorkbench initial)",
+          "Stack & plans first view in the renewal (src/app/(app)/design/page.tsx:19; Q-SCREEN-STACK-PLANS-1)"
+        ],
         "responses": {
           "200": { "description": "design.ts:30-41", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DesignView" } } } },
           "403": { "$ref": "#/components/responses/Forbidden" },
@@ -326,7 +329,8 @@
           "src/app/(app)/screens/page.tsx:79 → DesignGroupButton.tsx:20 (design-group, clear-queue)",
           "src/app/(app)/screens/page.tsx:56 → ModernStyleButton.tsx:19 (use-modern-style)",
           "src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:96 (screen-level actions, path added)",
-          "pump: none in baseline (the Screens page calls resumeScreenQueue on the server: src/app/(app)/screens/page.tsx:30)"
+          "pump on page open: none in baseline (the Screens page calls resumeScreenQueue on the server: src/app/(app)/screens/page.tsx:30)",
+          "src/app/(app)/screens/page.tsx:50 → BulkScreenActions.tsx:36 (pump, \"Start now\"; Q-SCREEN-SCREEN-DESIGNS-4)"
         ],
         "x-open-question": ["Q-BASELINE-FILTER (existing): compare/signin need playwright-core and a Chromium on the machine; their failure texts (screencompare.mjs:500,524) are part of the contract, the browser behaviour is not reproducible in a contract test.", "CR-002 (D4, AMB-012): ask, design-group, redraw-all and pump start agent runs (screen-queue.ts:31), and each calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ScreensAction" } } } },

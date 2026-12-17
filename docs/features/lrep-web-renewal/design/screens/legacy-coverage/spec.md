@@ -87,7 +87,7 @@ None of this is rendered by `/coverage` in the baseline. It is listed so the CR-
 |---|---|---|---|
 | — | — | the page makes **no** browser API call | — |
 
-- There is **no** `/api/coverage` route in the baseline (77 route files; legacy-analysis §8, `legacy-analysis.md` REQ-F-COV-001 row) and **no contract operation** returns `coverage(ws, group)`. Nothing is invented here.
+- There is **no** `/api/coverage` route in the baseline (77 route files; legacy-analysis §8, `legacy-analysis.md` REQ-F-COV-001 row). `coverage(ws, group)` is returned by `viewsCoverage` (`GET /api/views/coverage`, optional `?group=`, renewal-only, AMB-010), shaped exactly as `lrep/lib/coverage.mjs:83-149`. The baseline placeholder does not call it; it is there for the Epic banner and for this screen once the CR-001 re-check is done (§7.7).
 - The label and icon come from the dashboard nav, which the shell needs anyway (**Q-SCREEN-STATUS-REPORT-1**). No new operation is needed for the placeholder itself.
 - Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`, HealthList POSTs (legacy-analysis §8 conventions).
 
@@ -99,7 +99,7 @@ None of this is rendered by `/coverage` in the baseline. It is listed so the CR-
 4. **force-dynamic** → no caching of the nav/dashboard read (`Cache-Control: no-store`).
 5. **`(app)/loading.tsx` / `error.tsx`** → route-level Suspense fallback and error boundary with the same text and **Try again**.
 6. **`?group=`** → accepted and ignored, as in the baseline. Links from the Epic banner, GroupWorkTable and gate to-dos keep their exact URLs.
-7. **After the CR-001 re-check**: if the newer `coverage/page.tsx` renders the coverage matrix, this spec is redrawn from it, and a read operation for `coverage(ws, group)` is needed (Q-SCREEN-LEGACY-COVERAGE-1; shared with Q-SCREEN-EPICS-JOBS-2). Until then the renewal ships exactly the placeholder the baseline shows.
+7. **After the CR-001 re-check**: if the newer `coverage/page.tsx` renders the coverage matrix, this spec is redrawn from it, and its data comes from `viewsCoverage` (`GET /api/views/coverage[?group=]`, renewal-only, AMB-010; Q-SCREEN-LEGACY-COVERAGE-1; shared with Q-SCREEN-EPICS-JOBS-2). The operation carries a CR-001 `x-open-question`: the re-check confirms that the newer page reads this shape. Until then the renewal ships exactly the placeholder the baseline shows.
 
 ## 8. Accessibility and responsive
 
@@ -112,5 +112,5 @@ None of this is rendered by `/coverage` in the baseline. It is listed so the CR-
 ## 9. Gaps and open questions
 
 - **CR-001 item 3 (existing)** — the screen is designed from the `[slug]` placeholder. Re-check against the newer `src/app/(app)/coverage/page.tsx` in the PM's local lrep-web before acceptance. See also **Q-BASELINE-FILTER** (the copy dropped every folder named `coverage`, so item 3 is probably a copy loss).
-- **Q-SCREEN-LEGACY-COVERAGE-1 (new)** — *no route and no contract operation returns the legacy coverage matrix.* `coverage(ws, only)` (`lrep/lib/coverage.mjs:83-149`) is computed server-side only (Epic banner, gate preconditions, Standard check, CLI). The baseline page does not use it, so the placeholder needs nothing; but REQ-F-COV-001 and the newer `coverage/page.tsx` (CR-001) will need a read operation. Same root as **Q-SCREEN-EPICS-JOBS-2**: one read operation (e.g. per group, or all groups in scope) could serve both. Options as in Q-SCREEN-LOAD (A renewal-only GET / B / C). Decide after the CR-001 re-check.
+- **Q-SCREEN-LEGACY-COVERAGE-1 (new)** — *no route and no contract operation returns the legacy coverage matrix.* `coverage(ws, only)` (`lrep/lib/coverage.mjs:83-149`) is computed server-side only (Epic banner, gate preconditions, Standard check, CLI). The baseline page does not use it, so the placeholder needs nothing; but REQ-F-COV-001 and the newer `coverage/page.tsx` (CR-001) will need a read operation. Same root as **Q-SCREEN-EPICS-JOBS-2**: one read operation (e.g. per group, or all groups in scope) could serve both. Options as in Q-SCREEN-LOAD (A renewal-only GET / B / C). Decide after the CR-001 re-check. — **Answered (AMB-010, 2026-12-17)**: `viewsCoverage` (`GET /api/views/coverage`) in `design/contracts/renewal-views.json`. The CR-001 re-check of the newer `coverage/page.tsx` still applies before acceptance.
 - **REQ-F-COV-001 vs baseline**: the requirement describes a per-function view that this baseline does not show (`legacy-analysis.md` §REQ table, "Explained by CR-001 item 3"). Not a new question; recorded for the PM's acceptance.

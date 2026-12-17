@@ -238,7 +238,10 @@
           "contentType": "application/json",
           "cache": "force-dynamic → no cache (the caller also fetches with cache: 'no-store')"
         },
-        "x-screen": ["src/app/(app)/layout.tsx:25 → TopBar.tsx:48 → ActivityIndicator.tsx:31 (polled every 5 s, :33)"],
+        "x-screen": [
+          "src/app/(app)/layout.tsx:25 → TopBar.tsx:48 → ActivityIndicator.tsx:31 (polled every 5 s, :33)",
+          "src/app/(app)/contracts/page.tsx:29,46 (AutoRefresh + LiveChips; server-side liveIndex/liveWork in the legacy, the same live items as activity/route.ts:13; Q-SCREEN-API-CONTRACTS-3)"
+        ],
         "responses": {
           "200": { "description": "activity/route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Activity" } } } },
           "403": { "$ref": "#/components/responses/Forbidden" },

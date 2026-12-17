@@ -132,6 +132,7 @@ H2 "Confirmed findings (security auditor)" + explanation (`page.tsx:71-74`).
 | POST /api/runs (command gate, only code-rules) | `agents-runs.json#runsStart` | `RunCommandButton.tsx:16` (page.tsx:80) | yes (`security-compliance-audit/page.tsx:80`) |
 | POST /api/runs (agent) | `agents-runs.json#runsStart` | `AgentStepButton.tsx:50` (Verify page.tsx:35; Audit SecurityLeads.tsx:38) | yes |
 | GET /api/runs?latest=1 | `agents-runs.json#runsList` | `AgentStepButton.tsx:16` | yes (`security-compliance-audit/page.tsx:35`; SecurityLeads under "and others") |
+| GET /api/views/risks (rebuild first view; renewal-only, no legacy route, AMB-010) | `renewal-views.json#viewsRisks` | page load | yes |
 
 Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthList POSTs) come from the `(app)` layout and are not repeated here.
 
@@ -142,7 +143,7 @@ Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthLis
    - Data protection: `GET /api/protect` (`understand.json#protectGet`) returns the `protectView` shape.
    - Shared leads: `GET /api/security/leads?group=_shared` (`understand.json#securityLeadsGet`).
    - Agents on/off for the Audit button: `GET /api/runs?latest=1` already returns `agentsEnabled` (AgentStepButton reads it, `AgentStepButton.tsx:16`); `GET /api/settings` also carries it.
-   - **GAP: no contract operation** for the rest: the legacy pattern findings (`legacyRisks`: findings, filesRead, scoped, at, unguarded screens, writing routes without guard, note), the code-rules step of the latest/full gate, the npm audit counts, and "groups confirmed" (which gates the shared-leads section). → Q-SCREEN-RISKS-SECURITY-1.
+   - `viewsRisks` (`GET /api/views/risks`, renewal-only, AMB-010) for the rest: the legacy pattern findings (`legacyRisks`: findings, filesRead, scoped, at, unguarded screens, writing routes without guard, note; or the older scan risks), the code-rules step of the latest/full gate, the npm audit counts, and "groups confirmed" (which gates the shared-leads section), plus the evolve flag and legacy folder name for the heading and empty texts. → Q-SCREEN-RISKS-SECURITY-1.
 2. **Response replaces state**: DataProtection and FindingsBoard replace their whole view with the POST response (`DataProtection.tsx:30`, `FindingsBoard.tsx:21`); keep that, no extra reload.
 3. **`router.push('/runs/{id}')`** → React Router navigation.
 4. **`force-dynamic`** → `no-store` on every load call.
@@ -160,5 +161,5 @@ Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthLis
 
 ## 9. Gaps and open questions
 
-- **Q-SCREEN-RISKS-SECURITY-1** (new) — *no load operation for legacy pattern findings and the code-rules result.* The page renders `legacyRisks(p.ws)` (or the older scan risks), the code-rules step of the latest / last full gate, the npm audit counts and whether the groups are confirmed (`page.tsx:47-52,59`). None of the contract operations returns these; `GET /api/files?path=.lrep/gates/latest.json` downloads the latest gate file but not the last full gate nor the legacy risks. Options: (A) add an MVP read operation (e.g. `GET /api/security/overview`) as a deliberate addition listed in parity; (B) render the page as a Spring server view. Same family as Q-SCREEN-MENU-GROUPS-SCOPE-1 and Q-SCREEN-ROUTES-CALL-CHAINS-1.
+- **Q-SCREEN-RISKS-SECURITY-1** (new) — *no load operation for legacy pattern findings and the code-rules result.* The page renders `legacyRisks(p.ws)` (or the older scan risks), the code-rules step of the latest / last full gate, the npm audit counts and whether the groups are confirmed (`page.tsx:47-52,59`). None of the contract operations returns these; `GET /api/files?path=.lrep/gates/latest.json` downloads the latest gate file but not the last full gate nor the legacy risks. Options: (A) add an MVP read operation (e.g. `GET /api/security/overview`) as a deliberate addition listed in parity; (B) render the page as a Spring server view. Same family as Q-SCREEN-MENU-GROUPS-SCOPE-1 and Q-SCREEN-ROUTES-CALL-CHAINS-1. — **Answered (AMB-010, 2026-12-17)**: `viewsRisks` (`GET /api/views/risks`) in `design/contracts/renewal-views.json`.
 - **Q-SCREEN-MENU-GROUPS-SCOPE-3** (shared, minor) — `runsList` x-screen names `security-compliance-audit/page.tsx:35` but not `SecurityLeads.tsx:38`; the operation matches.

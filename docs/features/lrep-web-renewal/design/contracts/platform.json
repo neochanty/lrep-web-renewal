@@ -157,7 +157,10 @@
           "contentType": "application/json",
           "cache": "force-dynamic → no server-side response cache (the settings file read keeps the legacy mtime-keyed cache, settings.ts:31,37)"
         },
-        "x-screen": ["none in baseline (server-rendered: src/app/(app)/settings/page.tsx:22 readSettings(); src/app/(app)/start-here/page.tsx:96)"],
+        "x-screen": [
+          "none in baseline (server-rendered: src/app/(app)/settings/page.tsx:22 readSettings(); src/app/(app)/start-here/page.tsx:96)",
+          "none in baseline (server-rendered: src/app/setup/page.tsx:13 readSettings() → SetupWizard recent and default name; Q-SCREEN-FIRST-RUN-SETUP-3)"
+        ],
         "responses": {
           "200": { "description": "settings/route.ts:11", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SettingsView" } } } },
           "403": { "$ref": "#/components/responses/Forbidden" }
