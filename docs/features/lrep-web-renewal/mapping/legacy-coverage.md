@@ -19,7 +19,7 @@
 | **Total** | | | | **0 uncovered** |
 
 **Open change requests**: **CR-001** (§7) — the PM's local legacy is newer by 3 known files; the Legacy coverage screen is accepted only after the re-check. **CR-002** (§7, AMB-012, 2026-12-17) — the baseline copy lost `lrep/bin/` (D4) and `src/components/build/` (D5); every dependent operation and screen element carries `x-open-question` "CR-002"; re-checked with CR-001 as the HARD CONDITION before sprint 1.
-**Not uncovered, but must be answered before G2 is signed**: Q-SCREEN-LOAD (30 first-view loads with no contract read operation; the data is specified in the screen specs, the API to serve it is not chosen) — §8.
+**First-view loads (Q-SCREEN-LOAD)**: **0 GAP**. Answered by AMB-010 and done on 2026-12-17: 23 renewal-only `GET` operations in [`renewal-views.json`](../design/contracts/renewal-views.json) serve the 29 items other than 17. Item 17 needs none because AMB-011 hides the Pieces panel. The operations are listed separately in [parity summary §5](contract-legacy-parity-summary.md) and are not counted in the 86 (§3.1, §8).
 
 "Specified" means the function has a named place in a design document that a developer builds from: a contract operation (with `x-source`, `x-target`, `x-screen`), a screen spec item with its baseline `file:line`, or an ADR / DEV-PLAN row. An open question attached to a specified function (x-open-question) does not make it uncovered: the legacy behaviour is fixed in the contract until the question is answered (contract rule "follow the legacy exactly").
 
@@ -126,31 +126,33 @@ Checks behind the table:
 
 ### 3.1 The 21 screens
 
-Each screen has `spec.md` + `mock.html` in [`design/screens/<slug>/`](../design/screens/README.md). "Ops" = distinct contract `operationId`s named in the spec. "First-view gaps" = Q-SCREEN-LOAD items: the data is specified in the spec (with its baseline `file:line`), but no contract operation returns it yet (§8).
+Each screen has `spec.md` + `mock.html` in [`design/screens/<slug>/`](../design/screens/README.md). "Ops" = distinct contract `operationId`s named in the spec. "Ops" counts the legacy-contract operations only (the earlier count, unchanged). "First-view loads" = the Q-SCREEN-LOAD items and the renewal-only view operation that serves each one ([`renewal-views.json`](../design/contracts/renewal-views.json), AMB-010). **0 GAP** remain.
 
-| # | Screen | Slug | Baseline page file(s) (`src/app/…`) | Ops | First-view gaps (Q-SCREEN-LOAD item) | Acceptance | Coverage |
+| # | Screen | Slug | Baseline page file(s) (`src/app/…`) | Ops | First-view loads (Q-SCREEN-LOAD item → view operation) | Acceptance | Coverage |
 |---|---|---|---|---|---|---|---|
-| 1 | Workflow | `workflow` | `(app)/start-here/page.tsx`; `(app)/page.tsx` (redirect) | 10 | 1 | pending PM | specified |
-| 2 | Status report | `status-report` | `(app)/status/page.tsx` | 3 | 2, 3 | pending PM | specified |
-| 3 | My work | `my-work` | `(app)/my-work/page.tsx` | 6 | 4, 5 | pending PM | specified |
-| 4 | Setup & settings | `setup-settings` | `(app)/settings/page.tsx` | 10 | 6 | pending PM | specified |
-| 5 | Team & sharing | `team-sharing` | `(app)/team/page.tsx` | 3 | 7 | pending PM | specified |
-| 6 | Menu groups & scope | `menu-groups-scope` | `(app)/menu-groups/page.tsx`, `menu-groups/[id]/page.tsx` | 9 | 8, 9 | pending PM | specified |
+| 1 | Workflow | `workflow` | `(app)/start-here/page.tsx`; `(app)/page.tsx` (redirect) | 10 | 1 → `viewsJourney` | pending PM | specified |
+| 2 | Status report | `status-report` | `(app)/status/page.tsx` | 3 | 2 → `viewsDashboard`; 3 → `viewsSchedule` | pending PM | specified |
+| 3 | My work | `my-work` | `(app)/my-work/page.tsx` | 6 | 4 → `viewsMyWork`; 5 → `viewsMe` | pending PM | specified |
+| 4 | Setup & settings | `setup-settings` | `(app)/settings/page.tsx` | 10 | 6 → `viewsSettings` | pending PM | specified |
+| 5 | Team & sharing | `team-sharing` | `(app)/team/page.tsx` | 3 | 7 → `viewsSpend` | pending PM | specified |
+| 6 | Menu groups & scope | `menu-groups-scope` | `(app)/menu-groups/page.tsx`, `menu-groups/[id]/page.tsx` | 9 | 8 → `viewsMenuGroups`; 9 → `viewsMenuGroupMeasure` | pending PM | specified |
 | 7 | 12 start questions | `start-questions` | `(app)/renewal-start/page.tsx` | 4 | — (NextStep widget: D5, CR-002, §7) | pending PM | specified |
-| 8 | Routes & call chains | `routes-call-chains` | `(app)/legacy-analysis-results/page.tsx` | 2 | 10 | pending PM | specified |
-| 9 | Risks & security | `risks-security` | `(app)/security-compliance-audit/page.tsx` | 8 | 11 | pending PM | specified |
-| 10 | Owner decisions | `owner-decisions` | `(app)/unknowns-and-decisions/page.tsx`, `[id]/page.tsx` | 9 | 12 | pending PM | specified |
-| 11 | Epics & jobs | `epics-jobs` | `(app)/business-jobs-explorer/page.tsx`, `[id]/page.tsx` | 18 | 13, 14, 15 | pending PM | specified |
-| 12 | Legacy coverage | `legacy-coverage` | `(app)/[slug]/page.tsx` (placeholder for `/coverage`) — **CR-001 item 3** | 0 | 16 | **pending PM, after the CR-001 re-check** | specified (from the baseline rendering; CR-001 open) |
-| 13 | Screen designs | `screen-designs` | `(app)/screens/page.tsx`, `screens/flow`, `screens/prototype`, `screens/style`, `screens/view` | 15 | 19, 20, 21 | pending PM | specified |
-| 14 | API contracts | `api-contracts` | `(app)/contracts/page.tsx`, `contracts/[group]/page.tsx` | 7 | 22, 23 | pending PM | specified |
+| 8 | Routes & call chains | `routes-call-chains` | `(app)/legacy-analysis-results/page.tsx` | 2 | 10 → `viewsLegacyAnalysis` | pending PM | specified |
+| 9 | Risks & security | `risks-security` | `(app)/security-compliance-audit/page.tsx` | 8 | 11 → `viewsRisks` | pending PM | specified |
+| 10 | Owner decisions | `owner-decisions` | `(app)/unknowns-and-decisions/page.tsx`, `[id]/page.tsx` | 9 | 12 → `viewsDecisions`, `viewsDecision` | pending PM | specified |
+| 11 | Epics & jobs | `epics-jobs` | `(app)/business-jobs-explorer/page.tsx`, `[id]/page.tsx` | 18 | 13 → `viewsJobs`; 14 → `viewsCoverage`; 15 → `viewsJob`; 25 → `viewsConsole` | pending PM | specified |
+| 12 | Legacy coverage | `legacy-coverage` | `(app)/[slug]/page.tsx` (placeholder for `/coverage`) — **CR-001 item 3** | 0 | 16 → `viewsCoverage` (CR-001 re-check) | **pending PM, after the CR-001 re-check** | specified (from the baseline rendering; CR-001 open) |
+| 13 | Screen designs | `screen-designs` | `(app)/screens/page.tsx`, `screens/flow`, `screens/prototype`, `screens/style`, `screens/view` | 15 | 19, 20, 21 → `viewsScreens` | pending PM | specified |
+| 14 | API contracts | `api-contracts` | `(app)/contracts/page.tsx`, `contracts/[group]/page.tsx` | 7 | 22 → `viewsContracts`; 23 → `viewsContractScope` | pending PM | specified |
 | 15 | Stack & plans | `stack-plans` | `(app)/design/page.tsx` | 5 | — | pending PM | specified |
-| 16 | Target architecture | `target-architecture` | `(app)/target-architecture-draft/page.tsx` | 4 | 18 | pending PM | specified |
-| 17 | Gates & signatures | `gates-signatures` | `(app)/gates/page.tsx` | 6 | 17 | pending PM | specified |
+| 16 | Target architecture | `target-architecture` | `(app)/target-architecture-draft/page.tsx` | 4 | 18 → `viewsArchitecture` | pending PM | specified |
+| 17 | Gates & signatures | `gates-signatures` | `(app)/gates/page.tsx` | 6 | 17 → none (Pieces panel hidden, AMB-011) | pending PM | specified |
 | 18 | Standard check | `standard-check` | `(app)/harness/page.tsx` | 3 | — | pending PM | specified |
-| 19 | Agent console | `agent-console` | `(app)/console/page.tsx` | 11 | 24, 25 | pending PM | specified |
-| 20 | Runs monitor | `runs-monitor` | `(app)/runs/page.tsx`, `runs/[id]/page.tsx` | 11 | 26, 27, 28 | pending PM | specified |
-| 21 | First-run Setup | `first-run-setup` | `setup/page.tsx` (outside the shell) | 8 | 29, 30 | pending PM | specified |
+| 19 | Agent console | `agent-console` | `(app)/console/page.tsx` | 11 | 24, 25 → `viewsConsole` | pending PM | specified |
+| 20 | Runs monitor | `runs-monitor` | `(app)/runs/page.tsx`, `runs/[id]/page.tsx` | 11 | 26, 27, 28 → `viewsRun` | pending PM | specified |
+| 21 | First-run Setup | `first-run-setup` | `setup/page.tsx` (outside the shell) | 8 | 29, 30 → `viewsSetup` | pending PM | specified |
+
+The `(app)` shell on every screen also loads `viewsDashboard` (nav, engine, top bar) and `viewsJourney` (current-step chip). See §4 rows 1, 2 and 8.
 
 ### 3.2 The 37 page files
 
@@ -242,11 +244,13 @@ Answered on 2026-12-17 (they had to be answered before G2 is signed):
 
 | Question | Answer |
 |---|---|
-| **Q-SCREEN-LOAD** (CQ3, items 1–30) | **AMB-010 (A)**: renewal-only read-only GETs under `/api/views/...` in `renewal-views.json`, listed separately in the parity summary; item 17 needs none (AMB-011) |
+| **Q-SCREEN-LOAD** (CQ3, items 1–30) | **AMB-010 (A)**: renewal-only read-only GETs under `/api/views/...` in `renewal-views.json`, listed separately in the parity summary; item 17 needs none (AMB-011). **Done 2026-12-17**: 23 operations cover the 29 items (§3.1); 0 GAP in the screen specs |
 | **Q-MVP-CALLS-LATER** (CQ3) | **AMB-011 (A)**: the controls are hidden in the MVP; `preview`, `pieces`, `pieces/accept` stay later; MVP stays at 65 route files |
 | **Q-BASELINE-FILTER** (CQ3) | **AMB-012 (B)**: the baseline is kept; **CR-002** is raised and stays open (§7) |
 
-Not blocking G2 (recorded on the operations as `x-open-question`; the legacy behaviour is kept until answered): Q-EPIC-MAP, Q-W2-500, Q-W2-WINPATH, Q-W3-NEXTSTEP, Q-W3-UPCOMING-CALLER, Q-W3-MANIFEST, Q-W3-CANCELTREE, Q-W3-CMDNAME, Q-W3-COSTSUM, Q-W3-REFDECODE, Q-W3-GROUPPROBE, Q-W3-BODYSIZE, Q-W3-DESIGNWRITES, Q-SCREEN-XSCREEN, Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD.
+Not blocking G2 (recorded on the operations as `x-open-question`; the legacy behaviour is kept until answered): Q-EPIC-MAP, Q-W2-500, Q-W2-WINPATH, Q-W3-NEXTSTEP, Q-W3-UPCOMING-CALLER, Q-W3-MANIFEST, Q-W3-CANCELTREE, Q-W3-CMDNAME, Q-W3-COSTSUM, Q-W3-REFDECODE, Q-W3-GROUPPROBE, Q-W3-BODYSIZE, Q-W3-DESIGNWRITES, Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD.
+
+**Closed 2026-12-17**: Q-SCREEN-XSCREEN. Its callers were added to the `x-screen` lists of `runsList`, `runsStart`, `runDiff`, `runRevert`, `designGet`, `screensAction`, `activityGet` and `settingsGet`. Only `x-screen` changed.
 
 ---
 

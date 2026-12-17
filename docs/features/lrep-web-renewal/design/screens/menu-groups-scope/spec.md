@@ -170,13 +170,20 @@ On mount it reads `GET /api/runs?latest=1` (shared 3 s cache). States: running �
 
 Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthList POSTs) come from the `(app)` layout and are not repeated here.
 
-The detail page `/menu-groups/{id}` makes no API call (server `readFileSync`).
+The detail page `/menu-groups/{id}` makes no API call in the legacy (server `readFileSync`).
+
+First-view load calls in the rebuild (renewal-only, no legacy route; AMB-010, `design/contracts/renewal-views.json`):
+
+| Method path | Contract file#operationId | Trigger | matches x-screen? |
+|---|---|---|---|
+| GET /api/views/menu-groups | `renewal-views.json#viewsMenuGroups` | page load of `/menu-groups`; again after `router.refresh()` and every 5 s while live work exists | yes |
+| GET /api/views/menu-groups/{id}/measure | `renewal-views.json#viewsMenuGroupMeasure` | page load of `/menu-groups/{id}` | yes |
 
 ## 7. Rebuild notes (React 19 + Vite SPA, Spring Boot API; what the user sees does not change)
 
-1. **Server-rendered page data → load call. GAP: no contract operation.** The page renders `loadMapAnalysis` (groups, inventory counts, profile frameworks, confirmed groups, scope), `scopePage` (ScopePicker rows and state), `groupStatus` + `liveWork` (Work by group). No contract operation returns any of these. `GET /api/scope` only returns the shared preview for a candidate scope; `GET /api/my-work`, `GET /api/health` do not carry them. → Q-SCREEN-MENU-GROUPS-SCOPE-1.
-2. **Measurement document → load call. GAP: no contract operation.** `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` on the server. `GET /api/files` does not allow that path (its allow-list has only `mapping/analysis/*.json`; `src/app/api/files/route.ts:7`). → Q-SCREEN-MENU-GROUPS-SCOPE-2.
-3. **`router.refresh()`** after a confirm or scope save (`GroupEditor.tsx:71,82`, `ScopePicker.tsx:51`) → re-run the page load call. **AutoRefresh** (`page.tsx:72`) → poll the same load call every 5 s while live work exists.
+1. **Server-rendered page data → load call: `viewsMenuGroups` (`GET /api/views/menu-groups`, renewal-only, AMB-010).** The page renders `loadMapAnalysis` (groups, inventory counts, profile frameworks, confirmed groups, scope), `scopePage` (ScopePicker rows and state), `groupStatus` + `liveWork` (Work by group); the view returns these as the page derives them. None of the 86 legacy operations returns them: `GET /api/scope` only returns the shared preview for a candidate scope; `GET /api/my-work`, `GET /api/health` do not carry them. → Q-SCREEN-MENU-GROUPS-SCOPE-1.
+2. **Measurement document → load call: `viewsMenuGroupMeasure` (`GET /api/views/menu-groups/{id}/measure`, renewal-only, AMB-010).** `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` on the server. `GET /api/files` does not allow that path (its allow-list has only `mapping/analysis/*.json`; `src/app/api/files/route.ts:7`). → Q-SCREEN-MENU-GROUPS-SCOPE-2.
+3. **`router.refresh()`** after a confirm or scope save (`GroupEditor.tsx:71,82`, `ScopePicker.tsx:51`) → re-run the page load call (`viewsMenuGroups`). **AutoRefresh** (`page.tsx:72`) → poll the same load call every 5 s while live work exists.
 4. **`router.push('/runs/{id}')`** → React Router navigation to the Runs detail route.
 5. **`force-dynamic`** → the load call sends `Cache-Control: no-store`; the SPA never caches it.
 6. **`notFound()`** on the detail page → the SPA shows the same "Page not found" view when the load call returns 404 or the id fails `^[a-z0-9-]{1,41}$` (check client-side too, same regex).
@@ -197,6 +204,6 @@ The detail page `/menu-groups/{id}` makes no API call (server `readFileSync`).
 ## 9. Gaps and open questions
 
 - **Q-MVP-CALLS-LATER** — **answered by AMB-011 (2026-12-17)**: `GET`/`POST /api/preview` from the Live screen tab (`ScreenPreview.tsx:58,68`). The tab is hidden in the MVP (see the note at the top); no contract; the route stays later.
-- **Q-SCREEN-MENU-GROUPS-SCOPE-1** (new) — *no load operation for the Menu groups page.* The page is server-rendered from `loadMapAnalysis`, `scopePage`, `groupStatus` and `liveWork` (`page.tsx:23,63,68`). None of the 86 contract operations returns this data, so the SPA has no way to load the groups, inventory counts, frameworks, scope rows or work-by-group table. Options: (A) add an MVP read operation (e.g. `GET /api/menu-groups`) — a new route not in the legacy, listed in parity as a deliberate addition; (B) render the page from Spring as a server view. Needs the Architect/PM.
-- **Q-SCREEN-MENU-GROUPS-SCOPE-2** (new) — *no load operation for the measurement document.* `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` (`[id]/page.tsx:18-23`); `GET /api/files` does not allow this path (`src/app/api/files/route.ts:7`). Same options as -1 (new read operation, or widen the files allow-list — a deliberate difference).
+- **Q-SCREEN-MENU-GROUPS-SCOPE-1** (new) — *no load operation for the Menu groups page.* The page is server-rendered from `loadMapAnalysis`, `scopePage`, `groupStatus` and `liveWork` (`page.tsx:23,63,68`). None of the 86 contract operations returns this data, so the SPA has no way to load the groups, inventory counts, frameworks, scope rows or work-by-group table. Options: (A) add an MVP read operation (e.g. `GET /api/menu-groups`) — a new route not in the legacy, listed in parity as a deliberate addition; (B) render the page from Spring as a server view. Needs the Architect/PM. — **Answered (AMB-010, 2026-12-17)**: `viewsMenuGroups` (`GET /api/views/menu-groups`) in `design/contracts/renewal-views.json`.
+- **Q-SCREEN-MENU-GROUPS-SCOPE-2** (new) — *no load operation for the measurement document.* `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` (`[id]/page.tsx:18-23`); `GET /api/files` does not allow this path (`src/app/api/files/route.ts:7`). Same options as -1 (new read operation, or widen the files allow-list — a deliberate difference). — **Answered (AMB-010, 2026-12-17)**: `viewsMenuGroupMeasure` (`GET /api/views/menu-groups/{id}/measure`) in `design/contracts/renewal-views.json`.
 - **Q-SCREEN-MENU-GROUPS-SCOPE-3** (new, minor) — `agents-runs.json#runsList` x-screen names AgentStepButton pages "and others" but not `ScreenPreview.tsx:81` (nor `InventoryExplorer`/`RoutesExplorer`/`SecurityLeads`). The operation matches; only the x-screen list is incomplete. Proposal: add these callers at the next contract revision.

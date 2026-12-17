@@ -213,6 +213,7 @@ Answered by PM Neo Chanthy on 2026-12-17. These are decisions, not gate approval
 - **Decision as given**: for each of the 30 items in Q-SCREEN-LOAD, add renewal-only, read-only `GET` operations. They have **no legacy route**. Their response shape is taken from the legacy view function the page uses (cite `file:line`). They live in a separate contract file, `design/contracts/renewal-views.json`, and every operation carries `x-renewal-only: true`, `x-source` (the legacy page or view function `file:line`), `x-target` (Spring `controller.method` in `com.kosign.lrep`) and `x-screen`. Items that load the same data are grouped into one operation (for example the dashboard and nav counts). Paths go under `/api/views/...` so they never collide with legacy paths. Item 5 (team e-mails) must not return e-mails the page does not show (ADR-002). The 86 legacy operations and their JSON stay byte-identical. The parity summary gets a separate section, "renewal-only (no legacy route)", that is not counted as a difference.
 - **Item 17** (Pieces panel data) needs no view endpoint: AMB-011 hides the panel.
 - **Effect**: closes **Q-SCREEN-LOAD**. The contract file itself is written by a separate task of this goal.
+- **Applied (2026-12-17)**: [`renewal-views.json`](../features/lrep-web-renewal/design/contracts/renewal-views.json) has 23 `GET` operations covering the 29 items other than 17 (map in its `info.x-items-map`). Every screen spec names its view operation, and no spec says "GAP" any more. Parity summary §5 lists the operations separately; legacy parity stays 65/65 route files and 86/86 operations, 0 differences.
 
 #### AMB-011 — MVP screens that call later routes (answers Q-MVP-CALLS-LATER) `[AMBIGUOUS→RESOLVED]` · `CQ3` · **FINAL (2026-12-17)**
 
@@ -473,7 +474,9 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Recommendation**: (A). It keeps all 86 legacy operations byte-identical and puts the additions in one visible list.
 - **Until answered**: the specs keep what the user sees exactly as in the legacy. They name the load call where one exists and mark the others "GAP: no contract operation". The contracts are unchanged. The design must have an answer before G2 is signed, because without it these screens cannot be built.
 
-#### Q-SCREEN-XSCREEN — `x-screen` lists miss a few nested callers `[OPEN — Architect, not blocking]`
+#### Q-SCREEN-XSCREEN — `x-screen` lists miss a few nested callers `[CLOSED 2026-12-17 — callers added]`
+
+- **Closed (Architect, task "Renewal-only read endpoints", 2026-12-17)**: every caller below was added to the `x-screen` lists of `runsList`, `runsStart`, `runDiff`, `runRevert` (agents-runs.json), `designGet`, `screensAction` (design.json), `activityGet` (overview.json) and `settingsGet` (platform.json). Only `x-screen` changed: no path, method, field, status or error text. The record below is kept as raised.
 
 - **Raised by**: Frontend Developer, task "Screen designs 1–11", 2026-12-16.
 - **Finding**: the operations are correct, but some callers found by the screen specs are not named in `x-screen`. `runDiff` and `runRevert` list only `runs/[id]`, but DecisionAdvisor's RunTranscript on the Owner decisions detail page also shows DiffView (Q-SCREEN-OWNER-DECISIONS-2). `runsList`/`runsStart` cover ScreenPreview, InventoryExplorer, RoutesExplorer and SecurityLeads only through "and others" (Q-SCREEN-MENU-GROUPS-SCOPE-3).

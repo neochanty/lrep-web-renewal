@@ -1,0 +1,2399 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LREP renewal API — renewal-only views (AMB-010)",
+    "version": "0.1.0-draft",
+    "summary": "Read-only GET operations that give the React screens the first-view data the legacy server components computed on the server. They have no legacy route.",
+    "description": "PM decision AMB-010 (answers Q-SCREEN-LOAD, 2026-12-17). The legacy pages are Next.js server components: the browser never asks an API for the first view, so the 86 legacy operations do not return that data. Each operation here returns, as JSON, the view model the legacy page computes (x-source = the page and the view function, file:line in the baseline). Every operation is GET, read-only and carries x-renewal-only: true. Paths are under /api/views/... so they never collide with a legacy path. Items that load the same data share one operation. Q-SCREEN-LOAD item 17 (Pieces panel) has no operation: AMB-011 hides the panel. The 86 legacy operations and their JSON are unchanged; the parity summary lists these operations in a separate section, 'renewal-only (no legacy route)', not counted as differences. Team identity follows ADR-002: only what the page shows. Status: draft for G2, not accepted by anyone.",
+    "x-baseline": {
+      "source": "Worklyn reference project lrep-web (main), last commit 5e92767 (2026-12-14 08:28 +0700)",
+      "sha256": "64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8",
+      "files": 665,
+      "changeRequest": "CR-001 (docs/security/EGRESS-20261216-01.md §5); CR-002 (AMB-012)",
+      "readUnder": "S1 exception AMB-009: file:line citations only, no flagged value copied"
+    },
+    "x-decision": "AMB-010 (docs/requirements/questions-log.md); item 17 resolved by AMB-011",
+    "x-renewal-only": true,
+    "x-items-map": {
+      "1": "viewsJourney", "2": "viewsDashboard", "3": "viewsSchedule", "4": "viewsMyWork", "5": "viewsMe", "6": "viewsSettings", "7": "viewsSpend",
+      "8": "viewsMenuGroups", "9": "viewsMenuGroupMeasure", "10": "viewsLegacyAnalysis", "11": "viewsRisks", "12": "viewsDecisions, viewsDecision",
+      "13": "viewsJobs", "14": "viewsCoverage", "15": "viewsJob", "16": "viewsCoverage", "17": "none (AMB-011: Pieces panel hidden in the MVP)",
+      "18": "viewsArchitecture", "19": "viewsScreens", "20": "viewsScreens", "21": "viewsScreens", "22": "viewsContracts", "23": "viewsContractScope",
+      "24": "viewsConsole", "25": "viewsConsole", "26": "viewsRun", "27": "viewsRun", "28": "viewsRun", "29": "viewsSetup", "30": "viewsSetup"
+    },
+    "x-parity": "docs/features/lrep-web-renewal/mapping/contract-legacy-parity-summary.md §5 (renewal-only, no legacy route)"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:{port}",
+      "description": "Loopback only (REQ-NF-SEC-001), same server as the eight legacy contracts.",
+      "variables": { "port": { "default": "3000" } }
+    }
+  ],
+  "x-guard": {
+    "x-source": [
+      "src/lib/server/guard.ts:5 (loopback set localhost, 127.0.0.1, ::1)",
+      "src/lib/server/guard.ts:12-26 (checkRequest)",
+      "src/lib/server/guard.ts:28-32 (requireWorkspace)",
+      "src/app/(app)/layout.tsx:16-17 (every (app) page: no dashboard, i.e. no open workspace → redirect to /setup)"
+    ],
+    "x-target": {
+      "filter": "com.kosign.lrep.web.LoopbackGuardFilter, the same filter as the legacy contracts (/api/**). These operations are all GET, so only the Host check applies: Host with :port and [ ] stripped must be localhost, 127.0.0.1 or ::1, else 403 {error:'LREP only accepts requests on localhost.'}. No Origin or Content-Type check, no view-generation bump (GET never writes).",
+      "interceptor": "com.kosign.lrep.web.WorkspaceInterceptor on handlers annotated @RequiresWorkspace: no open workspace → 409 {error:'No workspace is open. Open or create one on the Setup page (/setup).'}. Used for every view of a page under src/app/(app)/, because the (app) layout sends the user to /setup when there is no workspace (layout.tsx:16-17); the SPA does the same on a 409. Exceptions: viewsDashboard in demo mode (LREP_DEMO=1) and viewsSetup (src/app/setup/page.tsx works without a workspace).",
+      "readOnly": "No operation here writes a file, starts a run or changes in-process state. Where the legacy page had a side effect on load (screens/page.tsx:29-30, resumeScreenQueue), the side effect stays with its legacy POST operation and the view only reports state (see viewsScreens).",
+      "cache": "No HTTP cache: each view is computed per request, as the force-dynamic legacy pages are. In-process memos the legacy view functions already keep (dashboard, journey, legacy risks, Claude Code probe) are named on the operation."
+    }
+  },
+  "tags": [
+    { "name": "Renewal views", "description": "Renewal-only first-view reads (AMB-010). No legacy route." }
+  ],
+  "paths": {
+    "/api/views/dashboard": {
+      "get": {
+        "operationId": "viewsDashboard",
+        "tags": ["Renewal views"],
+        "summary": "Dashboard data for the app shell (nav, engine, top bar) and the Status report, with the values the page derives.",
+        "description": "Returns what tryGetDashboard() returns (DashboardData) plus the two values the Status report derives on the server: decisionQueue(d) and metricCards(d). The shell (every screen under (app)) uses nav, engine, project, activePhase, phases, facts, notificationsUnread and user; the Status report uses the rest. Left out: source.path (the workspace path; no screen shows it). user carries only name and role, as the top bar shows them (ADR-002). Demo mode (LREP_DEMO=1): the design mock with timestamps rebased and the scenario applied, source.kind = 'demo', and no workspace is needed; the shell then hides the step chip, the health chip and run notices (layout.tsx:18-20,30). Any error other than 'no workspace' is unhandled in the legacy (error.tsx) → 500.",
+        "x-renewal-only": true,
+        "x-items": [2],
+        "x-source": [
+          "src/app/(app)/layout.tsx:16-17 (tryGetDashboard; null → redirect /setup)",
+          "src/app/(app)/layout.tsx:18 (demoMode → no workspace for the shell)",
+          "src/app/(app)/layout.tsx:24-25 (Sidebar nav/engine, TopBar data)",
+          "src/components/shell/TopBar.tsx:16 (fields the top bar reads)",
+          "src/app/(app)/status/page.tsx:23-28 (parseScenario, tryGetDashboard, decisionQueue, peopleById)",
+          "src/app/(app)/status/page.tsx:47 (metricCards)",
+          "src/lib/data/get-dashboard.ts:8-9 (Scenario, SCENARIOS)",
+          "src/lib/data/get-dashboard.ts:19-24 (getDashboard: demo mock or loadWorkspaceDashboard)",
+          "src/lib/data/get-dashboard.ts:27-29 (tryGetDashboard)",
+          "src/lib/data/get-dashboard.ts:31-34 (parseScenario: demo mode only)",
+          "src/lib/data/get-dashboard.ts:36-50 (applyScenario)",
+          "src/lib/server/config.ts:29 (demoMode)",
+          "src/lib/server/workspace-adapter.ts:33 (loadWorkspaceDashboard, remembered)",
+          "src/lib/server/workspace-adapter.ts:207-262 (DashboardData built from the workspace)",
+          "src/lib/types.ts:204-233 (DashboardData)",
+          "src/lib/derive.ts:69-80 (MetricCardVM)",
+          "src/lib/derive.ts:82-137 (metricCards)",
+          "src/lib/derive.ts:142-145 (decisionQueue)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#dashboard",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409), except in demo mode (LREP_DEMO=1), where the mock is served without a workspace (get-dashboard.ts:20).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy layout and page are force-dynamic), no HTTP cache; the workspace dashboard keeps the legacy in-process view memo remembered('dashboard:<ws>') (workspace-adapter.ts:33; memo.ts:32-45) in com.kosign.lrep.service.platform.WorkspaceViews",
+          "service": "com.kosign.lrep.service.overview.DashboardService#tryGetDashboard (ports get-dashboard.ts tryGetDashboard/applyScenario and workspace-adapter.ts dashboardNow); com.kosign.lrep.service.overview.DashboardDerive#metricCards and #decisionQueue (port derive.ts)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/status-report/spec.md (whole page: §3 data loading, §7 load calls)",
+          "docs/features/lrep-web-renewal/design/screens/first-run-setup/spec.md (§7.2: the shell's redirect to /setup when this call answers 409)",
+          "docs/features/lrep-web-renewal/design/screens/workflow/spec.md (§2: Sidebar menu and adornments come from nav)"
+        ],
+        "x-open-question": [
+          "legacy-analysis OI-20 (demo mode): the scenario parameter is kept because the legacy Status report URL takes it (/status?scenario=gate-open) and it is ignored outside demo mode (get-dashboard.ts:32). If the PM drops demo mode from the renewal, drop the parameter and the demo branch together. scenario=section-error changes nothing in the data; the page passes it to TestTelemetry as simulateError (status/page.tsx:55), so the SPA handles it on the client."
+        ],
+        "parameters": [
+          {
+            "name": "scenario",
+            "in": "query",
+            "required": false,
+            "description": "QA scenario, demo mode only (parseScenario, get-dashboard.ts:31-34). Outside demo mode, or when the value is not one of the list, it is treated as 'default'. Never a 400. The shell calls without it; the Status report passes its own ?scenario= on.",
+            "schema": { "type": "string", "enum": ["default", "gate-open", "stale", "section-error"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "DashboardData plus decisionQueue and metricCards (workspace-adapter.ts:207-262; derive.ts:82-145).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewDashboard" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Any error other than 'no workspace' while building the dashboard; the legacy shows (app)/error.tsx." }
+        }
+      }
+    },
+    "/api/views/journey": {
+      "get": {
+        "operationId": "viewsJourney",
+        "tags": ["Renewal views"],
+        "summary": "The Workflow: three phases with every step, the current step for the top bar chip, and the name the page pre-fills.",
+        "description": "phases = journey(ws); currentStep = currentStep(phases), the top bar's step chip on every screen. The page also derives current (the phase it opens), next (the step on the 'your next step' card) and done/total (the 'N of M steps done' line); these are returned so the SPA does not re-implement the rule. name = the name the page pre-fills in the profile form: LREP_USER, else settings.userName, else git user.name, else 'unknown' (start-here/page.tsx:97). The e-mail the form pre-fills is not repeated here: it is settings.userEmail from settingsGet (ADR-002). Step detail strings are returned as the page shows them (the profile step shows name and e-mail, the git-identity step shows the commit identity, journey.ts:58,84). Live work comes from activityGet. A thrown journey is unhandled on the Workflow page (error.tsx) → 500; the shell treats any error here as 'no step chip' (layout.tsx:20).",
+        "x-renewal-only": true,
+        "x-items": [1],
+        "x-source": [
+          "src/app/(app)/start-here/page.tsx:86-88 (pageState, journey)",
+          "src/app/(app)/start-here/page.tsx:91-95 (current phase, next step, setupLeft)",
+          "src/app/(app)/start-here/page.tsx:96-98 (name fallback, done/total)",
+          "src/app/(app)/start-here/page.tsx:144,157 (name and e-mail passed to StartAction)",
+          "src/app/(app)/layout.tsx:20 (currentStep(journey(ws)) in try/catch → chip)",
+          "src/lib/server/journey.ts:29-42 (JourneyStep)",
+          "src/lib/server/journey.ts:43 (JourneyPhase)",
+          "src/lib/server/journey.ts:124 (journey, remembered)",
+          "src/lib/server/journey.ts:126-150 (journeyNow)",
+          "src/lib/server/journey.ts:152 (CurrentStep)",
+          "src/lib/server/journey.ts:158-165 (currentStep)",
+          "src/lib/server/who.ts:4-6,9-11 (gitUserName, whoAmI)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#journey",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic), no HTTP cache; journey keeps the legacy in-process view memo remembered('journey:<ws>') (journey.ts:124; memo.ts:32-45) in com.kosign.lrep.service.platform.WorkspaceViews",
+          "service": "com.kosign.lrep.service.overview.JourneyService#journey and #currentStep (port journey.ts); com.kosign.lrep.service.Who#whoAmI for name"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/workflow/spec.md (phase cards, totals, setup-left warning, next-step card, phase sections, StartAction pre-fill name)",
+          "docs/features/lrep-web-renewal/design/screens/workflow/spec.md (§2: the top bar current-step chip on every screen)"
+        ],
+        "x-open-question": [
+          "CR-002 (AMB-012): the Starting step 'tool' uses toolStatus (journey.ts:90), which compares the workspace's .lrep/tool copy with the app's lrep/bin/lrep.mjs; lrep/bin is not in the baseline, so that step's 'outdated' detail cannot be checked against a real CLI entry. Re-check on the reference refresh."
+        ],
+        "responses": {
+          "200": { "description": "journey.ts:146-148,158-165; start-here/page.tsx:91-98.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewJourney" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "journey(ws) threw; the Workflow page shows (app)/error.tsx, the shell hides the step chip." }
+        }
+      }
+    },
+    "/api/views/schedule": {
+      "get": {
+        "operationId": "viewsSchedule",
+        "tags": ["Renewal views"],
+        "summary": "The schedule strip of the Status report: expected G3 date, basis, target, variance.",
+        "description": "The ScheduleSummary the Status report builds from computeSchedule(ws). schedule is null when the schedule is not applicable (menu groups not confirmed), when computeSchedule throws (the page swallows it: 'the Schedule page shows the problem'), and in demo mode; the strip is then hidden. The full schedule (steps, per Epic, cycles, previous forecast) is left out: only the later GET /api/schedule returns it.",
+        "x-renewal-only": true,
+        "x-items": [3],
+        "x-source": [
+          "src/app/(app)/status/page.tsx:29-36 (ScheduleSummary built in try/catch)",
+          "src/app/(app)/status/page.tsx:44 (strip shown only when schedule is set)",
+          "src/components/dashboard/ScheduleStrip.tsx:4 (ScheduleSummary)",
+          "lrep/lib/schedule.mjs:248-251 (computeSchedule; applicable false)",
+          "lrep/lib/schedule.mjs:338-343 (completion, excludesSignoff, undated)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#schedule",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.overview.ScheduleService#computeSchedule (ports lrep/lib/schedule.mjs computeSchedule); the controller maps it to the summary as status/page.tsx:34 does"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/status-report/spec.md (schedule strip)"
+        ],
+        "responses": {
+          "200": { "description": "status/page.tsx:30-36.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewSchedule" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/my-work": {
+      "get": {
+        "operationId": "viewsMyWork",
+        "tags": ["Renewal views"],
+        "summary": "The daily summary text and the cron line shown under 'Daily summary' on My work.",
+        "description": "digest = digest(ws, {me, sinceIso: sinceOf('24h')}), only its text; digestSchedule = digestSchedule(ws, {me}) with its cron line and steps. Both are null when no name is set (me === 'unknown'): the page hides the whole 'Daily summary' block then. me = whoAmI(ws). The items list comes from myWorkGet; the name and roles from viewsMe. The digest's waiting/events counts are left out (not shown). The webhook URL is never read or returned (postDigest is not called).",
+        "x-renewal-only": true,
+        "x-items": [4],
+        "x-source": [
+          "src/app/(app)/my-work/page.tsx:22 (me = whoAmI)",
+          "src/app/(app)/my-work/page.tsx:43 (block shown only when me !== 'unknown')",
+          "src/app/(app)/my-work/page.tsx:47 (digest(...).text, last 24 hours)",
+          "src/app/(app)/my-work/page.tsx:48-53 (digestSchedule steps and cron)",
+          "lrep/lib/digest.mjs:34-57 (digest)",
+          "lrep/lib/digest.mjs:71-77 (sinceOf)",
+          "lrep/lib/digest.mjs:85-97 (digestSchedule)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#myWork",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.team.DigestService#digest and #digestSchedule (port lrep/lib/digest.mjs); com.kosign.lrep.service.Who#whoAmI"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/my-work/spec.md (Daily summary block: summary text, steps, cron line)"
+        ],
+        "x-open-question": [
+          "CR-002 (AMB-012): the cron line runs node .lrep/tool/bin/lrep.mjs digest (digest.mjs:89), the CLI entry lrep/bin/lrep.mjs that is missing in the baseline copy. The line is text only (nothing runs), so the view can be built; whether the command works is checked on the reference refresh."
+        ],
+        "responses": {
+          "200": { "description": "my-work/page.tsx:47-48.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewMyWorkDigest" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/me": {
+      "get": {
+        "operationId": "viewsMe",
+        "tags": ["Renewal views"],
+        "summary": "The current person's name and roles, as the My work intro line shows them.",
+        "description": "me = whoAmI(ws) ('unknown' when no name is set); member = the roster entry with that name, reduced to its roles (null when not in the roster); hasTeam = the roster is not empty. Together they pick the intro line: set your name / not in the roster / '<me> · <roles>: N items waiting'. No e-mails, no other members and no git checks (ADR-002); this replaces teamGet as the load call of My work.",
+        "x-renewal-only": true,
+        "x-items": [5],
+        "x-source": [
+          "src/app/(app)/my-work/page.tsx:22 (whoAmI)",
+          "src/app/(app)/my-work/page.tsx:24 (memberOf)",
+          "src/app/(app)/my-work/page.tsx:29 (intro line: me, hasTeam, member.roles)",
+          "src/lib/server/who.ts:9-11 (whoAmI)",
+          "lrep/lib/team.mjs:30-33 (readTeam: name, roles, email)",
+          "lrep/lib/team.mjs:37 (hasTeam)",
+          "lrep/lib/team.mjs:40 (memberOf, case-insensitive name match)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#me",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.Who#whoAmI; com.kosign.lrep.service.team.TeamRoster#memberOf and #hasTeam (port lrep/lib/team.mjs)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/my-work/spec.md (intro line: name, roles, roster state)"
+        ],
+        "responses": {
+          "200": { "description": "my-work/page.tsx:22-24,29.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewMe" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/settings": {
+      "get": {
+        "operationId": "viewsSettings",
+        "tags": ["Renewal views"],
+        "summary": "The machine facts the Settings page shows beside the settings: auth variable names, settings file path, git copy support, effective workspace.",
+        "description": "authVars = names (never values) of the Claude auth variables set in the server's environment; settingsFile = where the settings are saved; canCopy = whether build runs can use their own git worktree copy; workspace = the effective workspace path (LREP_WORKSPACE, else settings.workspace, only when it holds .lrep/project.json); workspaceSource = 'env' when LREP_WORKSPACE fixes it. The settings values and the env booleans come from settingsGet, the models from modelsGet, the checks from healthGet.",
+        "x-renewal-only": true,
+        "x-items": [6],
+        "x-source": [
+          "src/app/(app)/settings/page.tsx:21 (workspacePath)",
+          "src/app/(app)/settings/page.tsx:26 (authVarsPresent)",
+          "src/app/(app)/settings/page.tsx:48-51 (workspace path, fixed by LREP_WORKSPACE)",
+          "src/app/(app)/settings/page.tsx:66 (settingsFile)",
+          "src/app/(app)/settings/page.tsx:79 (canCopy)",
+          "src/lib/server/config.ts:17-27 (workspaceSource, workspacePath)",
+          "src/lib/server/config.ts:38,41 (CLAUDE_AUTH_VARS, authVarsPresent: names only)",
+          "src/lib/server/settings.ts:29 (settingsFile)",
+          "lrep/lib/worktree.mjs:28-30 (canCopy)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#settings",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.Config#authVarsPresent, #workspacePath and #workspaceSource (port config.ts); com.kosign.lrep.service.platform.SettingsStore#settingsFile; com.kosign.lrep.service.runs.Worktree#canCopy (ports worktree.mjs)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/setup-settings/spec.md (auth note in the form, Workspace card, 'Saved in' line, Builds side by side)"
+        ],
+        "responses": {
+          "200": { "description": "settings/page.tsx:21,26,48-51,66,79.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewSettingsMachine" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/spend": {
+      "get": {
+        "operationId": "viewsSpend",
+        "tags": ["Renewal views"],
+        "summary": "Agent spend on the Team page: total and per piece, Epic, step, model and person, from the team run log.",
+        "description": "spend(ws) as SpendCard renders it. Every row list is returned whole and sorted by usd then runs; the card shows the first 8 and '+N more'. The person rows carry the names recorded in the run log, as the 'Per person' table shows them (ADR-002); no e-mails. usd values are cost reports rounded to cents, not payments.",
+        "x-renewal-only": true,
+        "x-items": [7],
+        "x-source": [
+          "src/app/(app)/team/page.tsx:22 (spend(p.ws) → SpendCard)",
+          "src/components/team/SpendCard.tsx:4 (Spend shape)",
+          "src/components/team/SpendCard.tsx:8-25 (tables, first 8 rows)",
+          "lrep/lib/spend.mjs:32-71 (spend)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#spend",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.runs.SpendService#spend (ports lrep/lib/spend.mjs)",
+          "notes": "Add up usd with BigDecimal (no double, CLAUDE.md §5) and round to 2 places HALF_UP, as Math.round(x*100)/100 does for these non-negative sums (spend.mjs:69-70); write it as a JSON number."
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/team-sharing/spec.md (Agent spend card)"
+        ],
+        "responses": {
+          "200": { "description": "spend.mjs:70.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewTeamSpend" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/setup": {
+      "get": {
+        "operationId": "viewsSetup",
+        "tags": ["Renewal views"],
+        "summary": "First-run Setup: recent workspaces with validity, whether a workspace is open, the env lock and the default name.",
+        "description": "The SetupWizard props: recent = settings.recent with valid = the folder still holds .lrep/project.json; hasWorkspace = workspacePath() resolves to a real workspace; envLocked = LREP_WORKSPACE is set (boolean only); defaultName = the one name string the name field is pre-filled with (LREP_USER, else settings.userName, else git user.name, else ''). Which of the three sources gave the name is not returned (ADR-002). Works with no workspace.",
+        "x-renewal-only": true,
+        "x-items": [29, 30],
+        "x-source": [
+          "src/app/setup/page.tsx:13-14 (readSettings, recent with valid)",
+          "src/app/setup/page.tsx:22 (SetupWizard props: defaultName, recent, envLocked, hasWorkspace)",
+          "src/lib/server/config.ts:15 (isWorkspace)",
+          "src/lib/server/config.ts:22-27 (workspacePath)",
+          "src/lib/server/who.ts:4-6 (gitUserName, no -C: the server's folder)",
+          "src/lib/server/settings.ts:10-25 (RecentWorkspace in Settings)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.OverviewViewsController#setup",
+          "guard": "LoopbackGuardFilter, GET (Host check only). No @RequiresWorkspace.",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic), no server-side cache (the settings file read keeps the legacy mtime-keyed cache, settings.ts:31,37)",
+          "service": "com.kosign.lrep.service.Config#isWorkspace and #workspacePath (port config.ts); com.kosign.lrep.service.Who#gitUserName; com.kosign.lrep.service.platform.SettingsStore#readSettings"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/first-run-setup/spec.md (recent list with Not found, first mode, 'Back to the current workspace', name field pre-fill)"
+        ],
+        "responses": {
+          "200": { "description": "setup/page.tsx:14,22.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewSetup" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/views/menu-groups": {
+      "get": {
+        "operationId": "viewsMenuGroups",
+        "tags": ["Renewal views"],
+        "summary": "First view of the Menu groups page: summary counts, frameworks, the group editor data, the renewal scope rows and the work-by-group table.",
+        "description": "Returns what /menu-groups renders on the server. analyzed = false when loadMapAnalysis is null or has no groups (the page shows 'No analysis yet'); then every other field is null. Derived on the server as the page does: the screen map, the editor's initial groups (confirmed groups with proposedFrom, else the proposed ones), the top 10 frameworks (not declaredOnly, not build/test), the summary counts, the last two path segments of the inventory root (the full local path is left out). scopePicker and workByGroup are null until the groups are confirmed (and when scopePage returns null / groupStatus has no groups). The work table returns only the fields GroupWorkTable, StageBadge and LiveChips show (stage counts, the group's screen list, legacy logic/unspecified counts and live-item group/job/mode are left out).",
+        "x-renewal-only": true,
+        "x-items": [8],
+        "x-source": [
+          "src/app/(app)/menu-groups/page.tsx:18 (dynamic = 'force-dynamic')",
+          "src/app/(app)/menu-groups/page.tsx:21-22 (pageState; NoWorkspace)",
+          "src/app/(app)/menu-groups/page.tsx:23-35 (loadMapAnalysis; no groups → 'No analysis yet')",
+          "src/app/(app)/menu-groups/page.tsx:36-45 (screens map, proposed and initial groups, top-10 frameworks, counts)",
+          "src/app/(app)/menu-groups/page.tsx:50 (measured date g.at, inventory root last two segments)",
+          "src/app/(app)/menu-groups/page.tsx:52-60 (summary counts, framework badges)",
+          "src/app/(app)/menu-groups/page.tsx:62-65 (scopePage → ScopePicker groups and state)",
+          "src/app/(app)/menu-groups/page.tsx:66-78 (groupStatus + liveWork → Work by group; AutoRefresh while live work exists)",
+          "src/app/(app)/menu-groups/page.tsx:81-82 (GroupEditor initial, screens, confirmed, scope)",
+          "lrep/lib/workspace.mjs:171-183 (loadMapAnalysis)",
+          "lrep/lib/workspace.mjs:196-207 (scopeView)",
+          "lrep/lib/coexist.mjs:152-166 (scopePage)",
+          "lrep/lib/progress.mjs:51-106 (groupStatus)",
+          "src/lib/server/activity.ts:18-36 (LiveItem)",
+          "src/lib/server/activity.ts:43-79 (liveWork)",
+          "src/lib/server/activity.ts:82-89 (liveIndex)",
+          "src/components/pages/GroupEditor.tsx:10,18 (ScreenInfo, props)",
+          "src/lib/group-scope.ts:4,6 (EditableGroup, EditorScope)",
+          "src/components/pages/ScopePicker.tsx:9-10 (ScopeGroup, ScopeState)",
+          "src/components/activity/GroupWorkTable.tsx:15-50 (fields shown)",
+          "src/components/activity/StageBadge.tsx:7 (state, label)",
+          "src/components/activity/LiveChips.tsx:21-28 (live-item fields shown)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.UnderstandViewsController#menuGroups",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.understand.MapAnalysisService#load (loadMapAnalysis), com.kosign.lrep.service.understand.ScopeService#scopePage (scopePage), com.kosign.lrep.service.progress.ProgressService#groupStatus (groupStatus), com.kosign.lrep.service.overview.ActivityService#liveWork and #liveIndex (liveWork, liveIndex)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/menu-groups-scope/spec.md (§4.1 header, §4.2 empty, §4.3 summary card, §4.4 Renewal scope, §4.5 Work by group, §4.6 group editor; §7 note 1)"
+        ],
+        "x-open-question": [
+          "CR-001 item 3: workByGroup.groups[].legacy comes from coverage(ws) through groupStatus (progress.mjs:56); the baseline coverage may differ from the newer coverage/page.tsx. Re-check on the reference refresh."
+        ],
+        "responses": {
+          "200": { "description": "Menu groups first view (menu-groups/page.tsx:23-84).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewMenuGroups" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/menu-groups/{id}/measure": {
+      "get": {
+        "operationId": "viewsMenuGroupMeasure",
+        "tags": ["Renewal views"],
+        "summary": "The measurement document of one proposed menu group (mapping/analysis/measure/{id}.md).",
+        "description": "Returns the markdown text the page renders, with the id and the workspace-relative file path shown in the footer. id must match ^[a-z0-9-]{1,41}$ and the file must exist, else 404 (the page calls notFound). The file is read as UTF-8, unchanged. GET /api/files does not allow this path, so this view is the only read.",
+        "x-renewal-only": true,
+        "x-items": [9],
+        "x-source": [
+          "src/app/(app)/menu-groups/[id]/page.tsx:12 (dynamic = 'force-dynamic')",
+          "src/app/(app)/menu-groups/[id]/page.tsx:15-17 (no workspace or id not ^[a-z0-9-]{1,41}$ → notFound)",
+          "src/app/(app)/menu-groups/[id]/page.tsx:18-19 (file mapping/analysis/measure/{id}.md; missing → notFound)",
+          "src/app/(app)/menu-groups/[id]/page.tsx:22-24 (breadcrumb id, markdown, footer path)",
+          "lrep/lib/workspace.mjs:41 (paths.mapAnalysis)",
+          "src/app/api/files/route.ts:7 (allow-list has no measure/*.md)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.UnderstandViewsController#menuGroupMeasure",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.understand.MapAnalysisService#readMeasure (readFileSync of paths(ws).mapAnalysis/measure/{id}.md)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/menu-groups-scope/spec.md (§4.8 detail: measurement document; §7 notes 2 and 6)"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Group id; must match ^[a-z0-9-]{1,41}$ ([id]/page.tsx:17), else 404.", "schema": { "type": "string", "pattern": "^[a-z0-9-]{1,41}$" } }
+        ],
+        "responses": {
+          "200": { "description": "The measurement document ([id]/page.tsx:23-24).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewMeasure" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "id fails the pattern, or the file is missing ([id]/page.tsx:17,19). The SPA shows the (app) 'Page not found' view (src/app/(app)/not-found.tsx:3-10).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Page not found" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/legacy-analysis": {
+      "get": {
+        "operationId": "viewsLegacyAnalysis",
+        "tags": ["Renewal views"],
+        "summary": "First view of the Routes & call chains page: the lrep analyze inventory view and legacy architecture, or the older lrep scan result.",
+        "description": "mode picks the page path in the page's order: 'analyze' when inventoryView returns data (inventory and architecture set, scan null); else 'none' when there is no older scan (p.st.analysis), else 'scan' (scan set). evolve and legacy drive the intro and the empty card. The inventory view leaves out root (the page does not show it). The scan result returns only the summary fields the page shows (legacyRoot, build, files and the other summary blocks are left out), the routes for RoutesExplorer, and the two values the page derives: riskFiles (risk count per file) and jobByRoute (Epic id per route from valid jobs).",
+        "x-renewal-only": true,
+        "x-items": [10],
+        "x-source": [
+          "src/app/(app)/legacy-analysis-results/page.tsx:13 (dynamic = 'force-dynamic')",
+          "src/app/(app)/legacy-analysis-results/page.tsx:16-17 (pageState; NoWorkspace)",
+          "src/app/(app)/legacy-analysis-results/page.tsx:18-23 (p.st.analysis, inventoryView, legacyArchitecture, evolve)",
+          "src/app/(app)/legacy-analysis-results/page.tsx:28-40 (analyze path: intro, metric cards, architecture, explorer, limitations)",
+          "src/app/(app)/legacy-analysis-results/page.tsx:44-55 (no analysis: renew or evolve card)",
+          "src/app/(app)/legacy-analysis-results/page.tsx:56-60 (scan path: riskFiles, jobByRoute)",
+          "src/app/(app)/legacy-analysis-results/page.tsx:65-77 (scan path: intro, metric cards, RoutesExplorer, limitations)",
+          "src/lib/server/inventory-view.ts:4-13 (InventoryView types)",
+          "src/lib/server/inventory-view.ts:19-58 (inventoryView)",
+          "lrep/lib/design.mjs:622-665 (legacyArchitecture)",
+          "lrep/lib/workspace.mjs:127-137 (loadAnalysis)",
+          "lrep/lib/types.d.ts:19-21 (Hop, RouteView, Route)",
+          "lrep/lib/types.d.ts:26-39 (ScanSummary)",
+          "src/components/pages/RoutesExplorer.tsx:7-8,11 (route shape, props)",
+          "src/components/inventory/InventoryExplorer.tsx:18,30,47,73 (scoped, groupTitles used)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.UnderstandViewsController#legacyAnalysis",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.understand.InventoryViewService#inventoryView (inventoryView), com.kosign.lrep.service.design.DesignService#legacyArchitecture (legacyArchitecture), com.kosign.lrep.service.workspace.WorkspaceState#compute (computeState: project, analysis, jobs)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/routes-call-chains/spec.md (§4.1 analyze path, §4.2 no analysis, §4.3 scan fallback; §7 note 1)"
+        ],
+        "responses": {
+          "200": { "description": "Routes & call chains first view (legacy-analysis-results/page.tsx:18-79).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewLegacyAnalysis" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/risks": {
+      "get": {
+        "operationId": "viewsRisks",
+        "tags": ["Renewal views"],
+        "summary": "The parts of the Risks & security page no other operation returns: legacy pattern findings, the code-rules gate step, npm audit counts and whether the groups are confirmed.",
+        "description": "Findings board, data protection and shared leads stay on securityGet, protectGet and securityLeadsGet (understand.json); agents on/off comes from runsList. legacyRisks is the lrep analyze result (null when there is no inventory or reading the legacy failed); scanRisks is the older lrep scan risk list, set only when legacyRisks is null and a scan exists. codeRules is the code-rules step of the latest gate when that run has one, else of the latest full gate (codeRunFinishedAt = that run's finishedAt); audit is the first latest-gate step with npm audit counts. analyzed, scanAnalyzed and evolve/legacy choose the empty texts and the heading. Secret-rule snippets are already '(value hidden)' in the legacy (show.mjs:170).",
+        "x-renewal-only": true,
+        "x-items": [11],
+        "x-source": [
+          "src/app/(app)/security-compliance-audit/page.tsx:18 (dynamic = 'force-dynamic')",
+          "src/app/(app)/security-compliance-audit/page.tsx:20 (Risk)",
+          "src/app/(app)/security-compliance-audit/page.tsx:45-46 (pageState; NoWorkspace)",
+          "src/app/(app)/security-compliance-audit/page.tsx:47-48 (legacyRisks, else scan risks)",
+          "src/app/(app)/security-compliance-audit/page.tsx:49-52 (latest/full gate code-rules step, npm audit step)",
+          "src/app/(app)/security-compliance-audit/page.tsx:59 (shared leads only when legacyRisks and groups confirmed)",
+          "src/app/(app)/security-compliance-audit/page.tsx:82-85 (code-rules texts, npm audit line)",
+          "src/app/(app)/security-compliance-audit/page.tsx:89-100 (legacy heading, files read, empty texts, no-guard lists first 100)",
+          "src/lib/server/legacy-risks.ts:6-7 (LegacyRisk, LegacyRisks)",
+          "src/lib/server/legacy-risks.ts:18-37 (legacyRisks, 10-minute cache)",
+          "lrep/lib/show.mjs:170 (secret snippets hidden)",
+          "lrep/lib/workspace.mjs:140-143 (loadLatestGate)",
+          "lrep/lib/workspace.mjs:150-162 (loadLatestFullGate)",
+          "lrep/lib/workspace.mjs:171-183 (loadMapAnalysis)",
+          "lrep/lib/gate.mjs:99-105 (parseNpmAudit)",
+          "lrep/lib/gate.mjs:162-170 (code-rules step record)",
+          "lrep/lib/gate.mjs:205-210 (gate record finishedAt)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.UnderstandViewsController#risks",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache; legacyRisks keeps the legacy in-process 10-minute reuse keyed by inventory.json mtime + scope hash (legacy-risks.ts:24-27)",
+          "service": "com.kosign.lrep.service.understand.LegacyRisksService#legacyRisks (legacyRisks), com.kosign.lrep.service.workspace.GateRecords#loadLatestGate and #loadLatestFullGate, com.kosign.lrep.service.understand.MapAnalysisService#load (loadMapAnalysis)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/risks-security/spec.md (new-code section, legacy-code section, shared-leads condition; §7 note 1)"
+        ],
+        "responses": {
+          "200": { "description": "Risks first view (security-compliance-audit/page.tsx:47-59).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewRisks" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/decisions": {
+      "get": {
+        "operationId": "viewsDecisions",
+        "tags": ["Renewal views"],
+        "summary": "The Owner decisions list: open, resolved and outside-the-scope decisions, each with what its row shows.",
+        "description": "Split as the page does: outside = ids in outOfScopeDecisions; of the rest, open = status 'open', resolved = every other status (also invalid files). Order is the file order of loadDecisions (sorted file names). answerUnclear = answerProblem(d) is not null (the list shows only the badge and the 'Answer again' link). file is the workspace-relative path shown next to parse errors.",
+        "x-renewal-only": true,
+        "x-items": [12],
+        "x-source": [
+          "src/app/(app)/unknowns-and-decisions/page.tsx:9 (dynamic = 'force-dynamic')",
+          "src/app/(app)/unknowns-and-decisions/page.tsx:12-13 (pageState; NoWorkspace)",
+          "src/app/(app)/unknowns-and-decisions/page.tsx:14-19 (decisions, outside, open, closed)",
+          "src/app/(app)/unknowns-and-decisions/page.tsx:25-36 (row fields)",
+          "src/app/(app)/unknowns-and-decisions/page.tsx:46-55 (Open, Resolved, Outside lists)",
+          "lrep/lib/workspace.mjs:72-89 (loadDocs: file order, errors)",
+          "lrep/lib/workspace.mjs:108-119 (validateDecision)",
+          "lrep/lib/workspace.mjs:410 (outOfScopeDecisions)",
+          "lrep/lib/decisionassist.mjs:84-92 (answerProblem)",
+          "src/lib/server/page-data.ts:18 (rel)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DecideViewsController#decisions",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.workspace.WorkspaceState#compute (computeState: decisions, outOfScopeDecisions), com.kosign.lrep.service.decide.DecisionAssist#answerProblem (answerProblem)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/owner-decisions/spec.md (§4.1 list page and row; §7 note 1)"
+        ],
+        "responses": {
+          "200": { "description": "Decision list (unknowns-and-decisions/page.tsx:14-55).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewDecisions" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/decisions/{id}": {
+      "get": {
+        "operationId": "viewsDecision",
+        "tags": ["Renewal views"],
+        "summary": "One decision for the detail page: header fields, markdown body, impact, suggested answer, answer check, outcome and file path.",
+        "description": "The decision is found by exact id among all decisions (also invalid files), as the page does; none → 404. body = the markdown without frontmatter (docBody). impact = decisionImpact(ws, id). suggestion = suggestedAnswer only while status is 'open', else null. problem = answerProblem text or null. owner defaults to 'unassigned' and created to '—' as the page does. consultedCount = number of comma-separated entries in consulted (the outcome line shows it), null when consulted is empty. The advisor threads stay on decisionAdviseThreads.",
+        "x-renewal-only": true,
+        "x-items": [12],
+        "x-source": [
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:11 (dynamic = 'force-dynamic')",
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:17-18 (find by decodeURIComponent(id); none → notFound)",
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:20-21 (decisionImpact, answerProblem)",
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:25-33 (badges, title)",
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34-44 (owner, created, file, body, suggestion, problem, outcome)",
+          "lrep/lib/decisionassist.mjs:26-47 (decisionImpact)",
+          "lrep/lib/decisionassist.mjs:56-74 (suggestedAnswer)",
+          "lrep/lib/decisionassist.mjs:84-92 (answerProblem)",
+          "src/lib/server/page-data.ts:14-16 (docBody)",
+          "src/lib/server/page-data.ts:18 (rel)",
+          "src/components/pages/DecisionWorkbench.tsx:13-15,21-23,34-37 (impact fields used)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DecideViewsController#decision",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.decide.DecisionAssist#decisionImpact, #suggestedAnswer, #answerProblem (decisionassist.mjs), com.kosign.lrep.service.workspace.Frontmatter#parse (docBody)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/owner-decisions/spec.md (§4.2 detail header, §4.3 workbench, §4.5 suggestion box; §7 notes 1 and 3)"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Decision id, compared exactly with the frontmatter id ([id]/page.tsx:17). No pattern check (the page has none).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "One decision ([id]/page.tsx:19-45).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewDecision" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "No decision with this id ([id]/page.tsx:18). The SPA shows the (app) 'Page not found' view (src/app/(app)/not-found.tsx:3-10).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "Page not found" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/jobs": {
+      "get": {
+        "operationId": "viewsJobs",
+        "tags": ["Renewal views"],
+        "summary": "The Epics & jobs list as the legacy page draws it: rows in work order, with blockers, evidence, stage badges and live work.",
+        "description": "Returns the rows the page derives on the server, already in page order: in-scope jobs sorted by the groupStatus rank (then file order), then out-of-scope jobs. Each row has a typed `kind`: `invalid` (job file with frontmatter errors), `outOfScope` (no agent steps) or `job`. For `job` rows the server derives `blockers`, `waiting`, `next` (null until G2 is signed for build/parity steps, page.tsx:78), `groupStatus` (#n, basis, the four stage badges), `screens`, `evidence`, `progress` (JOB_PROGRESS) and `now` (live items for the job and its group, merged and de-duplicated by runId ?? screen, page.tsx:46). Left out: the Trace prompt (the SPA builds it from `routes` and `title`, page.tsx:106), the button variant (from `blockers` and `status`, page.tsx:107), JobData fields the page does not show (owner, reviewer, decisions, tests), the counts inside the screens stage, and LiveItem fields LiveChips does not show (group, job, mode).",
+        "x-renewal-only": true,
+        "x-items": [13],
+        "x-source": [
+          "src/app/(app)/business-jobs-explorer/page.tsx:17 (dynamic = 'force-dynamic')",
+          "src/app/(app)/business-jobs-explorer/page.tsx:19-28 (statusTone, REVIEW, NEXT steps)",
+          "src/app/(app)/business-jobs-explorer/page.tsx:31-48 (pageState, evolve, G2, blocking, order, live work, open decisions, screens per group)",
+          "src/app/(app)/business-jobs-explorer/page.tsx:54-56 (empty card, AutoRefresh, order note)",
+          "src/app/(app)/business-jobs-explorer/page.tsx:59-75 (invalid row, out-of-scope row)",
+          "src/app/(app)/business-jobs-explorer/page.tsx:76-82 (blockers, next, waiting, evidence, rank, live)",
+          "src/app/(app)/business-jobs-explorer/page.tsx:88-103 (row fields shown)",
+          "src/lib/server/page-data.ts:8-12,18 (pageState, rel)",
+          "lrep/lib/workspace.mjs:400-413,529-530 (computeState: jobs, decisions, blocking, outOfScopeJobs)",
+          "lrep/lib/workspace.mjs:25 (JOB_PROGRESS)",
+          "lrep/lib/workspace.mjs:746 (jobEvidence)",
+          "lrep/lib/workspace.d.mts:35 (jobEvidence result)",
+          "lrep/lib/workspace.mjs:171-183 (loadMapAnalysis: confirmed.groups)",
+          "lrep/lib/progress.mjs:51-106 (groupStatus)",
+          "lrep/lib/progress.d.mts:1-11 (Stage, GroupStatus)",
+          "lrep/lib/signoff.mjs:343-367 (gateState)",
+          "src/lib/server/activity.ts:18-36,43-79,82-89 (LiveItem, liveWork, liveIndex)",
+          "src/components/activity/LiveChips.tsx:16-31 (LiveItem fields shown)",
+          "src/components/activity/StageBadge.tsx:7-10 (state, label)",
+          "lrep/lib/types.d.ts:6-13 (Doc, JobData)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#jobs",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.decide.JobsViewService#list (ports business-jobs-explorer/page.tsx:31-48,76-82 with WorkspaceState#compute, ProgressService#groupStatus, ActivityService#liveWork/#liveIndex, EvidenceService#jobEvidence, SignoffService#gateState)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/epics-jobs/spec.md (§4.1 list header, order note and empty card; §4.2 list rows; §5 live work / before G2 / out of scope)"
+        ],
+        "responses": {
+          "200": { "description": "The list view (business-jobs-explorer/page.tsx:31-113).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewJobs" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/jobs/{id}": {
+      "get": {
+        "operationId": "viewsJob",
+        "tags": ["Renewal views"],
+        "summary": "What the Epic detail page shows besides jobGet: the out-of-scope message and \"Agent runs on this Epic\" with review verdicts.",
+        "description": "Only the data jobGet (decide-specify.json) does not return. `outOfScope` is outOfScopeMessage(loadMapAnalysis(ws), group) for a grouped job, else null ([id]/page.tsx:29); the SPA passes it to JobWorkbench and hides review, change request, raise-decision and leads when it is set. `runs` is runsOfEpic(ws, id, group): agent runs whose target is the job id or its group, newest first, at most 40, each with its run review (reviews.ts:12-16). Left out: the run `prompt` and `costUsd` (the card does not show them) and every review field except `verdict` and `by`. The coverage banner comes from viewsCoverage?group= (only when `outOfScope` is null, [id]/page.tsx:30); the evolve flag from viewsConsole.",
+        "x-renewal-only": true,
+        "x-items": [15],
+        "x-source": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:19 (dynamic = 'force-dynamic')",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:26 (notFound when no workspace or no job with that id)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:28-29 (job, outOfScope)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:41,50-53 (what outOfScope hides)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:54-72 (Agent runs on this Epic: id, step, startedAt, status, filesChanged.length, review verdict and by)",
+          "lrep/lib/workspace.mjs:267-271 (outOfScopeMessage)",
+          "src/lib/server/reviews.ts:12-16 (runsOfEpic)",
+          "lrep/lib/reviews.d.mts:1-4,15 (Review, reviewOfRun)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#job",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.decide.JobsViewService#detail (ports outOfScopeMessage, workspace.mjs:267-271, and runsOfEpic, reviews.ts:12-16)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/epics-jobs/spec.md (§4.3 detail banners: Agent runs on this Epic; §4.4 out-of-scope note; §5 out of scope)"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Job id as in the job file frontmatter (e.g. JOB-001); exact match, no format check (as jobGet).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Detail additions ([id]/page.tsx:29,55).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewJobDetail" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "No job with that id ([id]/page.tsx:26 notFound). Same text as jobGet.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No job JOB-999" } } }, "x-source": "src/lib/server/jobdoc.ts:16" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/coverage": {
+      "get": {
+        "operationId": "viewsCoverage",
+        "tags": ["Renewal views"],
+        "summary": "Legacy coverage matrix of the groups in the renewal scope, or of one group (coverage(ws, group)).",
+        "description": "Returns coverage(ws, group) as the legacy computes it. Without `group`: every confirmed group in scope; with `group`: that group only, or `groups: []` when it is unknown or out of scope (coverage.mjs:93-94). Groups not confirmed → `{applicable:false, reason:'Confirm the menu groups first.', groups:[]}`. Used by the Epic detail banner (`groups[0].summary`: specified, logic, dropped, unspecified; [id]/page.tsx:30,36-40) and by the Legacy coverage screen (REQ-F-COV-001), whose baseline page is only the `[slug]` placeholder.",
+        "x-renewal-only": true,
+        "x-items": [14, 16],
+        "x-source": [
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:30 (coverage(p.ws, group).groups[0], only when grouped and in scope)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:36-40 (banner fields)",
+          "src/app/(app)/[slug]/page.tsx:13-27 (baseline /coverage placeholder)",
+          "lrep/lib/coverage.mjs:23-25 (Unit, Row)",
+          "lrep/lib/coverage.mjs:83-149 (coverage)",
+          "lrep/lib/coverage.d.mts:1-10 (Unit, Cell, Row, GroupCoverage, coverage)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#coverage",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.decide.CoverageService#coverage (ports lrep/lib/coverage.mjs:83-149)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/epics-jobs/spec.md (§4.3 Legacy coverage banner)",
+          "docs/features/lrep-web-renewal/design/screens/legacy-coverage/spec.md (§4.2 coverage data; §7.7 after the CR-001 re-check)"
+        ],
+        "x-open-question": [
+          "CR-001 item 3: the newer src/app/(app)/coverage/page.tsx is not in the baseline (the copy dropped every folder named coverage, Q-BASELINE-FILTER). This operation returns coverage(ws, group) as coverage.mjs:83-149 computes it; whether that page reads exactly this shape (and uses ?group=) is re-checked on the reference refresh (sprint-1-tasks task 0) before the Legacy coverage screen is accepted.",
+          "Q-W2-500: coverage() is not wrapped in a try/catch on the Epic page ([id]/page.tsx:30); an exception becomes a 500 with no fixed body."
+        ],
+        "parameters": [
+          { "name": "group", "in": "query", "required": false, "description": "Confirmed group id. Missing or empty → every group in scope (coverage.mjs:93). No format check; an unknown id gives `groups: []`.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "coverage.mjs:85,148", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewCoverage" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception (see x-open-question Q-W2-500)." }
+        }
+      }
+    },
+    "/api/views/architecture": {
+      "get": {
+        "operationId": "viewsArchitecture",
+        "tags": ["Renewal views"],
+        "summary": "Status and body (without frontmatter) of docs/renewal/architecture.md.",
+        "description": "`status` is loadArchitecture(ws)?.status: null when the file does not exist (the page shows the badge `missing`), `invalid` when the frontmatter has errors, else the frontmatter `status` or `draft` (workspace.mjs:359-364). `body` is the file without its frontmatter (docBody), null when the file does not exist (page.tsx:26). Left out: the frontmatter `errors` list (the page does not show it) and the file path (fixed text on the page).",
+        "x-renewal-only": true,
+        "x-items": [18],
+        "x-source": [
+          "src/app/(app)/target-architecture-draft/page.tsx:11 (dynamic = 'force-dynamic')",
+          "src/app/(app)/target-architecture-draft/page.tsx:14-16 (pageState, NoWorkspace, file path)",
+          "src/app/(app)/target-architecture-draft/page.tsx:22 (status badge, 'missing' when null)",
+          "src/app/(app)/target-architecture-draft/page.tsx:26 (body when the file exists)",
+          "lrep/lib/workspace.mjs:39 (paths.architecture = docs/renewal/architecture.md)",
+          "lrep/lib/workspace.mjs:359-364 (loadArchitecture)",
+          "lrep/lib/workspace.mjs:406,529 (computeState arch)",
+          "src/lib/server/page-data.ts:14-16 (docBody)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#architecture",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.design.ArchitectureViewService#get (ports loadArchitecture, workspace.mjs:359-364, and docBody, page-data.ts:14-16, with the shared Frontmatter parser)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/target-architecture/spec.md (§4 status badge and document card; §5 draft / approved / invalid / missing)"
+        ],
+        "responses": {
+          "200": { "description": "target-architecture-draft/page.tsx:22,26", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewArchitecture" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/screens": {
+      "get": {
+        "operationId": "viewsScreens",
+        "tags": ["Renewal views"],
+        "summary": "The Screen designs list extras: the modern-style card data, the screen queue state and the parallel run count.",
+        "description": "Read-only. `style` is screenStyle(ws, <app>/kit/templates) → {style, modernAvailable} for the modern-style card (shown when groups are confirmed, modernAvailable and style ≠ 'none', page.tsx:52). `queue` is the waiting screen queue WITHOUT resuming it: `waiting` = entries in .lrep/runs/screen-queue.json, `error` is always null here. In the legacy, opening the page calls resumeScreenQueue, which starts waiting runs (page.tsx:29-30); this GET does not. The resume stays with the existing POST screensAction `{action:'pump'}` (design.json), which the spec posts once when the list opens and agents are on; its QueueResume result gives the real `waiting` and `error`. `parallelScreenRuns` is LREP_PARALLEL_SCREEN_RUNS clamped to 1–10, default 3, for the DesignGroupButton title (page.tsx:79). The list itself comes from screensGet (no path) and the step 1 card from styleGet.",
+        "x-renewal-only": true,
+        "x-items": [19, 20, 21],
+        "x-source": [
+          "src/app/(app)/screens/page.tsx:18 (dynamic = 'force-dynamic')",
+          "src/app/(app)/screens/page.tsx:29-30 (resumeScreenQueue when agents are on: the side effect not copied)",
+          "src/app/(app)/screens/page.tsx:50 (queued, queueError to BulkScreenActions)",
+          "src/app/(app)/screens/page.tsx:52 (screenStyle with kit/templates)",
+          "src/app/(app)/screens/page.tsx:79 (parallelScreenRuns to DesignGroupButton)",
+          "lrep/lib/screens.mjs:645-655 (screenStyle)",
+          "src/lib/server/screen-queue.ts:13 (parallelScreenRuns)",
+          "src/lib/server/screen-queue.ts:16-17 (queue file, readQueue)",
+          "src/lib/server/screen-queue.ts:102-106 (resumeScreenQueue)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#screens",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.design.ScreensViewService#get (ports screenStyle, screens.mjs:645-655, readQueue, screen-queue.ts:17, and parallelScreenRuns, screen-queue.ts:13; never calls ScreenQueue#pump)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/screen-designs/spec.md (§4.1 list: modern-style card, BulkScreenActions queue line, DesignGroupButton title; §7.1-7.2)"
+        ],
+        "x-open-question": [
+          "Q-SCREEN-SCREEN-DESIGNS-2 / AMB-010: the legacy resumes the queue on every render of the list (page.tsx:29-30). A view GET must not write, so this operation only reads the queue; the resume stays with POST /api/screens {action:'pump'} (design.json#screensAction), posted by the SPA when the list opens and agents are on. The user sees the same thing; if the PM wants runs to start only from Start now, the SPA drops that post (a visible change, PM decision)."
+        ],
+        "responses": {
+          "200": { "description": "screens/page.tsx:30,52,79", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewScreens" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/contracts": {
+      "get": {
+        "operationId": "viewsContracts",
+        "tags": ["Renewal views"],
+        "summary": "The API contracts list: one row per confirmed group in scope, in work order, including the error row.",
+        "description": "contractList(ws) sorted by the workOrder position of each group, then the original order (contracts/page.tsx:19-20). A group whose contractView throws keeps a row with `problems: 1` and `error` (contracts.ts:41). Live chips and the AutoRefresh condition come from activityGet (overview.json), as the spec says; they are not repeated here.",
+        "x-renewal-only": true,
+        "x-items": [22],
+        "x-source": [
+          "src/app/(app)/contracts/page.tsx:12 (dynamic = 'force-dynamic')",
+          "src/app/(app)/contracts/page.tsx:19-20 (work order sort of contractList)",
+          "src/app/(app)/contracts/page.tsx:36-43 (row fields shown)",
+          "src/lib/server/contracts.ts:37-43 (contractList, error row :41)",
+          "lrep/lib/progress.mjs:25-44 (workOrder)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#contracts",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.design.ContractsViewService#list (ports contractList, contracts.ts:37-43, sorted by ProgressService#workOrder, progress.mjs:25-44)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/api-contracts/spec.md (§4.1 list rows and empty card)"
+        ],
+        "responses": {
+          "200": { "description": "contracts/page.tsx:19-20; contracts.ts:40-41", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewContracts" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/contracts/{group}": {
+      "get": {
+        "operationId": "viewsContractScope",
+        "tags": ["Renewal views"],
+        "summary": "Whether a group is outside the renewal scope (the detail page's message card), as a typed field.",
+        "description": "`outOfScope` is true when the PM left the group out or has not decided on it yet; `message` is then outOfScopeMessage(...) for the card, else null (workspace.mjs:267-271). When `outOfScope` is false the SPA loads contractGet; its 404 means \"Page not found\" ([group]/page.tsx:25). So the SPA never parses message text to tell the two cases apart.",
+        "x-renewal-only": true,
+        "x-items": [23],
+        "x-source": [
+          "src/app/(app)/contracts/[group]/page.tsx:11 (dynamic = 'force-dynamic')",
+          "src/app/(app)/contracts/[group]/page.tsx:15-16 (notFound without a workspace)",
+          "src/app/(app)/contracts/[group]/page.tsx:18-25 (out-of-scope card before contractView; any throw → notFound)",
+          "lrep/lib/workspace.mjs:267-271 (outOfScopeMessage)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.DesignViewsController#contractScope",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.design.ContractsViewService#scope (ports outOfScopeMessage, workspace.mjs:267-271)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/api-contracts/spec.md (§4.2 out-of-scope card; §5 out of scope / not found; §7.2)"
+        ],
+        "parameters": [
+          { "name": "group", "in": "path", "required": true, "description": "Group id, not validated (outOfScopeMessage only compares it with the scope lists; an unknown id gives outOfScope false).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "[group]/page.tsx:19-20", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewContractScope" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/console": {
+      "get": {
+        "operationId": "viewsConsole",
+        "tags": ["Renewal views"],
+        "summary": "First-view data of the Agent console: the Claude Code check for the \"Agent runs are off\" banner and the workspace's evolve flag.",
+        "description": "Returns what console/page.tsx passes to AgentConsole as props: `claude` = {bin, version, error} from a real `<claudeBin> --version` probe (4 s timeout; the legacy 60 s per-binary cache may stay, claude-version.ts:9-10), and `evolve` = project.mode === 'evolve'. The banner shows `version` when found; otherwise `error`, or `\"<bin>\" not found` when error is null (AgentConsole.tsx:37-39). `bin` is the effective Claude Code command (LREP_CLAUDE_BIN, else settings claudeBin, else 'claude'): a command name or local path, not a credential; the ENOENT error text already contains it and settingsGet already returns the saved value, so it is kept as the page has it. `evolve` is also what the Epic detail page reads (business-jobs-explorer/[id]/page.tsx:41,44,53). The renewal computes `evolve` from the project file only (loadProject); the legacy builds the whole computeState via pageState() just to read it. Left out: agents, runs and agentsEnabled, which the console loads itself (agentsList, runsList).",
+        "x-renewal-only": true,
+        "x-items": [24, 25],
+        "x-source": [
+          "src/app/(app)/console/page.tsx:10 (dynamic = 'force-dynamic')",
+          "src/app/(app)/console/page.tsx:13 (no workspace → NoWorkspace)",
+          "src/app/(app)/console/page.tsx:14 (evolve = pageState()?.st.project.mode === 'evolve')",
+          "src/app/(app)/console/page.tsx:15-16 (claude = {bin: claudeBin(), version, error})",
+          "src/lib/server/claude-version.ts:7-21 (claudeVersion: probe, 60 s cache, error text)",
+          "src/lib/server/config.ts:31 (claudeBin)",
+          "src/lib/server/page-data.ts:8-12 (pageState)",
+          "lrep/lib/workspace.mjs:54-57 (loadProject, mode defaults to 'renew')",
+          "lrep/lib/workspace.mjs:60 (isEvolve)",
+          "src/components/agents/AgentConsole.tsx:29-51 (AgentsOff banner: version / error / bin fallback)",
+          "src/components/agents/AgentConsole.tsx:152 (suggestion card 1 by evolve)",
+          "src/components/agents/AgentConsole.tsx:216 (Edit-mode footer by evolve)",
+          "src/app/(app)/business-jobs-explorer/[id]/page.tsx:24,41,44,53 (Epic detail reads the same project.mode)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.AgentsRunsViewsController#console",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache; only the Claude Code probe keeps the legacy 60 s per-binary cache (claude-version.ts:9-10)",
+          "service": "com.kosign.lrep.service.views.AgentsRunsViewService#console (uses com.kosign.lrep.service.ClaudeVersion#probe, com.kosign.lrep.service.Config#claudeBin, com.kosign.lrep.workspace.WorkspaceModel#loadProject)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/agent-console/spec.md (§3 server data, §4.3 suggestion card 1, §4.4 Edit footer, §4.6 Agent runs are off banner)",
+          "docs/features/lrep-web-renewal/design/screens/epics-jobs/spec.md (detail: evolve flag for the review panels and Build open, [id]/page.tsx:41,44,53)"
+        ],
+        "responses": {
+          "200": { "description": "console/page.tsx:14-16", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewConsole" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/NoWorkspace" }
+        }
+      }
+    },
+    "/api/views/runs/{id}": {
+      "get": {
+        "operationId": "viewsRun",
+        "tags": ["Renewal views"],
+        "summary": "First-view data of one run's detail page that runGet does not return: run copy state, review panel data and the share card's team run-log data.",
+        "description": "Only the server values of runs/[id]/page.tsx that runGet (meta + events) lacks. The header, status, step, target, filesChanged and the share draft (last 'result' event text, cut to 2000 chars) come from runGet. `copy` = runCopy(ws, id) as the page reads it, null while the run is running or when the run has no copy state; the SPA shows RunCopy when copy.exists && copy.merge.kept (page :36). `runReview` and `share` are only for console agent runs (meta.kind 'agent' and meta.source 'console', page :38), else null. `runReview` holds the RunReviewInfo values the page derives on the server: targetHref (Epic of the target), the run's latest review, the artifact sentence, agentsOn and computeState().next (null when computeState throws, page :41). `share` is non-null only when the run is in the team run log and not running (page :45); it carries only what the share card shows (who shared it, when, the summary; ADR-002) — never the run log's by, machine, prompt or other fields.",
+        "x-renewal-only": true,
+        "x-items": [26, 27, 28],
+        "x-source": [
+          "src/app/(app)/runs/[id]/page.tsx:18 (dynamic = 'force-dynamic')",
+          "src/app/(app)/runs/[id]/page.tsx:22-25 (readMeta; no workspace or no meta → notFound)",
+          "src/app/(app)/runs/[id]/page.tsx:36 (runCopy; shown when exists && merge.kept, not while running)",
+          "src/app/(app)/runs/[id]/page.tsx:38-46 (console agent runs: epic, review, next, artifact, run-log entry, share, RunReview props)",
+          "src/lib/server/runs.ts:106,118-128 (SAFE_ID, readMeta)",
+          "lrep/lib/worktree.mjs:86-89 (runCopy → {dir, exists, merge})",
+          "lrep/lib/runlog.mjs:10-14 (RunLogEntry)",
+          "lrep/lib/runlog.mjs:26-35 (readRunLog, latest line per id wins)",
+          "lrep/lib/reviews.mjs:26-27 (Review)",
+          "lrep/lib/reviews.mjs:158 (reviewOfRun)",
+          "src/lib/server/reviews.ts:6-9 (epicOfTarget)",
+          "lrep/lib/workspace.mjs:400,524-529 (computeState: next of the active phase)",
+          "src/lib/server/config.ts:30 (agentsEnabled)",
+          "src/components/reviews/RunReview.tsx:9-14 (RunReviewInfo)",
+          "src/components/agents/ShareRun.tsx:8 (shared = {summary, by, at})",
+          "src/components/agents/RunCopy.tsx:9,26 (dir shown in the instructions)"
+        ],
+        "x-target": {
+          "controller": "com.kosign.lrep.api.views.AgentsRunsViewsController#run",
+          "guard": "LoopbackGuardFilter, GET (Host check only). @RequiresWorkspace (409).",
+          "contentType": "application/json",
+          "cache": "computed per request (the legacy page is force-dynamic / reads the workspace per request), no server-side cache",
+          "service": "com.kosign.lrep.service.views.AgentsRunsViewService#run (uses com.kosign.lrep.service.runs.RunStore#readMeta, com.kosign.lrep.workspace.Worktree#runCopy, com.kosign.lrep.workspace.RunLog#readRunLog, com.kosign.lrep.workspace.Reviews#reviewOfRun, com.kosign.lrep.service.Reviews#epicOfTarget, com.kosign.lrep.workspace.WorkspaceModel#computeState, com.kosign.lrep.service.Config#agentsEnabled)",
+          "pathVariables": "@PathVariable String id; not matching ^[\\w-]{1,80}$ or no meta file → 404, as the page's notFound() (runs.ts:106,119; page :25)"
+        },
+        "x-screen": [
+          "docs/features/lrep-web-renewal/design/screens/runs-monitor/spec.md (§3.2 detail server data, §4.5 run copy card, §4.7 share card, §4.8 review of this run)"
+        ],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "Run id (run-…, cmd-…, cli-…); must match ^[\\w-]{1,80}$ (runs.ts:106).", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "runs/[id]/page.tsx:36-46", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ViewRunDetail" } } } },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "description": "Invalid id or no meta file; the page shows \"Page not found\" (runs/[id]/page.tsx:25; src/app/(app)/not-found.tsx).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "not found" } } } },
+          "409": { "$ref": "#/components/responses/NoWorkspace" },
+          "500": { "description": "Unhandled exception: a corrupt meta file makes readMeta throw (runs.ts:120), as for runGet (Q-W2-500)." }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } },
+        "additionalProperties": false
+      },
+      "ViewOverviewTone": {
+        "type": "string",
+        "enum": ["neutral", "brand", "info", "success", "warning", "danger"],
+        "x-source": "src/lib/types.ts:23"
+      },
+      "ViewOverviewStatus": {
+        "type": "string",
+        "enum": ["complete", "in_progress", "at_risk", "blocked", "locked", "pending"],
+        "x-source": "src/lib/types.ts:15-21"
+      },
+      "ViewOverviewPerson": {
+        "type": "object",
+        "required": ["id", "name", "role"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "type": "string", "description": "Workspace: the roster roles joined with ', ', else 'not in the team roster' or 'Developer' (workspace-adapter.ts:210)." },
+          "avatarUrl": { "type": "string" }
+        },
+        "x-source": "src/lib/types.ts:25-30"
+      },
+      "ViewOverviewNavItem": {
+        "type": "object",
+        "required": ["slug", "label", "icon"],
+        "properties": {
+          "slug": { "type": "string" },
+          "label": { "type": "string" },
+          "part": { "type": "string", "description": "Caption above the item when it starts a part, e.g. 'Understand · 1/2' (workspace-adapter.ts:160-163)." },
+          "icon": { "type": "string" },
+          "adornment": {
+            "type": "object",
+            "required": ["kind"],
+            "description": "Exactly one kind: count/percent/alert-count carry value; dot carries tone and optional pulse; live has nothing else.",
+            "properties": {
+              "kind": { "type": "string", "enum": ["count", "percent", "live", "alert-count", "dot"] },
+              "value": { "type": "number" },
+              "tone": { "$ref": "#/components/schemas/ViewOverviewTone" },
+              "pulse": { "type": "boolean" }
+            }
+          },
+          "iconTone": { "$ref": "#/components/schemas/ViewOverviewTone" }
+        },
+        "x-source": "src/lib/types.ts:34-48"
+      },
+      "ViewOverviewNavSection": {
+        "type": "object",
+        "required": ["id", "label", "items"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "icon": { "type": "string" },
+          "plain": { "type": "boolean" },
+          "n": { "type": "integer" },
+          "stage": {
+            "type": "object",
+            "required": ["state", "done", "total"],
+            "properties": {
+              "state": { "type": "string", "enum": ["done", "now", "ready", "later"] },
+              "done": { "type": "integer" },
+              "total": { "type": "integer" }
+            }
+          },
+          "tools": { "type": "boolean" },
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/ViewOverviewNavItem" } }
+        },
+        "x-source": "src/lib/types.ts:50-64; workspace-adapter.ts:166-204"
+      },
+      "ViewOverviewStack": {
+        "type": "object",
+        "required": ["label", "badge", "primary", "secondary"],
+        "properties": {
+          "label": { "type": "string" },
+          "badge": { "type": "string" },
+          "primary": { "type": "array", "items": { "type": "string" } },
+          "secondary": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "src/lib/types.ts:85-90"
+      },
+      "ViewOverviewPhase": {
+        "type": "object",
+        "required": ["number", "code", "title", "status", "progress", "ownerRole", "link"],
+        "properties": {
+          "number": { "type": "integer" },
+          "code": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/ViewOverviewStatus" },
+          "progress": { "type": "number", "minimum": 0, "maximum": 100 },
+          "ownerRole": { "type": "string" },
+          "flag": { "type": "object", "required": ["label", "tone"], "properties": { "label": { "type": "string" }, "tone": { "$ref": "#/components/schemas/ViewOverviewTone" } } },
+          "link": { "type": "object", "required": ["label", "slug"], "properties": { "label": { "type": "string" }, "slug": { "type": "string" } } },
+          "rule": { "type": "string" }
+        },
+        "x-source": "src/lib/types.ts:114-125"
+      },
+      "ViewOverviewNextStep": {
+        "type": "object",
+        "required": ["phase", "who", "what", "href"],
+        "properties": {
+          "phase": { "type": "integer" },
+          "who": { "type": "string" },
+          "what": { "type": "string" },
+          "href": { "type": "string" },
+          "cli": { "type": "string" },
+          "more": { "type": "integer" }
+        },
+        "x-source": "src/lib/types.ts:112"
+      },
+      "ViewOverviewFacts": {
+        "type": "object",
+        "required": ["files", "jobs", "screens", "unknowns", "tasks", "security", "traceability", "domainParity"],
+        "properties": {
+          "files": { "type": "object", "required": ["total", "parsed", "unparsed", "analyzed"], "properties": { "total": { "type": "integer" }, "parsed": { "type": "integer" }, "unparsed": { "type": ["integer", "null"] }, "analyzed": { "type": "integer" } } },
+          "jobs": { "type": "object", "required": ["total", "renewed", "active", "pendingSpec"], "properties": { "total": { "type": "integer" }, "renewed": { "type": "integer" }, "active": { "type": "integer" }, "pendingSpec": { "type": "integer" } } },
+          "screens": { "type": "object", "required": ["total", "mapped", "deprecated"], "properties": { "total": { "type": "integer" }, "mapped": { "type": "integer" }, "deprecated": { "type": ["integer", "null"] } } },
+          "unknowns": { "type": "object", "required": ["open", "resolved", "blocking"], "properties": { "open": { "type": "integer" }, "resolved": { "type": "integer" }, "blocking": { "type": "integer" } } },
+          "tasks": { "type": "object", "required": ["total", "done", "inProgress", "blockedByRfc"], "properties": { "total": { "type": "integer" }, "done": { "type": "integer" }, "inProgress": { "type": "integer" }, "blockedByRfc": { "type": "integer" } } },
+          "security": {
+            "type": "object",
+            "required": ["measured", "critical", "high", "medium", "low"],
+            "properties": {
+              "measured": { "type": "boolean" },
+              "critical": { "type": "integer" },
+              "high": { "type": "integer" },
+              "medium": { "type": "integer" },
+              "low": { "type": "integer" },
+              "headline": { "type": "string" },
+              "scope": { "type": "string", "enum": ["legacy", "target"] }
+            }
+          },
+          "traceability": { "type": "object", "required": ["linkedFiles", "totalFiles", "isolatedHelpers"], "properties": { "linkedFiles": { "type": "integer" }, "totalFiles": { "type": "integer" }, "isolatedHelpers": { "type": ["integer", "null"] } } },
+          "domainParity": { "type": "object", "required": ["complete", "total"], "properties": { "complete": { "type": "integer" }, "total": { "type": "integer" } } }
+        },
+        "x-source": "src/lib/types.ts:129-141"
+      },
+      "ViewOverviewDecision": {
+        "type": "object",
+        "required": ["id", "title", "body", "blocking", "category", "categoryLabel", "affects", "pendingOn", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "body": { "type": "array", "description": "Rich text: plain strings and inline code spans.", "items": { "oneOf": [{ "type": "string" }, { "type": "object", "required": ["code"], "properties": { "code": { "type": "string" } } }] } },
+          "blocking": { "type": "boolean" },
+          "category": { "type": "string", "enum": ["impact", "security", "compliance", "tech-note"] },
+          "categoryLabel": { "type": "string" },
+          "affects": { "type": "array", "items": { "type": "string" } },
+          "pendingOn": { "type": "object", "required": ["roleLabel"], "properties": { "personId": { "type": "string" }, "roleLabel": { "type": "string" } } },
+          "createdAt": { "type": "string" }
+        },
+        "x-source": "src/lib/types.ts:145-156"
+      },
+      "ViewOverviewTestRun": {
+        "type": "object",
+        "required": ["runId", "suites"],
+        "properties": {
+          "runId": { "type": "string" },
+          "suites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "passed", "total"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "passed": { "type": "integer" },
+                "total": { "type": "integer" },
+                "skipped": { "type": "integer" },
+                "unit": { "type": "string", "enum": ["tests", "checks"] }
+              }
+            }
+          }
+        },
+        "x-source": "src/lib/types.ts:160-174"
+      },
+      "ViewOverviewBusinessJob": {
+        "type": "object",
+        "required": ["id", "title", "domain", "status", "progress"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "domain": { "type": "string" },
+          "status": { "$ref": "#/components/schemas/ViewOverviewStatus" },
+          "statusLabel": { "type": "string" },
+          "progress": { "type": "number", "minimum": 0, "maximum": 100 },
+          "file": { "type": "string" },
+          "testsPassed": { "type": "integer" },
+          "testsTotal": { "type": "integer" },
+          "note": { "type": "object", "required": ["text", "tone"], "properties": { "text": { "type": "string" }, "tone": { "$ref": "#/components/schemas/ViewOverviewTone" }, "decisionId": { "type": "string" } } }
+        },
+        "x-source": "src/lib/types.ts:178-190"
+      },
+      "ViewOverviewArtifact": {
+        "type": "object",
+        "required": ["id", "fileName", "kind", "caption", "action", "href"],
+        "properties": {
+          "id": { "type": "string" },
+          "fileName": { "type": "string" },
+          "kind": { "type": "string", "enum": ["json", "csv", "xml", "zip", "other"] },
+          "sha256": { "type": "string" },
+          "caption": { "type": "string" },
+          "action": { "type": "string", "enum": ["inspect", "download"] },
+          "href": { "type": "string", "description": "Workspace files link to /api/files?path=… (filesDownload; workspace-adapter.ts:135)." }
+        },
+        "x-source": "src/lib/types.ts:192-200"
+      },
+      "ViewOverviewMetricCard": {
+        "type": "object",
+        "required": ["id", "label", "icon", "value", "caption", "bar", "emphasis", "href"],
+        "description": "Derived on the server by metricCards(d); 8 cards in order files, jobs, screens, unknowns, tasks, tests, security, ship.",
+        "properties": {
+          "id": { "type": "string", "enum": ["files", "jobs", "screens", "unknowns", "tasks", "tests", "security", "ship"] },
+          "label": { "type": "string" },
+          "icon": { "type": "string" },
+          "value": { "type": "string" },
+          "qualifier": { "type": "object", "required": ["text", "tone"], "properties": { "text": { "type": "string" }, "tone": { "$ref": "#/components/schemas/ViewOverviewTone" }, "variant": { "type": "string", "enum": ["text", "badge"] } } },
+          "caption": { "type": "string" },
+          "bar": { "type": "array", "items": { "type": "object", "required": ["value", "tone"], "properties": { "value": { "type": "number", "description": "Percent of bar width." }, "tone": { "$ref": "#/components/schemas/ViewOverviewTone" } } } },
+          "emphasis": { "type": "string", "enum": ["default", "critical", "muted"] },
+          "href": { "type": "string" }
+        },
+        "x-source": "src/lib/derive.ts:69-80,82-137"
+      },
+      "ViewDashboard": {
+        "type": "object",
+        "required": ["generatedAt", "source", "user", "project", "engine", "nav", "notificationsUnread", "scope", "gate", "activePhase", "phases", "facts", "shipReadiness", "decisions", "people", "tests", "jobs", "artifacts", "decisionQueue", "metricCards"],
+        "properties": {
+          "generatedAt": { "type": "string", "description": "ISO date-time." },
+          "source": {
+            "type": "object",
+            "required": ["kind"],
+            "description": "Only the kind; the workspace path of the legacy field is left out (no screen shows it). 'demo' tells the shell to hide the step chip, health chip and run notices (layout.tsx:18-20,30).",
+            "properties": { "kind": { "type": "string", "enum": ["workspace", "demo"] } }
+          },
+          "user": { "$ref": "#/components/schemas/ViewOverviewPerson" },
+          "project": {
+            "type": "object",
+            "required": ["id", "name", "repo", "branch"],
+            "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "repo": { "type": "string" }, "branch": { "type": "string" } },
+            "x-source": "src/lib/types.ts:76-81"
+          },
+          "engine": {
+            "type": "object",
+            "required": ["version", "commit", "sync", "state", "lastSweepAt"],
+            "properties": {
+              "version": { "type": "string" },
+              "commit": { "type": "string" },
+              "sync": { "type": "string", "enum": ["synced", "syncing", "error"] },
+              "state": { "type": "string", "enum": ["idle", "running", "error"] },
+              "lastSweepAt": { "type": "string" },
+              "staleReason": { "type": "string" }
+            },
+            "x-source": "src/lib/types.ts:66-74"
+          },
+          "nav": { "type": "array", "items": { "$ref": "#/components/schemas/ViewOverviewNavSection" } },
+          "notificationsUnread": { "type": "integer", "description": "In a team: my work items; alone: blocking decisions (workspace-adapter.ts:219)." },
+          "scope": { "type": "object", "required": ["legacy", "target"], "properties": { "legacy": { "$ref": "#/components/schemas/ViewOverviewStack" }, "target": { "$ref": "#/components/schemas/ViewOverviewStack" } } },
+          "mode": { "type": "string", "enum": ["renew", "evolve"] },
+          "analysisKind": { "type": ["string", "null"], "enum": ["analyze", "scan", null] },
+          "quality": { "type": "object", "required": ["passed", "total"], "properties": { "passed": { "type": "integer" }, "total": { "type": "integer" } } },
+          "gate": {
+            "type": "object",
+            "required": ["phaseNumber", "status", "blockingDecisionIds", "headline", "detail"],
+            "properties": {
+              "phaseNumber": { "type": "integer" },
+              "status": { "$ref": "#/components/schemas/ViewOverviewStatus" },
+              "blockingDecisionIds": { "type": "array", "items": { "type": "string" } },
+              "headline": { "type": "string" },
+              "detail": { "type": "string" }
+            },
+            "x-source": "src/lib/types.ts:92-98"
+          },
+          "activePhase": { "type": "integer" },
+          "next": { "oneOf": [{ "$ref": "#/components/schemas/ViewOverviewNextStep" }, { "type": "null" }] },
+          "phases": { "type": "array", "items": { "$ref": "#/components/schemas/ViewOverviewPhase" } },
+          "facts": { "$ref": "#/components/schemas/ViewOverviewFacts" },
+          "shipReadiness": {
+            "type": "object",
+            "required": ["score"],
+            "properties": {
+              "score": { "type": "number" },
+              "phasesComplete": { "type": "integer" },
+              "phasesTotal": { "type": "integer" },
+              "breakdown": { "type": "array", "items": { "type": "object", "required": ["label", "points", "max"], "properties": { "label": { "type": "string" }, "points": { "type": "number" }, "max": { "type": "number" } } } }
+            },
+            "x-source": "src/lib/types.ts:100-107"
+          },
+          "decisions": { "type": "array", "items": { "$ref": "#/components/schemas/ViewOverviewDecision" } },
+          "people": { "type": "array", "description": "Always [] for a workspace (workspace-adapter.ts:258); the demo mock may fill it. The page maps id → name for the decision queue (status/page.tsx:28).", "items": { "$ref": "#/components/schemas/ViewOverviewPerson" } },
+          "tests": { "$ref": "#/components/schemas/ViewOverviewTestRun" },
+          "jobs": { "type": "array", "items": { "$ref": "#/components/schemas/ViewOverviewBusinessJob" } },
+          "artifacts": { "type": "array", "items": { "$ref": "#/components/schemas/ViewOverviewArtifact" } },
+          "auditPackage": { "type": "object", "required": ["href", "sizeBytes"], "properties": { "href": { "type": "string" }, "sizeBytes": { "type": "integer" } } },
+          "decisionQueue": {
+            "type": "object",
+            "required": ["items", "blockingTotal", "total", "open"],
+            "description": "Derived: decisionQueue(d) with n = 3 — blocking decisions, oldest first, top 3 (derive.ts:142-145).",
+            "properties": {
+              "items": { "type": "array", "maxItems": 3, "items": { "$ref": "#/components/schemas/ViewOverviewDecision" } },
+              "blockingTotal": { "type": "integer" },
+              "total": { "type": "integer" },
+              "open": { "type": "integer" }
+            }
+          },
+          "metricCards": { "type": "array", "description": "Derived: metricCards(d) (derive.ts:82-137).", "items": { "$ref": "#/components/schemas/ViewOverviewMetricCard" } }
+        },
+        "x-source": "src/lib/types.ts:204-233; src/lib/server/workspace-adapter.ts:207-262; src/lib/derive.ts:82-145"
+      },
+      "ViewJourneyStep": {
+        "type": "object",
+        "required": ["id", "title", "why", "who", "state", "detail", "href"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "why": { "type": "string", "description": "Final steps: the proof sentence (journey.ts:133)." },
+          "who": { "type": "string" },
+          "state": { "type": "string", "enum": ["done", "now", "ready", "open", "waiting", "optional", "running"] },
+          "detail": { "type": "string" },
+          "href": { "type": "string" },
+          "action": { "type": "string", "enum": ["profile", "claude-install", "claude-login", "agents-on", "trust", "git-init", "git-identity", "remote", "update-tool", "protect", "analyze"] },
+          "problems": { "type": "array", "items": { "type": "string" } },
+          "runId": { "type": ["string", "null"] },
+          "how": { "type": "array", "items": { "type": "string" } },
+          "where": { "type": "string" },
+          "waitsFor": { "type": "string" },
+          "part": { "type": "string", "enum": ["Understand", "Decide & specify", "Design", "Build"] }
+        },
+        "x-source": "src/lib/server/journey.ts:28-42"
+      },
+      "ViewJourneyPhase": {
+        "type": "object",
+        "required": ["id", "n", "title", "summary", "state", "done", "total", "steps"],
+        "properties": {
+          "id": { "type": "string", "enum": ["starting", "processing", "final"] },
+          "n": { "type": "integer", "enum": [1, 2, 3] },
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "state": { "type": "string", "enum": ["done", "now", "later"] },
+          "done": { "type": "integer" },
+          "total": { "type": "integer" },
+          "steps": { "type": "array", "items": { "$ref": "#/components/schemas/ViewJourneyStep" } }
+        },
+        "x-source": "src/lib/server/journey.ts:43,146-148"
+      },
+      "ViewJourney": {
+        "type": "object",
+        "required": ["phases", "currentStep", "current", "next", "done", "total", "name"],
+        "properties": {
+          "phases": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/components/schemas/ViewJourneyPhase" }, "description": "journey(ws): starting, processing, final." },
+          "currentStep": {
+            "description": "currentStep(phases) for the top bar chip; null when no step is open (journey.ts:158-165).",
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["n", "total", "title", "who", "href", "state", "phase"],
+                "properties": {
+                  "n": { "type": "integer", "description": "0 while the current step is a Starting setup step." },
+                  "total": { "type": "integer" },
+                  "title": { "type": "string" },
+                  "who": { "type": "string" },
+                  "href": { "type": "string" },
+                  "state": { "type": "string", "enum": ["done", "now", "ready", "open", "waiting", "optional", "running"] },
+                  "phase": { "type": "string", "enum": ["processing", "final", "starting"] }
+                }
+              },
+              { "type": "null" }
+            ],
+            "x-source": "src/lib/server/journey.ts:152"
+          },
+          "current": { "type": "string", "enum": ["starting", "processing", "final"], "description": "Derived: id of the phase the page treats as current (start-here/page.tsx:93)." },
+          "next": { "type": ["string", "null"], "description": "Derived: id of the step on the 'your next step' card in the current phase, null when none (start-here/page.tsx:94)." },
+          "done": { "type": "integer", "description": "Derived: sum of phase done (start-here/page.tsx:98)." },
+          "total": { "type": "integer", "description": "Derived: sum of phase total (start-here/page.tsx:98)." },
+          "name": { "type": "string", "description": "The name the page pre-fills: LREP_USER, else settings.userName, else whoAmI(ws); 'unknown' when none (the page then pre-fills ''; start-here/page.tsx:97,144,157)." }
+        },
+        "x-source": "src/app/(app)/start-here/page.tsx:88,91-98; src/lib/server/journey.ts:124,158-165"
+      },
+      "ViewScheduleSummary": {
+        "type": "object",
+        "required": ["date", "basis", "target", "variance", "undated", "excludesSignoff"],
+        "properties": {
+          "date": { "type": ["string", "null"], "description": "Expected G3 date (completion.date)." },
+          "basis": { "type": "string", "description": "completion.basis, e.g. 'measured', 'team estimate', 'no basis'." },
+          "target": { "type": ["string", "null"], "description": "completion.target (plan target for G3)." },
+          "variance": { "type": ["integer", "null"], "description": "Working days; positive = later than the target." },
+          "undated": { "type": "integer", "description": "s.undated.length." },
+          "excludesSignoff": { "type": "boolean" }
+        },
+        "x-source": "src/components/dashboard/ScheduleStrip.tsx:4; src/app/(app)/status/page.tsx:34"
+      },
+      "ViewSchedule": {
+        "type": "object",
+        "required": ["schedule"],
+        "properties": {
+          "schedule": { "oneOf": [{ "$ref": "#/components/schemas/ViewScheduleSummary" }, { "type": "null" }], "description": "null: not applicable, computeSchedule threw, or demo mode (status/page.tsx:29-35)." }
+        },
+        "x-source": "src/app/(app)/status/page.tsx:30-36"
+      },
+      "ViewMyWorkDigest": {
+        "type": "object",
+        "required": ["digest", "digestSchedule"],
+        "properties": {
+          "digest": {
+            "description": "null when me === 'unknown' (my-work/page.tsx:43).",
+            "oneOf": [
+              { "type": "object", "required": ["text"], "properties": { "text": { "type": "string", "description": "digest(ws, {me, sinceIso: sinceOf('24h')}).text (digest.mjs:57)." } } },
+              { "type": "null" }
+            ]
+          },
+          "digestSchedule": {
+            "description": "null when me === 'unknown'.",
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["cron", "steps"],
+                "properties": {
+                  "cron": { "type": "string", "description": "Weekdays 07:45 cron line (digest.mjs:89)." },
+                  "steps": { "type": "array", "items": { "type": "string" }, "description": "3 setup sentences (digest.mjs:92-96)." }
+                }
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "x-source": "src/app/(app)/my-work/page.tsx:47-48; lrep/lib/digest.mjs:34-57,85-97"
+      },
+      "ViewMe": {
+        "type": "object",
+        "required": ["me", "member", "hasTeam"],
+        "description": "Limited team-identity PII (ADR-002): only the current person's name and roles.",
+        "properties": {
+          "me": { "type": "string", "description": "whoAmI(ws); 'unknown' when no name is set." },
+          "member": {
+            "description": "memberOf(ws, me) reduced to roles; the roster e-mail is left out. null when not in the roster.",
+            "oneOf": [
+              { "type": "object", "required": ["roles"], "properties": { "roles": { "type": "array", "items": { "type": "string" } } } },
+              { "type": "null" }
+            ]
+          },
+          "hasTeam": { "type": "boolean" }
+        },
+        "x-source": "src/app/(app)/my-work/page.tsx:22,24,29; lrep/lib/team.mjs:37,40"
+      },
+      "ViewSettingsMachine": {
+        "type": "object",
+        "required": ["authVars", "settingsFile", "canCopy", "workspace", "workspaceSource"],
+        "properties": {
+          "authVars": {
+            "type": "array",
+            "description": "Names only, never values: the subset of ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK, CLAUDE_CODE_USE_VERTEX, CLAUDE_CODE_USE_FOUNDRY that is set (config.ts:38,41).",
+            "items": { "type": "string", "enum": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"] }
+          },
+          "settingsFile": { "type": "string", "description": "$LREP_HOME/settings.json, else ~/.lrep/settings.json (settings.ts:29)." },
+          "canCopy": { "type": "boolean", "description": "canCopy(ws): the workspace is a git repo with a HEAD commit (worktree.mjs:28-30)." },
+          "workspace": { "type": "string", "description": "workspacePath(): the effective, valid workspace (config.ts:22-27)." },
+          "workspaceSource": { "type": ["string", "null"], "enum": ["env", "settings", null], "description": "workspaceSource(); 'env' = fixed by LREP_WORKSPACE (settings/page.tsx:49-50)." }
+        },
+        "x-source": "src/app/(app)/settings/page.tsx:21,26,48-51,66,79"
+      },
+      "ViewTeamSpendRow": {
+        "type": "object",
+        "required": ["key", "label", "runs", "usd"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" },
+          "runs": { "type": "integer" },
+          "usd": { "type": "number", "description": "Reported cost, rounded to cents." }
+        },
+        "x-source": "lrep/lib/spend.mjs:30,52-53,69"
+      },
+      "ViewTeamSpend": {
+        "type": "object",
+        "required": ["runs", "costed", "usd", "by"],
+        "properties": {
+          "runs": { "type": "integer", "description": "Finished runs in the team run log." },
+          "costed": { "type": "integer", "description": "Runs with a reported cost." },
+          "usd": { "type": "number", "description": "Total reported cost, rounded to cents." },
+          "by": {
+            "type": "object",
+            "required": ["piece", "epic", "step", "model", "person"],
+            "properties": {
+              "piece": { "type": "array", "items": { "$ref": "#/components/schemas/ViewTeamSpendRow" } },
+              "epic": { "type": "array", "items": { "$ref": "#/components/schemas/ViewTeamSpendRow" } },
+              "step": { "type": "array", "items": { "$ref": "#/components/schemas/ViewTeamSpendRow" } },
+              "model": { "type": "array", "items": { "$ref": "#/components/schemas/ViewTeamSpendRow" } },
+              "person": { "type": "array", "items": { "$ref": "#/components/schemas/ViewTeamSpendRow" }, "description": "key/label = the run log's by name ('unknown' when missing)." }
+            }
+          }
+        },
+        "x-source": "src/components/team/SpendCard.tsx:4; lrep/lib/spend.mjs:70"
+      },
+      "ViewSetupRecent": {
+        "type": "object",
+        "required": ["path", "name", "openedAt", "valid"],
+        "properties": {
+          "path": { "type": "string" },
+          "name": { "type": "string" },
+          "openedAt": { "type": "string" },
+          "valid": { "type": "boolean", "description": "isWorkspace(path): the folder holds .lrep/project.json (config.ts:15)." }
+        },
+        "x-source": "src/app/setup/page.tsx:14; src/lib/server/settings.ts:10-25"
+      },
+      "ViewSetup": {
+        "type": "object",
+        "required": ["defaultName", "recent", "envLocked", "hasWorkspace"],
+        "properties": {
+          "defaultName": { "type": "string", "description": "LREP_USER, else settings.userName, else git config user.name (no -C), else '' (setup/page.tsx:22; who.ts:4-6). Limited PII (ADR-002): only this resolved string." },
+          "recent": { "type": "array", "maxItems": 10, "items": { "$ref": "#/components/schemas/ViewSetupRecent" } },
+          "envLocked": { "type": "boolean", "description": "!!LREP_WORKSPACE (setup/page.tsx:22)." },
+          "hasWorkspace": { "type": "boolean", "description": "!!workspacePath() (setup/page.tsx:22; config.ts:22-27)." }
+        },
+        "x-source": "src/app/setup/page.tsx:13-14,22"
+      },
+      "ViewMenuGroups": {
+        "type": "object",
+        "required": ["analyzed", "measuredAt", "rootLabel", "counts", "frameworks", "screens", "initial", "confirmed", "scope", "scopePicker", "workByGroup"],
+        "properties": {
+          "analyzed": { "type": "boolean", "description": "false → 'No analysis yet' card (page.tsx:24-35); all other fields null." },
+          "measuredAt": { "type": ["string", "null"], "description": "menu-groups.json at; the page shows the first 10 characters (page.tsx:50)." },
+          "rootLabel": { "type": ["string", "null"], "description": "inventory.summary.root split on '/', last two segments joined with '/' (page.tsx:50)." },
+          "counts": { "oneOf": [{ "$ref": "#/components/schemas/ViewMenuGroupsCounts" }, { "type": "null" }] },
+          "frameworks": { "type": ["array", "null"], "maxItems": 10, "items": { "type": "string" }, "description": "profile.frameworks names, not declaredOnly, category not build/test, first 10 (page.tsx:44)." },
+          "screens": { "type": ["object", "null"], "additionalProperties": { "$ref": "#/components/schemas/ViewMenuGroupsScreenInfo" }, "description": "Screen path → info, from every proposed group's screens (page.tsx:38-39)." },
+          "initial": { "type": ["array", "null"], "items": { "$ref": "#/components/schemas/ViewMenuGroupsEditableGroup" }, "description": "Confirmed allGroups with proposedFrom when confirmed, else the proposed groups (page.tsx:40-43)." },
+          "confirmed": { "oneOf": [{ "$ref": "#/components/schemas/ViewMenuGroupsConfirmed" }, { "type": "null" }], "description": "null when the groups are not confirmed (page.tsx:81)." },
+          "scope": { "oneOf": [{ "$ref": "#/components/schemas/ViewMenuGroupsEditorScope" }, { "type": "null" }], "description": "GroupEditor scope (page.tsx:82)." },
+          "scopePicker": { "oneOf": [{ "$ref": "#/components/schemas/ViewMenuGroupsScopePicker" }, { "type": "null" }], "description": "null unless confirmed and scopePage returns data (page.tsx:62-65)." },
+          "workByGroup": { "oneOf": [{ "$ref": "#/components/schemas/ViewMenuGroupsWork" }, { "type": "null" }], "description": "null unless confirmed and groupStatus has groups (page.tsx:66-78)." }
+        },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:23-84"
+      },
+      "ViewMenuGroupsCounts": {
+        "type": "object",
+        "required": ["sourceFiles", "uiRoutes", "serverRoutes", "tables", "stores", "unresolved"],
+        "properties": {
+          "sourceFiles": { "type": ["integer", "null"], "description": "profile.totals.sourceFiles" },
+          "uiRoutes": { "type": ["integer", "null"], "description": "inventory.summary.counts.uiRoutes (screens)" },
+          "serverRoutes": { "type": ["integer", "null"] },
+          "tables": { "type": ["integer", "null"] },
+          "stores": { "type": "integer", "description": "menu-groups.json stores length (data stores)" },
+          "unresolved": { "type": ["integer", "null"], "description": "Shown in warning colour when > 0." }
+        },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:45,52-59"
+      },
+      "ViewMenuGroupsScreenInfo": {
+        "type": "object",
+        "required": ["path", "component", "guard", "stores", "apiCalls", "menuItem"],
+        "properties": {
+          "path": { "type": "string" },
+          "component": { "type": ["string", "null"] },
+          "guard": { "type": ["string", "null"], "description": "First guard, or null." },
+          "stores": { "type": "integer", "description": "Count." },
+          "apiCalls": { "type": "integer", "description": "Count." },
+          "menuItem": { "type": ["string", "null"] }
+        },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:39; src/components/pages/GroupEditor.tsx:10"
+      },
+      "ViewMenuGroupsEditableGroup": {
+        "type": "object",
+        "required": ["id", "title", "screens"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "screens": { "type": "array", "items": { "type": "string" } },
+          "proposedFrom": { "type": "string", "description": "Proposed group id (link to its measurement document); omitted when no proposed group holds all the screens." }
+        },
+        "x-source": "src/lib/group-scope.ts:4; src/app/(app)/menu-groups/page.tsx:40-43"
+      },
+      "ViewMenuGroupsConfirmed": {
+        "type": "object",
+        "required": ["by", "at"],
+        "properties": { "by": { "type": "string", "description": "confirmedBy (name shown in the badge)" }, "at": { "type": "string", "description": "confirmedAt" } },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:81"
+      },
+      "ViewMenuGroupsEditorScope": {
+        "type": "object",
+        "required": ["decided", "out"],
+        "properties": {
+          "decided": { "type": "boolean" },
+          "out": { "type": "array", "items": { "type": "object", "required": ["id", "reason"], "properties": { "id": { "type": "string" }, "reason": { "type": "string" } } } }
+        },
+        "x-source": "src/lib/group-scope.ts:6; src/app/(app)/menu-groups/page.tsx:82"
+      },
+      "ViewMenuGroupsScopePicker": {
+        "type": "object",
+        "required": ["groups", "state"],
+        "properties": {
+          "groups": { "type": "array", "items": { "$ref": "#/components/schemas/ViewMenuGroupsScopeGroup" } },
+          "state": { "$ref": "#/components/schemas/ViewMenuGroupsScopeState" }
+        },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:63-64; lrep/lib/coexist.mjs:152-166"
+      },
+      "ViewMenuGroupsScopeGroup": {
+        "type": "object",
+        "required": ["id", "title", "screens", "routes", "tables", "decisions", "epic", "inScope", "reason"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "screens": { "type": "integer" },
+          "routes": { "type": "integer" },
+          "tables": { "type": "integer" },
+          "decisions": { "type": "integer", "description": "Open decisions of the group." },
+          "epic": { "type": ["object", "null"], "required": ["id", "status"], "properties": { "id": { "type": "string" }, "status": { "type": "string" } } },
+          "inScope": { "type": "boolean" },
+          "reason": { "type": "string" }
+        },
+        "x-source": "lrep/lib/coexist.mjs:159-164; src/components/pages/ScopePicker.tsx:9"
+      },
+      "ViewMenuGroupsScopeState": {
+        "type": "object",
+        "required": ["decided", "partial", "decidedBy", "decidedAt", "note", "undecided"],
+        "properties": {
+          "decided": { "type": "boolean" },
+          "partial": { "type": "boolean" },
+          "decidedBy": { "type": ["string", "null"] },
+          "decidedAt": { "type": ["string", "null"] },
+          "note": { "type": "string" },
+          "undecided": { "type": "array", "items": { "type": "string" }, "description": "Group ids." }
+        },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:64; src/components/pages/ScopePicker.tsx:10"
+      },
+      "ViewMenuGroupsWork": {
+        "type": "object",
+        "required": ["basis", "groups", "live", "liveActive"],
+        "properties": {
+          "basis": { "type": "string", "description": "Order basis (footnote)." },
+          "groups": { "type": "array", "items": { "$ref": "#/components/schemas/ViewMenuGroupsGroupStatus" } },
+          "live": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/components/schemas/ViewMenuGroupsLiveItem" } }, "description": "liveIndex(liveWork(ws)).group: group id → live items." },
+          "liveActive": { "type": "boolean", "description": "liveWork(ws) is not empty; the page auto-refreshes every 5 s while true (page.tsx:72)." }
+        },
+        "x-source": "src/app/(app)/menu-groups/page.tsx:68-75"
+      },
+      "ViewMenuGroupsGroupStatus": {
+        "type": "object",
+        "required": ["n", "id", "title", "basis", "epic", "openDecisions", "stages", "legacy"],
+        "properties": {
+          "n": { "type": "integer" },
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "basis": { "type": "string" },
+          "epic": { "type": ["object", "null"], "required": ["id", "status"], "properties": { "id": { "type": "string" }, "status": { "type": "string" } } },
+          "openDecisions": { "type": "array", "items": { "type": "string" }, "description": "Open decision ids of the Epic; the table shows the count." },
+          "stages": {
+            "type": "object",
+            "required": ["spec", "screens", "contract", "build"],
+            "properties": {
+              "spec": { "$ref": "#/components/schemas/ViewMenuGroupsStage" },
+              "screens": { "$ref": "#/components/schemas/ViewMenuGroupsStage" },
+              "contract": { "$ref": "#/components/schemas/ViewMenuGroupsStage" },
+              "build": { "$ref": "#/components/schemas/ViewMenuGroupsStage" }
+            }
+          },
+          "legacy": {
+            "type": ["object", "null"],
+            "required": ["functions", "specified", "dropped", "routes", "inContract", "screens", "designed", "parityPassed"],
+            "properties": {
+              "functions": { "type": "integer" },
+              "specified": { "type": "integer" },
+              "dropped": { "type": "integer" },
+              "routes": { "type": "integer" },
+              "inContract": { "type": "integer" },
+              "screens": { "type": "integer" },
+              "designed": { "type": "integer" },
+              "parityPassed": { "type": "integer" }
+            },
+            "description": "null when coverage is not applicable or fails (progress.mjs:56)."
+          }
+        },
+        "x-source": "lrep/lib/progress.mjs:98-103; src/components/activity/GroupWorkTable.tsx:27-44"
+      },
+      "ViewMenuGroupsStage": {
+        "type": "object",
+        "required": ["state", "label"],
+        "properties": {
+          "state": { "type": "string", "enum": ["not-started", "no-epic", "n/a", "partial", "review", "changes", "done"] },
+          "label": { "type": "string" }
+        },
+        "x-source": "lrep/lib/progress.mjs:66-95; src/components/activity/StageBadge.tsx:5-7"
+      },
+      "ViewMenuGroupsLiveItem": {
+        "type": "object",
+        "required": ["runId", "kind", "doing", "target", "screen", "startedAt", "by", "continues", "machine"],
+        "properties": {
+          "runId": { "type": ["string", "null"] },
+          "kind": { "type": "string", "enum": ["agent", "command", "queued", "teammate"] },
+          "doing": { "type": "string" },
+          "target": { "type": ["string", "null"] },
+          "screen": { "type": ["string", "null"] },
+          "startedAt": { "type": ["string", "null"] },
+          "by": { "type": ["string", "null"], "description": "Name shown in the chip (team identity, ADR-002)." },
+          "continues": { "type": ["string", "null"] },
+          "machine": { "type": ["string", "null"], "description": "Teammate's machine name shown in the chip; null for this machine." }
+        },
+        "x-source": "src/lib/server/activity.ts:18-36; src/components/activity/LiveChips.tsx:21-28"
+      },
+      "ViewMeasure": {
+        "type": "object",
+        "required": ["id", "file", "markdown"],
+        "properties": {
+          "id": { "type": "string" },
+          "file": { "type": "string", "description": "mapping/analysis/measure/{id}.md (footer)." },
+          "markdown": { "type": "string", "description": "File text, UTF-8, unchanged." }
+        },
+        "x-source": "src/app/(app)/menu-groups/[id]/page.tsx:18-24"
+      },
+      "ViewLegacyAnalysis": {
+        "type": "object",
+        "required": ["mode", "evolve", "legacy", "inventory", "architecture", "scan"],
+        "properties": {
+          "mode": { "type": "string", "enum": ["analyze", "scan", "none"] },
+          "evolve": { "type": "boolean", "description": "project.mode === 'evolve' (page.tsx:23,28,48)." },
+          "legacy": { "type": ["string", "null"], "description": "project.legacy, shown in the intro (page.tsx:28,65)." },
+          "inventory": { "oneOf": [{ "$ref": "#/components/schemas/ViewLegacyAnalysisInventory" }, { "type": "null" }] },
+          "architecture": { "oneOf": [{ "$ref": "#/components/schemas/ViewLegacyAnalysisArchitecture" }, { "type": "null" }], "description": "Only in mode analyze; null otherwise." },
+          "scan": { "oneOf": [{ "$ref": "#/components/schemas/ViewLegacyAnalysisScan" }, { "type": "null" }] }
+        },
+        "x-source": "src/app/(app)/legacy-analysis-results/page.tsx:18-79"
+      },
+      "ViewLegacyAnalysisInventory": {
+        "type": "object",
+        "required": ["at", "counts", "extractors", "limitations", "scoped", "groupTitles", "routes", "screens", "tables", "unresolved"],
+        "properties": {
+          "at": { "type": "string" },
+          "counts": { "type": "object", "additionalProperties": { "type": ["integer", "null"] }, "description": "inventory.summary.counts; the page reads serverRoutes, uiRoutes, tables, clientCallsMatched, clientCalls, serverRoutesCalledByUi, unresolved." },
+          "extractors": { "type": "array", "items": { "type": "string" } },
+          "limitations": { "type": "array", "items": { "type": "string" } },
+          "scoped": { "type": "boolean" },
+          "groupTitles": { "type": "object", "additionalProperties": { "type": "string" } },
+          "routes": { "type": "array", "items": { "$ref": "#/components/schemas/ViewLegacyAnalysisInvRoute" } },
+          "screens": { "type": "array", "items": { "$ref": "#/components/schemas/ViewLegacyAnalysisInvScreen" } },
+          "tables": { "type": "array", "items": { "$ref": "#/components/schemas/ViewLegacyAnalysisInvTable" } },
+          "unresolved": { "type": "array", "items": { "$ref": "#/components/schemas/ViewLegacyAnalysisInvIssue" } }
+        },
+        "x-source": "src/lib/server/inventory-view.ts:9-13,50-57"
+      },
+      "ViewLegacyAnalysisInvRoute": {
+        "type": "object",
+        "required": ["id", "file", "line", "tables", "readOnly", "dbOps", "guards", "groups", "inScope"],
+        "properties": {
+          "id": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "tables": { "type": "array", "items": { "type": "string" } },
+          "readOnly": { "type": ["boolean", "null"] },
+          "dbOps": { "type": "array", "items": { "type": "string" } },
+          "guards": { "type": "array", "items": { "type": "string" } },
+          "groups": { "type": "array", "items": { "type": "string" } },
+          "inScope": { "type": "boolean" }
+        },
+        "x-source": "src/lib/server/inventory-view.ts:4,53"
+      },
+      "ViewLegacyAnalysisInvScreen": {
+        "type": "object",
+        "required": ["path", "screen", "file", "line", "guards", "calls", "group", "inScope"],
+        "properties": {
+          "path": { "type": "string" },
+          "screen": { "type": ["string", "null"] },
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "guards": { "type": "array", "items": { "type": "string" } },
+          "calls": { "type": "integer" },
+          "group": { "type": ["string", "null"] },
+          "inScope": { "type": "boolean" }
+        },
+        "x-source": "src/lib/server/inventory-view.ts:5,54"
+      },
+      "ViewLegacyAnalysisInvTable": {
+        "type": "object",
+        "required": ["name", "file", "line", "routes", "groups", "inScope", "columns"],
+        "properties": {
+          "name": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "routes": { "type": "integer" },
+          "groups": { "type": "array", "items": { "type": "string" } },
+          "inScope": { "type": "boolean" },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "read", "write", "by", "uses", "at"],
+              "properties": {
+                "name": { "type": "string" },
+                "read": { "type": "boolean" },
+                "write": { "type": "boolean" },
+                "by": { "type": "array", "items": { "type": "string" } },
+                "uses": { "type": "integer" },
+                "at": { "type": "string" }
+              }
+            }
+          }
+        },
+        "x-source": "src/lib/server/inventory-view.ts:6-7,55"
+      },
+      "ViewLegacyAnalysisInvIssue": {
+        "type": "object",
+        "required": ["kind", "file", "line", "detail", "inScope"],
+        "properties": {
+          "kind": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": ["integer", "null"] },
+          "detail": { "type": "string" },
+          "inScope": { "type": "boolean" }
+        },
+        "x-source": "src/lib/server/inventory-view.ts:8,56"
+      },
+      "ViewLegacyAnalysisArchitecture": {
+        "type": "object",
+        "required": ["mermaid", "facts", "at", "groups", "confirmed"],
+        "properties": {
+          "mermaid": { "type": "string", "description": "Mermaid flowchart source, rendered in the browser." },
+          "facts": { "type": "array", "items": { "type": "object", "required": ["label", "value", "source"], "properties": { "label": { "type": "string" }, "value": { "type": "string" }, "source": { "type": "string" } } } },
+          "at": { "type": ["string", "null"] },
+          "groups": { "type": "integer" },
+          "confirmed": { "type": "boolean" }
+        },
+        "x-source": "lrep/lib/design.mjs:652-664"
+      },
+      "ViewLegacyAnalysisScan": {
+        "type": "object",
+        "required": ["summary", "routes", "riskFiles", "jobByRoute"],
+        "properties": {
+          "summary": { "$ref": "#/components/schemas/ViewLegacyAnalysisScanSummary" },
+          "routes": { "type": "array", "items": { "$ref": "#/components/schemas/ViewLegacyAnalysisScanRoute" } },
+          "riskFiles": { "type": "object", "additionalProperties": { "type": "integer" }, "description": "File → number of scan risks in it (page.tsx:57-58)." },
+          "jobByRoute": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Route id → Epic id, from jobs without errors (page.tsx:59-60)." }
+        },
+        "x-source": "src/app/(app)/legacy-analysis-results/page.tsx:56-71"
+      },
+      "ViewLegacyAnalysisScanSummary": {
+        "type": "object",
+        "required": ["scannedAt", "legacyCommit", "routes", "java", "statements", "tables", "unresolved", "limitations", "views"],
+        "properties": {
+          "scannedAt": { "type": "string" },
+          "legacyCommit": { "type": ["string", "null"] },
+          "routes": { "type": "integer" },
+          "java": { "type": "object", "required": ["controllers"], "properties": { "controllers": { "type": "integer" } } },
+          "statements": { "type": "object", "required": ["total", "unreferenced"], "properties": { "total": { "type": "integer" }, "unreferenced": { "type": "array", "items": { "type": "string" } } } },
+          "tables": { "type": "array", "items": { "type": "string" } },
+          "unresolved": { "type": "integer" },
+          "limitations": { "type": "array", "items": { "type": "string" } },
+          "views": { "type": "object", "required": ["unreachable"], "properties": { "unreachable": { "type": "array", "items": { "type": "string" } } } }
+        },
+        "x-source": "lrep/lib/types.d.ts:26-39 (subset); src/app/(app)/legacy-analysis-results/page.tsx:65-76"
+      },
+      "ViewLegacyAnalysisScanRoute": {
+        "type": "object",
+        "required": ["id", "method", "path", "handler", "file", "line", "response", "views", "chain", "tables"],
+        "properties": {
+          "id": { "type": "string" },
+          "method": { "type": "string" },
+          "path": { "type": "string" },
+          "handler": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "response": { "type": "string", "enum": ["view", "redirect", "body", "void"] },
+          "views": { "type": "array", "items": { "type": "object", "required": ["kind", "target", "file"], "properties": { "kind": { "type": "string", "enum": ["view", "redirect"] }, "target": { "type": "string" }, "file": { "type": ["string", "null"] } } } },
+          "chain": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "label", "file", "line", "layer"],
+              "properties": {
+                "kind": { "type": "string", "enum": ["method", "statement"] },
+                "label": { "type": "string" },
+                "file": { "type": "string" },
+                "line": { "type": "integer" },
+                "layer": { "type": "string" },
+                "tables": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "tables": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "lrep/lib/types.d.ts:19-21; src/components/pages/RoutesExplorer.tsx:7-8"
+      },
+      "ViewRisks": {
+        "type": "object",
+        "required": ["evolve", "legacy", "analyzed", "scanAnalyzed", "groupsConfirmed", "legacyRisks", "scanRisks", "codeRules", "codeRunFinishedAt", "audit"],
+        "properties": {
+          "evolve": { "type": "boolean", "description": "project.mode === 'evolve': heading 'Existing code' instead of 'Legacy code' (page.tsx:89)." },
+          "legacy": { "type": ["string", "null"], "description": "project.legacy, named in the 'could not be read' text (page.tsx:91)." },
+          "analyzed": { "type": "boolean", "description": "loadMapAnalysis(ws) is not null (page.tsx:91 empty-text choice)." },
+          "scanAnalyzed": { "type": "boolean", "description": "An older lrep scan result exists (p.st.analysis; page.tsx:48,91)." },
+          "groupsConfirmed": { "type": "boolean", "description": "loadMapAnalysis(ws).confirmed is set; with legacyRisks it shows the shared-leads section (page.tsx:59)." },
+          "legacyRisks": { "oneOf": [{ "$ref": "#/components/schemas/ViewRisksLegacy" }, { "type": "null" }], "description": "null when there is no inventory or showRisks threw (legacy-risks.ts:20,29)." },
+          "scanRisks": { "type": ["array", "null"], "items": { "$ref": "#/components/schemas/ViewRisksRisk" }, "description": "p.st.analysis.risks; set only when legacyRisks is null and a scan exists (page.tsx:48)." },
+          "codeRules": { "oneOf": [{ "$ref": "#/components/schemas/ViewRisksCodeRules" }, { "type": "null" }], "description": "null → 'The gate hasn't run yet.' (page.tsx:82)." },
+          "codeRunFinishedAt": { "type": ["string", "null"], "description": "finishedAt of the gate run codeRules comes from (page.tsx:84)." },
+          "audit": { "oneOf": [{ "$ref": "#/components/schemas/ViewRisksAudit" }, { "type": "null" }], "description": "First latest-gate step with an audit (page.tsx:52,85)." }
+        },
+        "x-source": "src/app/(app)/security-compliance-audit/page.tsx:47-100"
+      },
+      "ViewRisksRisk": {
+        "type": "object",
+        "required": ["id", "rule", "severity", "title", "file", "line", "snippet"],
+        "properties": {
+          "id": { "type": "string" },
+          "rule": { "type": "string" },
+          "severity": { "type": "string", "enum": ["high", "medium", "low"] },
+          "title": { "type": "string" },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "snippet": { "type": "string", "description": "Short code excerpt; secret rules give '(value hidden)' or a masked form (show.mjs:170; rules.mjs:49,91)." }
+        },
+        "x-source": "src/app/(app)/security-compliance-audit/page.tsx:20; src/lib/server/legacy-risks.ts:6"
+      },
+      "ViewRisksLegacy": {
+        "type": "object",
+        "required": ["scoped", "filesRead", "findings", "unguardedScreens", "writingRoutesWithoutGuard", "note", "at"],
+        "properties": {
+          "scoped": { "type": "boolean" },
+          "filesRead": { "type": "integer" },
+          "findings": { "type": "array", "items": { "$ref": "#/components/schemas/ViewRisksRisk" }, "description": "Sorted high → medium → low." },
+          "unguardedScreens": { "type": "array", "items": { "type": "object", "required": ["path", "file", "line"], "properties": { "path": { "type": "string" }, "file": { "type": "string" }, "line": { "type": ["integer", "null"] } } }, "description": "The page lists the first 100 and shows the full count." },
+          "writingRoutesWithoutGuard": { "type": "array", "items": { "type": "object", "required": ["id", "file", "line"], "properties": { "id": { "type": "string" }, "file": { "type": "string" }, "line": { "type": ["integer", "null"] } } }, "description": "The page lists the first 100 and shows the full count." },
+          "note": { "type": ["string", "null"] },
+          "at": { "type": "string", "description": "When the legacy was read (ISO)." }
+        },
+        "x-source": "src/lib/server/legacy-risks.ts:7,34"
+      },
+      "ViewRisksCodeRules": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["passed", "failed", "skipped"] },
+          "reason": { "type": "string", "description": "Only when skipped." },
+          "findings": { "type": "array", "items": { "$ref": "#/components/schemas/ViewRisksRisk" }, "description": "Absent when skipped." },
+          "scanned": { "type": "integer", "description": "Files scanned; absent when skipped." }
+        },
+        "x-source": "lrep/lib/gate.mjs:163,166,170; src/app/(app)/security-compliance-audit/page.tsx:82-84"
+      },
+      "ViewRisksAudit": {
+        "type": "object",
+        "required": ["critical", "high", "moderate", "low"],
+        "properties": {
+          "critical": { "type": "integer" },
+          "high": { "type": "integer" },
+          "moderate": { "type": "integer" },
+          "low": { "type": "integer" }
+        },
+        "x-source": "lrep/lib/gate.mjs:103; src/app/(app)/security-compliance-audit/page.tsx:85"
+      },
+      "ViewDecisions": {
+        "type": "object",
+        "required": ["open", "resolved", "outside"],
+        "properties": {
+          "open": { "type": "array", "items": { "$ref": "#/components/schemas/ViewDecisionsRow" }, "description": "In scope, status open (page.tsx:18)." },
+          "resolved": { "type": "array", "items": { "$ref": "#/components/schemas/ViewDecisionsRow" }, "description": "In scope, any other status (page.tsx:19)." },
+          "outside": { "type": "array", "items": { "$ref": "#/components/schemas/ViewDecisionsRow" }, "description": "Ids in outOfScopeDecisions (page.tsx:16)." }
+        },
+        "x-source": "src/app/(app)/unknowns-and-decisions/page.tsx:14-19"
+      },
+      "ViewDecisionsRow": {
+        "type": "object",
+        "required": ["id", "title", "status", "blocking", "category", "owner", "decision", "resolved_by", "affects", "answerUnclear", "errors", "file"],
+        "description": "Frontmatter values; an invalid file may lack some → null.",
+        "properties": {
+          "id": { "type": ["string", "null"] },
+          "title": { "type": ["string", "null"] },
+          "status": { "type": ["string", "null"] },
+          "blocking": { "type": "boolean", "description": "Frontmatter blocking, truthy." },
+          "category": { "type": "string", "description": "String(category || 'business')." },
+          "owner": { "type": ["string", "null"], "description": "Shown for open decisions ('Owner: …')." },
+          "decision": { "type": ["string", "null"], "description": "Shown for closed decisions." },
+          "resolved_by": { "type": ["string", "null"], "description": "Shown in the status badge." },
+          "affects": { "type": "array", "items": { "type": "string" } },
+          "answerUnclear": { "type": "boolean", "description": "answerProblem(d) is not null." },
+          "errors": { "type": "array", "items": { "type": "string" } },
+          "file": { "type": "string", "description": "Workspace-relative path (rel)." }
+        },
+        "x-source": "src/app/(app)/unknowns-and-decisions/page.tsx:25-36"
+      },
+      "ViewDecision": {
+        "type": "object",
+        "required": ["id", "title", "status", "blocking", "category", "cq", "owner", "created", "resolved", "resolved_by", "decision", "consultedCount", "file", "body", "impact", "suggestion", "problem"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": ["string", "null"] },
+          "status": { "type": ["string", "null"] },
+          "blocking": { "type": "boolean" },
+          "category": { "type": "string", "description": "String(category || 'business')." },
+          "cq": { "type": ["string", "null"], "description": "CQ1 | CQ2 | CQ3 badge." },
+          "owner": { "type": "string", "description": "String(owner || 'unassigned')." },
+          "created": { "type": "string", "description": "String(created || '—')." },
+          "resolved": { "type": ["string", "null"], "description": "Outcome date." },
+          "resolved_by": { "type": ["string", "null"] },
+          "decision": { "type": ["string", "null"], "description": "Recorded answer (outcome box)." },
+          "consultedCount": { "type": ["integer", "null"], "description": "String(consulted).split(',').length; null when consulted is empty." },
+          "file": { "type": "string", "description": "Workspace-relative path (rel)." },
+          "body": { "type": "string", "description": "Markdown body without frontmatter (docBody)." },
+          "impact": { "$ref": "#/components/schemas/ViewDecisionImpact" },
+          "suggestion": { "oneOf": [{ "$ref": "#/components/schemas/ViewDecisionSuggestion" }, { "type": "null" }], "description": "Only while status is open." },
+          "problem": { "type": ["string", "null"], "description": "answerProblem text." }
+        },
+        "x-source": "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:19-44"
+      },
+      "ViewDecisionImpact": {
+        "type": "object",
+        "required": ["id", "title", "status", "blocking", "category", "affects", "options", "groups", "jobs", "effect"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "string" },
+          "blocking": { "type": "boolean" },
+          "category": { "type": "string" },
+          "affects": { "type": "array", "items": { "type": "string" } },
+          "options": { "type": "array", "items": { "type": "string" } },
+          "groups": { "type": "array", "items": { "type": "object", "required": ["id", "title", "inScope"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "inScope": { "type": "boolean" } } } },
+          "jobs": { "type": "array", "items": { "type": "object", "required": ["id", "title", "status", "group", "waits"], "properties": { "id": { "type": "string" }, "title": { "type": "string" }, "status": { "type": "string" }, "group": { "type": ["string", "null"] }, "waits": { "type": "boolean" } } } },
+          "effect": { "type": ["string", "null"], "description": "null when not open." }
+        },
+        "x-source": "lrep/lib/decisionassist.mjs:38-46"
+      },
+      "ViewDecisionSuggestion": {
+        "type": "object",
+        "required": ["option", "text", "why", "from"],
+        "properties": {
+          "option": { "type": ["integer", "null"] },
+          "text": { "type": "string" },
+          "why": { "type": "string" },
+          "from": { "type": "string", "enum": ["agent", "rule"] }
+        },
+        "x-source": "lrep/lib/decisionassist.mjs:54,62,67,73"
+      },
+      "ViewJobs": {
+        "type": "object",
+        "required": ["evolve", "g2Signed", "basis", "liveCount", "jobs"],
+        "properties": {
+          "evolve": { "type": "boolean", "description": "st.project.mode === 'evolve' (H1 'Jobs', Review step, page.tsx:34,52)." },
+          "g2Signed": { "type": "boolean", "description": "!evolve && gateState(ws,'G2').state === 'approved' (page.tsx:35)." },
+          "basis": { "type": ["string", "null"], "description": "groupStatus(ws).basis for the order note; null in evolve mode or when there are no groups (page.tsx:39,56)." },
+          "liveCount": { "type": "integer", "description": "liveWork(ws).length; AutoRefresh runs while > 0 (page.tsx:45,55)." },
+          "jobs": {
+            "type": "array",
+            "description": "Page order: in-scope jobs by groupStatus rank (jobs without a rank last), then out-of-scope jobs (page.tsx:41-43). Empty → the 'No jobs yet' card (page.tsx:54).",
+            "items": { "oneOf": [ { "$ref": "#/components/schemas/ViewJobsInvalidRow" }, { "$ref": "#/components/schemas/ViewJobsOutOfScopeRow" }, { "$ref": "#/components/schemas/ViewJobsRow" } ] }
+          }
+        },
+        "x-source": "src/app/(app)/business-jobs-explorer/page.tsx:31-56"
+      },
+      "ViewJobsInvalidRow": {
+        "type": "object",
+        "required": ["kind", "file", "errors"],
+        "properties": {
+          "kind": { "type": "string", "const": "invalid" },
+          "file": { "type": "string", "description": "Workspace-relative path, rel(ws, j.file)." },
+          "errors": { "type": "array", "items": { "type": "string" } }
+        },
+        "x-source": "src/app/(app)/business-jobs-explorer/page.tsx:59-61"
+      },
+      "ViewJobsOutOfScopeRow": {
+        "type": "object",
+        "required": ["kind", "id", "title"],
+        "properties": {
+          "kind": { "type": "string", "const": "outOfScope" },
+          "id": { "type": "string" },
+          "title": { "type": "string" }
+        },
+        "x-source": "src/app/(app)/business-jobs-explorer/page.tsx:63-75"
+      },
+      "ViewJobsRow": {
+        "type": "object",
+        "required": ["kind", "id", "title", "status", "group", "routes", "tables", "blockers", "waiting", "next", "evidence", "groupStatus", "screens", "progress", "now"],
+        "properties": {
+          "kind": { "type": "string", "const": "job" },
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "string", "enum": ["discovered", "specified", "in_progress", "implemented", "verified"] },
+          "group": { "type": ["string", "null"] },
+          "routes": { "type": "array", "items": { "type": "string" }, "description": "JobData.routes ([] when absent); count shown, first one used by the Trace prompt (page.tsx:96,106)." },
+          "tables": { "type": "array", "items": { "type": "string" } },
+          "blockers": { "type": "array", "items": { "type": "string" }, "description": "Derived: job decisions that are blocking + blocking decisions whose affects lists the job, unique (page.tsx:76)." },
+          "waiting": { "type": "array", "items": { "type": "string" }, "description": "Derived: open job decisions, only when blockers is empty (page.tsx:79)." },
+          "next": {
+            "description": "Derived next agent step (page.tsx:20-28,78): null when verified, or when the step needs G2 and G2 is not signed (not in evolve).",
+            "oneOf": [
+              { "type": "null" },
+              { "type": "object", "required": ["label", "prompt", "mode"], "properties": { "label": { "type": "string" }, "prompt": { "type": "string" }, "mode": { "type": "string", "enum": ["plan", "edit"] } } }
+            ]
+          },
+          "evidence": {
+            "description": "jobEvidence(ws, j) for grouped jobs, else null (page.tsx:80,94,96). Only the fields the row uses.",
+            "oneOf": [
+              { "type": "null" },
+              { "type": "object", "required": ["rules", "citations", "errors"], "properties": { "rules": { "type": "integer" }, "citations": { "type": "integer" }, "errors": { "type": "array", "items": { "type": "string" } } } }
+            ]
+          },
+          "groupStatus": {
+            "description": "The group's entry of groupStatus(ws) (#n, basis tooltip, four stage badges); null in evolve mode or without a group (page.tsx:81,88,99).",
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["n", "basis", "stages"],
+                "properties": {
+                  "n": { "type": "integer" },
+                  "basis": { "type": "string" },
+                  "stages": {
+                    "type": "object",
+                    "required": ["spec", "screens", "contract", "build"],
+                    "properties": {
+                      "spec": { "$ref": "#/components/schemas/ViewJobsStage" },
+                      "screens": { "$ref": "#/components/schemas/ViewJobsStage" },
+                      "contract": { "$ref": "#/components/schemas/ViewJobsStage" },
+                      "build": { "$ref": "#/components/schemas/ViewJobsStage" }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "screens": { "type": ["integer", "null"], "description": "Screens of the confirmed group (0 when not found); null without a group (page.tsx:48,96)." },
+          "progress": { "type": "integer", "enum": [0, 25, 50, 85, 100], "description": "JOB_PROGRESS[status] ?? 0 (page.tsx:103; workspace.mjs:25)." },
+          "now": { "type": "array", "items": { "$ref": "#/components/schemas/ViewJobsLiveItem" }, "description": "Live items of the job and of its group, de-duplicated by runId ?? screen (page.tsx:46,82)." }
+        },
+        "x-source": "src/app/(app)/business-jobs-explorer/page.tsx:76-108"
+      },
+      "ViewJobsStage": {
+        "type": "object",
+        "required": ["state", "label"],
+        "properties": {
+          "state": { "type": "string", "description": "no-epic | not-started | partial | review | changes | done | n/a (progress.d.mts:1)." },
+          "label": { "type": "string" }
+        },
+        "x-source": "lrep/lib/progress.d.mts:1-2; src/components/activity/StageBadge.tsx:7-10"
+      },
+      "ViewJobsLiveItem": {
+        "type": "object",
+        "required": ["runId", "kind", "doing", "target", "screen", "by", "startedAt", "continues", "machine"],
+        "description": "The LiveItem fields LiveChips shows. Personal data field: by (ADR-002), shown on the chip. machine is the host name of a teammate's computer (teammate items only), shown on the chip.",
+        "properties": {
+          "runId": { "type": ["string", "null"] },
+          "kind": { "type": "string", "enum": ["agent", "command", "queued", "teammate"] },
+          "doing": { "type": "string" },
+          "target": { "type": ["string", "null"] },
+          "screen": { "type": ["string", "null"] },
+          "by": { "type": ["string", "null"] },
+          "startedAt": { "type": ["string", "null"] },
+          "continues": { "type": ["string", "null"] },
+          "machine": { "type": ["string", "null"] }
+        },
+        "x-source": "src/lib/server/activity.ts:18-36; src/components/activity/LiveChips.tsx:21-28"
+      },
+      "ViewJobDetail": {
+        "type": "object",
+        "required": ["id", "group", "outOfScope", "runs"],
+        "properties": {
+          "id": { "type": "string" },
+          "group": { "type": ["string", "null"] },
+          "outOfScope": { "type": ["string", "null"], "description": "outOfScopeMessage text for a grouped job outside the scope, else null ([id]/page.tsx:29)." },
+          "runs": { "type": "array", "maxItems": 40, "items": { "$ref": "#/components/schemas/ViewJobRun" }, "description": "Empty → the card is not shown ([id]/page.tsx:56)." }
+        },
+        "x-source": "src/app/(app)/business-jobs-explorer/[id]/page.tsx:29,55"
+      },
+      "ViewJobRun": {
+        "type": "object",
+        "required": ["id", "step", "status", "startedAt", "filesChanged", "review"],
+        "properties": {
+          "id": { "type": "string" },
+          "step": { "type": ["string", "null"] },
+          "status": { "type": "string" },
+          "startedAt": { "type": "string" },
+          "filesChanged": { "type": "array", "items": { "type": "string" }, "description": "The card shows the count." },
+          "review": {
+            "description": "reviewOfRun(ws, id), only verdict and by; null → 'not reviewed' unless running ([id]/page.tsx:66).",
+            "oneOf": [
+              { "type": "null" },
+              { "type": "object", "required": ["verdict", "by"], "description": "Personal data field: by (ADR-002), shown on the badge.", "properties": { "verdict": { "type": "string", "enum": ["accepted", "changes-requested"] }, "by": { "type": "string" } } }
+            ]
+          }
+        },
+        "x-source": "src/lib/server/reviews.ts:14-15; lrep/lib/reviews.d.mts:1-3"
+      },
+      "ViewCoverage": {
+        "type": "object",
+        "required": ["applicable", "reason", "groups"],
+        "properties": {
+          "applicable": { "type": "boolean" },
+          "reason": { "type": "string", "description": "'Confirm the menu groups first.' when not applicable, else ''." },
+          "groups": { "type": "array", "items": { "$ref": "#/components/schemas/ViewCoverageGroup" } }
+        },
+        "x-source": "lrep/lib/coverage.mjs:85,148; lrep/lib/coverage.d.mts:10"
+      },
+      "ViewCoverageGroup": {
+        "type": "object",
+        "required": ["id", "title", "epic", "rows", "summary"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "epic": { "oneOf": [ { "type": "null" }, { "type": "object", "required": ["id", "status"], "properties": { "id": { "type": "string" }, "status": { "type": "string" } } } ] },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/ViewCoverageRow" } },
+          "summary": {
+            "type": "object",
+            "required": ["units", "logic", "specified", "dropped", "unspecified", "routes", "inContract", "notInContract", "screens", "designed", "parityPassed", "parityExcluded"],
+            "properties": {
+              "units": { "type": "integer" }, "logic": { "type": "integer" }, "specified": { "type": "integer" }, "dropped": { "type": "integer" }, "unspecified": { "type": "integer" },
+              "routes": { "type": "integer" }, "inContract": { "type": "integer" }, "notInContract": { "type": "integer" },
+              "screens": { "type": "integer" }, "designed": { "type": "integer" }, "parityPassed": { "type": "integer" }, "parityExcluded": { "type": "integer" }
+            }
+          }
+        },
+        "x-source": "lrep/lib/coverage.mjs:136-146; lrep/lib/coverage.d.mts:4-7"
+      },
+      "ViewCoverageRow": {
+        "type": "object",
+        "required": ["unit", "spec", "contract", "design", "code", "parity"],
+        "properties": {
+          "unit": {
+            "type": "object",
+            "required": ["key", "kind", "label", "names", "file", "line", "via"],
+            "properties": {
+              "key": { "type": "string" },
+              "kind": { "type": "string", "enum": ["screen", "route", "sql", "interface", "store"] },
+              "label": { "type": "string" },
+              "names": { "type": "array", "items": { "type": "string" } },
+              "file": { "type": ["string", "null"] },
+              "line": { "type": ["integer", "null"] },
+              "via": { "type": ["string", "null"] }
+            }
+          },
+          "spec": { "$ref": "#/components/schemas/ViewCoverageCell" },
+          "contract": { "$ref": "#/components/schemas/ViewCoverageCell" },
+          "design": { "$ref": "#/components/schemas/ViewCoverageCell" },
+          "code": { "$ref": "#/components/schemas/ViewCoverageCell" },
+          "parity": { "$ref": "#/components/schemas/ViewCoverageCell" }
+        },
+        "x-source": "lrep/lib/coverage.mjs:24-25,112-133; lrep/lib/coverage.d.mts:1-3"
+      },
+      "ViewCoverageCell": {
+        "type": "object",
+        "required": ["state", "detail"],
+        "properties": {
+          "state": { "type": "string", "description": "spec: rule | dropped | missing | n/a; contract: endpoint | missing | dropped | not drafted | n/a; design: none | draft | accepted | changed | n/a; code: cited | none | n/a; parity: the parity result, not run or n/a (coverage.mjs:25,115-132)." },
+          "detail": { "type": "string" }
+        },
+        "x-source": "lrep/lib/coverage.d.mts:2"
+      },
+      "ViewArchitecture": {
+        "type": "object",
+        "required": ["status", "body"],
+        "properties": {
+          "status": { "type": ["string", "null"], "description": "null = the file does not exist (badge 'missing'); 'invalid'; else the frontmatter status ('approved', 'draft', or any other value) or 'draft'." },
+          "body": { "type": ["string", "null"], "description": "Markdown without the frontmatter; null when the file does not exist." }
+        },
+        "x-source": "lrep/lib/workspace.mjs:359-364; src/lib/server/page-data.ts:14-16; src/app/(app)/target-architecture-draft/page.tsx:22,26"
+      },
+      "ViewScreens": {
+        "type": "object",
+        "required": ["style", "queue", "parallelScreenRuns"],
+        "properties": {
+          "style": {
+            "type": "object",
+            "required": ["style", "modernAvailable"],
+            "properties": {
+              "style": { "type": "string", "enum": ["none", "modern", "plain", "team"] },
+              "modernAvailable": { "type": "boolean" }
+            },
+            "x-source": "lrep/lib/screens.mjs:645-655"
+          },
+          "queue": {
+            "type": "object",
+            "required": ["waiting", "error"],
+            "description": "Read without resuming. Same field names as resumeScreenQueue; `started` is left out because nothing is started.",
+            "properties": {
+              "waiting": { "type": "integer", "description": "Entries in the screen queue now (readQueue(ws).length)." },
+              "error": { "type": "null", "description": "Always null in this view: only a pump can fail. The pump's own error comes from POST screensAction 'pump'." }
+            },
+            "x-source": "src/lib/server/screen-queue.ts:17,102-106"
+          },
+          "parallelScreenRuns": { "type": "integer", "minimum": 1, "maximum": 10, "description": "Math.max(1, Math.min(10, floor(Number(LREP_PARALLEL_SCREEN_RUNS) || 3))). The env variable's value is a count, not a secret." }
+        },
+        "x-source": "src/app/(app)/screens/page.tsx:30,52,79"
+      },
+      "ViewContracts": {
+        "type": "object",
+        "required": ["contracts"],
+        "properties": {
+          "contracts": { "type": "array", "description": "In work order; empty → the 'Confirm the menu groups first' card (contracts/page.tsx:28).", "items": { "$ref": "#/components/schemas/ViewContractRow" } }
+        },
+        "x-source": "src/app/(app)/contracts/page.tsx:19-20"
+      },
+      "ViewContractRow": {
+        "type": "object",
+        "required": ["id", "title", "screens", "exists", "endpoints", "candidates", "problems", "reviewValid", "reviewedBy", "edited", "waitingOn"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "screens": { "type": "integer" },
+          "exists": { "type": "boolean" },
+          "endpoints": { "type": "integer" },
+          "candidates": { "type": "integer" },
+          "problems": { "type": "integer", "description": "1 on the error row." },
+          "reviewValid": { "type": "boolean" },
+          "reviewedBy": { "type": ["string", "null"], "description": "Personal data field (ADR-002): shown as 'reviewed by {name}'." },
+          "edited": { "type": "boolean" },
+          "waitingOn": { "type": "array", "items": { "type": "string" }, "description": "Ids of data decisions not resolved." },
+          "error": { "type": "string", "description": "Only on the error row: the message contractView threw (contracts.ts:41)." }
+        },
+        "x-source": "src/lib/server/contracts.ts:40-41"
+      },
+      "ViewContractScope": {
+        "type": "object",
+        "required": ["group", "outOfScope", "message"],
+        "properties": {
+          "group": { "type": "string" },
+          "outOfScope": { "type": "boolean", "description": "true when the group is in scope.outOfScope or scope.undecided (workspace.mjs:268)." },
+          "message": { "type": ["string", "null"], "description": "The card text when outOfScope, else null (workspace.mjs:270)." }
+        },
+        "x-source": "lrep/lib/workspace.mjs:267-271; src/app/(app)/contracts/[group]/page.tsx:19-24"
+      },
+      "ViewConsole": {
+        "type": "object",
+        "required": ["evolve", "claude"],
+        "properties": {
+          "evolve": { "type": "boolean", "description": "project.mode === 'evolve' (console/page.tsx:14; mode defaults to 'renew', workspace.mjs:56)." },
+          "claude": { "$ref": "#/components/schemas/ViewConsoleClaude" }
+        },
+        "x-source": "src/app/(app)/console/page.tsx:14-16"
+      },
+      "ViewConsoleClaude": {
+        "type": "object",
+        "required": ["bin", "version", "error"],
+        "properties": {
+          "bin": { "type": "string", "description": "Effective Claude Code command: LREP_CLAUDE_BIN, else settings claudeBin, else 'claude' (config.ts:31). A command name or local path; shown only in the banner's not-found fallback (AgentConsole.tsx:39)." },
+          "version": { "type": ["string", "null"], "description": "First line of `<bin> --version`, or null (claude-version.ts:13-14)." },
+          "error": { "type": ["string", "null"], "description": "'\"<bin>\" not found on this machine' on ENOENT, else the first line of the error message; null when the probe succeeded (claude-version.ts:15-18)." }
+        },
+        "x-source": "src/lib/server/claude-version.ts:7-21; src/app/(app)/console/page.tsx:16"
+      },
+      "ViewRunDetail": {
+        "type": "object",
+        "required": ["copy", "runReview", "share"],
+        "properties": {
+          "copy": { "oneOf": [{ "$ref": "#/components/schemas/ViewRunCopy" }, { "type": "null" }], "description": "runCopy(ws, id); null while the run is running or when it has no copy state (page :36; worktree.mjs:87-88)." },
+          "runReview": { "oneOf": [{ "$ref": "#/components/schemas/ViewRunReview" }, { "type": "null" }], "description": "Console agent runs only, else null (page :38)." },
+          "share": { "oneOf": [{ "$ref": "#/components/schemas/ViewRunShare" }, { "type": "null" }], "description": "Non-null only for a console agent run that is in the team run log and not running (page :43,45)." }
+        },
+        "x-source": "src/app/(app)/runs/[id]/page.tsx:36-46"
+      },
+      "ViewRunCopy": {
+        "type": "object",
+        "required": ["dir", "exists", "merge"],
+        "properties": {
+          "dir": { "type": "string", "description": "The copy's folder (absolute path), shown in the RunCopy instructions (RunCopy.tsx:26)." },
+          "exists": { "type": "boolean", "description": "existsSync(dir) (worktree.mjs:88)." },
+          "merge": {
+            "type": ["object", "null"],
+            "required": ["merged", "conflicts", "kept"],
+            "properties": {
+              "merged": { "type": "array", "items": { "type": "string" } },
+              "conflicts": { "type": "array", "items": { "type": "string" } },
+              "kept": { "type": "boolean" }
+            },
+            "description": "The last merge result, or null when none was tried (worktree.mjs:88)."
+          }
+        },
+        "x-source": "lrep/lib/worktree.mjs:86-89"
+      },
+      "ViewRunReview": {
+        "type": "object",
+        "required": ["targetHref", "review", "artifact", "agentsOn", "next"],
+        "properties": {
+          "targetHref": { "type": ["string", "null"], "description": "'/business-jobs-explorer/<Epic id>' when the target names a valid Epic by id or group (epicOfTarget, reviews.ts:6-9), else null (page :46)." },
+          "review": {
+            "type": ["object", "null"],
+            "required": ["at", "by", "verdict", "note", "followUp"],
+            "properties": {
+              "at": { "type": "string" },
+              "by": { "type": "string", "description": "Reviewer name, shown in the verdict badge (RunReview.tsx:40); personal data (ADR-002)." },
+              "verdict": { "type": "string", "enum": ["accepted", "changes-requested"] },
+              "note": { "type": "string" },
+              "followUp": { "type": ["string", "null"], "description": "Follow-up run id." }
+            },
+            "description": "The run's latest review (reviewOfRun, reviews.mjs:158), only the five fields the page passes (page :46), or null."
+          },
+          "artifact": { "type": ["string", "null"], "description": "'the spec of <Epic id>' for step 'spec'; 'the new code of <group or title or id>' for step build/review when the Epic is implemented or verified; else null (page :42)." },
+          "agentsOn": { "type": "boolean", "description": "agentsEnabled(): LREP_ENABLE_AGENTS === '1' or settings agentsEnabled (config.ts:30)." },
+          "next": {
+            "type": ["object", "null"],
+            "required": ["who", "what", "href"],
+            "properties": {
+              "who": { "type": "string" },
+              "what": { "type": "string" },
+              "href": { "type": ["string", "null"] }
+            },
+            "description": "computeState(ws).next as {who: String, what: String, href ?? null}; null when there is none or computeState throws (page :41; workspace.mjs:524-528). Not the same value as nextGet."
+          }
+        },
+        "x-source": "src/app/(app)/runs/[id]/page.tsx:39-42,46; src/components/reviews/RunReview.tsx:9-14"
+      },
+      "ViewRunShare": {
+        "type": "object",
+        "required": ["shared"],
+        "properties": {
+          "shared": {
+            "type": ["object", "null"],
+            "required": ["summary", "by", "at"],
+            "properties": {
+              "summary": { "type": "string" },
+              "by": { "type": "string", "description": "String(entry.sharedBy): the name in \"Shared by …\" (ShareRun.tsx:24); personal data (ADR-002)." },
+              "at": { "type": "string", "description": "String(entry.sharedAt)." }
+            },
+            "description": "Set when the run-log entry has a summary, else null (page :45)."
+          }
+        },
+        "x-source": "src/app/(app)/runs/[id]/page.tsx:43,45; lrep/lib/runlog.mjs:10-14,26-35; src/components/agents/ShareRun.tsx:8"
+      }
+    },
+    "responses": {
+      "Forbidden": {
+        "description": "Guard: Host not loopback.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "LREP only accepts requests on localhost." } } },
+        "x-source": "src/lib/server/guard.ts:15"
+      },
+      "NoWorkspace": {
+        "description": "requireWorkspace: no workspace is open (the legacy (app) layout redirects to /setup in this case).",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" }, "example": { "error": "No workspace is open. Open or create one on the Setup page (/setup)." } } },
+        "x-source": "src/lib/server/guard.ts:30"
+      }
+    }
+  }
+}
