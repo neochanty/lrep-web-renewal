@@ -5,6 +5,7 @@ approval: gate G2 — signatures in docs/gates/approvals.json
 
 # Test plan — lrep-web-renewal
 
+> **Skill**: `03-draft-dev-plan` (coach v1.20.7, design step, before G2), 2026-12-16 — STANDARD §5.9 attribution
 > **Version**: 1.1 (draft)
 > **Written**: 2026-12-14; updated 2026-12-16 with the PM answers (set D, set F)
 > **Preceded by**: [REQUIREMENTS-SPEC.md](../requirements/REQUIREMENTS-SPEC.md), [DEV-PLAN.md](DEV-PLAN.md), [ADR-001](adr/ADR-001-tech-stack.md), [ADR-002](adr/ADR-002-security.md)
