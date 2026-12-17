@@ -2,7 +2,7 @@
 
 > **Purpose**: the questions log of coach v1.20 skill 02 §1 [C]: `[UNKNOWN]` / `[AMBIGUOUS]` items and the PM's answers (HARNESS-PROCESS-STANDARD §5; CQ rules in §4.8).
 > **Location**: this repository's documents follow §5.3.1 under `docs/features/lrep-web-renewal/` (AMB-006). Until the migration commit lands, this file may still sit at `docs/requirements/`; it moves to `docs/features/lrep-web-renewal/requirements/` with `git mv`.
-> **Status (2026-12-16)**: **all items are final.** A1–A5, C1–C5 and AMB-001..009 were confirmed by PM Neo Chanthy on 2026-12-16 (answer sets A–G). The PM answer sets D, E, F and G are recorded at the end. Skill 02 outputs: [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/).
+> **Status (2026-12-16)**: **all items are final.** A1–A5, C1–C5 and AMB-001..009 were confirmed by PM Neo Chanthy on 2026-12-16 (answer sets A–G). The PM answer sets D, E, F and G are recorded at the end. **2026-12-17**: AMB-010..012 answer Q-SCREEN-LOAD, Q-MVP-CALLS-LATER and Q-BASELINE-FILTER; CR-002 is raised (open until the reference refresh). Skill 02 outputs: [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/).
 
 ## Pre-answered by the PM before skill 02 (2026-12-14)
 
@@ -197,6 +197,46 @@ All five were decided by the PM within decision D. They are CQ3 items, so the AI
 - **Record**: [EGRESS-20261216-01](../security/EGRESS-20261216-01.md) (model Anthropic Claude via Claude Code; no data-residency requirement). It also discloses that the planning chat read a few original files from `D:` on 2026-12-16.
 - **Effect**: closes **Q-CONTRACT-ACCESS** and **Q-SCREEN-ACCESS**.
 
+## G2-prep answers (PM, planning chat, 2026-12-17)
+
+Answered by PM Neo Chanthy on 2026-12-17. These are decisions, not gate approvals.
+
+#### AMB-010 — Screen first-view data with no read operation (answers Q-SCREEN-LOAD) `[AMBIGUOUS→RESOLVED]` · `CQ3` · **FINAL (2026-12-17)**
+
+| Candidate | Content |
+|-----------|---------|
+| **A** | **New renewal-only, read-only `GET` operations** |
+| B | Extend existing GETs (changes legacy JSON shapes) |
+| C | Serve first views from Spring as rendered data, no JSON API |
+
+- **PM choice: A** — "A: New read-only GET endpoints" (PM Neo Chanthy, planning chat, 2026-12-17).
+- **Decision as given**: for each of the 30 items in Q-SCREEN-LOAD, add renewal-only, read-only `GET` operations. They have **no legacy route**. Their response shape is taken from the legacy view function the page uses (cite `file:line`). They live in a separate contract file, `design/contracts/renewal-views.json`, and every operation carries `x-renewal-only: true`, `x-source` (the legacy page or view function `file:line`), `x-target` (Spring `controller.method` in `com.kosign.lrep`) and `x-screen`. Items that load the same data are grouped into one operation (for example the dashboard and nav counts). Paths go under `/api/views/...` so they never collide with legacy paths. Item 5 (team e-mails) must not return e-mails the page does not show (ADR-002). The 86 legacy operations and their JSON stay byte-identical. The parity summary gets a separate section, "renewal-only (no legacy route)", that is not counted as a difference.
+- **Item 17** (Pieces panel data) needs no view endpoint: AMB-011 hides the panel.
+- **Effect**: closes **Q-SCREEN-LOAD**. The contract file itself is written by a separate task of this goal.
+
+#### AMB-011 — MVP screens that call later routes (answers Q-MVP-CALLS-LATER) `[AMBIGUOUS→RESOLVED]` · `CQ3` · **FINAL (2026-12-17)**
+
+| Candidate | Content |
+|-----------|---------|
+| **A** | **Hide or disable the controls in the MVP; the routes stay later** |
+| B | Move `preview`, `pieces`, `pieces/accept` to MVP (68 MVP routes) |
+
+- **PM choice: A** — "A: Hide or disable them in the MVP" (PM Neo Chanthy, planning chat, 2026-12-17).
+- **Decision as given**: the Compare popup (`GET`/`POST /api/preview`; `ComparePopup.tsx:90-91,98`) on Menu groups & scope and the Epic detail, and the Pieces panel (`POST /api/pieces`, `POST /api/pieces/accept`; `PiecesPanel.tsx:42,45,83`) on Gates & signatures, are hidden in the MVP. The routes stay later and the MVP stays at **65 route files**. Each affected screen spec gets a "Hidden in MVP (AMB-011)" note naming the control and when it returns. Item 17 of Q-SCREEN-LOAD is resolved by this hiding: no view endpoint for it.
+- **Applied (2026-12-17)**: "Hidden in MVP (AMB-011)" notes in the specs and mocks of [Menu groups & scope](../features/lrep-web-renewal/design/screens/menu-groups-scope/spec.md), [Epics & jobs](../features/lrep-web-renewal/design/screens/epics-jobs/spec.md) (detail) and [Gates & signatures](../features/lrep-web-renewal/design/screens/gates-signatures/spec.md); the controls are not rendered. **Note for the PM**: in the baseline the Compare popup sits only on the Epic detail (`JobWorkbench.tsx:110`). On Menu groups & scope the `/api/preview` caller is the **Live screen tab** of the legacy screen preview (`ScreenPreview.tsx:58,68`), so that tab is the control hidden there. Same route, same intent; tell the Architect if a different control was meant.
+- **Effect**: closes **Q-MVP-CALLS-LATER** and Q-SCREEN-GATES-SIGNATURES-1.
+
+#### AMB-012 — The baseline copy lost folders named build, bin, coverage (answers Q-BASELINE-FILTER) `[AMBIGUOUS→RESOLVED]` · `CQ3` · **FINAL (2026-12-17)**
+
+| Candidate | Content |
+|-----------|---------|
+| A | Refresh the Worklyn reference now, then run the CR-001 re-check |
+| **B** | **Keep this baseline and raise CR-002 for D4 and D5** |
+
+- **PM choice: B** — "B: Keep the baseline, raise CR-002" (PM Neo Chanthy, planning chat, 2026-12-17).
+- **Decision as given**: the baseline stays as it is: Worklyn reference lrep-web `main` @ `5e92767`, hash `64e9c36b…d3c8`, 77 routes, 37 pages. The cause is most likely an ignore filter that dropped folders named `build`, `bin`, `dist`, `out`, `target` and `coverage`, so the CR-001 items are probably copy losses. **CR-002** covers D4 (`lrep/bin/lrep.mjs`, the CLI entry; 41 subcommands rebuilt from callers, 10 inferred; high impact) and D5 (`src/components/build/` NextStep and GateSteps; medium). Every contract operation and screen element that depends on D4 or D5 gets `x-open-question` "CR-002". **HARD CONDITION** in sprint-1-tasks and DEV-PLAN S1: before any sprint 1 work, the reference is refreshed without the folder filter, CR-001 and CR-002 are re-checked, and a new baseline hash is recorded. The build copies `lrep/` from the legacy and needs `lrep/bin`.
+- **Effect**: closes **Q-BASELINE-FILTER**; raises **CR-002** (below); RISK-021 in the risk register.
+
 ### Scale re-check result (skill 02 §5.9)
 
 - 66 REQs (F 41 · NF 13 · C 12), no outside service, no DB, no regulatory requirement → **scale L kept**.
@@ -251,8 +291,31 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Acceptance**: the **Legacy coverage** screen design carries a CR-001 note, and the PM accepts it only after that re-check. All other screens and contracts proceed on the baseline.
 - **Closes**: Q-REFERENCE-STALE (the stale copy is now the chosen baseline, not a blocker).
 - **Re-check note (2026-12-16, legacy analysis)**: the analysis found evidence that the 3 differences come from how the Worklyn copy was made, not from a newer legacy. See Q-BASELINE-FILTER below and [legacy-analysis §10](../features/lrep-web-renewal/mapping/legacy-analysis.md).
+- **2026-12-17 (AMB-012)**: the baseline is kept; CR-001 is re-checked together with CR-002 as the HARD CONDITION before sprint 1 (sprint-1-tasks task 0).
 
-#### Q-BASELINE-FILTER — the Worklyn copy is missing every folder named `build`, `bin` or `coverage` `[OPEN — PM]` · `CQ3`
+#### CR-002 — Two more folders are missing from the baseline: D4 `lrep/bin/` and D5 `src/components/build/` `[OPEN — re-check on refresh; HARD CONDITION before sprint 1]`
+
+- **PM decision (2026-12-17, AMB-012)**: "B: Keep the baseline, raise CR-002." The baseline stays Worklyn reference lrep-web `main` @ `5e92767`, SHA-256 `64e9c36b…d3c8`, 77 routes, 37 pages. Cause: most likely a copy filter that dropped every folder named `build`, `bin`, `dist`, `out`, `target` or `coverage` ([legacy-analysis §10.2](../features/lrep-web-renewal/mapping/legacy-analysis.md)).
+- **The 2 differences**:
+
+  | # | Missing from the baseline | What it is | Impact | Referenced by (baseline file:line) |
+  |---|------|-----------|--------|------|
+  | D4 | `lrep/bin/` — the `lrep` CLI entry `lrep/bin/lrep.mjs` | dispatch, argument parsing, `help`, and the writer of `.lrep/tool/**`, the `./.lrep/lrep` wrapper and the `.claude/` kit. The analysis rebuilt **41 subcommands from callers, 10 inferred** (legacy-analysis §7 B.5) | **High** — every route that runs `lrep` spawns it; REQ-F-API-002, REQ-F-SETUP-001/003 and the parity harness depend on it. The renewal build copies `lrep/` from the legacy (ADR-001) and needs `lrep/bin` | `package.json:22`; `src/lib/server/tool.ts:14,18,27`; `lrep/test/helpers.mjs:12` |
+  | D5 | `src/components/build/` (at least `NextStep.tsx`, `GateSteps.tsx`) | the NextStep widget on the MVP "12 start questions" screen; GateSteps on the later CI/CD screen | **Medium** — NextStep's browser calls cannot be read; the page does not compile as copied | `src/app/(app)/renewal-start/page.tsx:6`; `src/app/(app)/ci-cd-pipelines/page.tsx:2` |
+
+- **Marked with `x-open-question` "CR-002"** (2026-12-17; the list comes from legacy-analysis §3, §5, §6 and §7 B and was checked in the reference):
+  - **D4, spawns `lrep/bin/lrep.mjs` directly**: `starting.json#setupCreate` (`init`, then `analyze`; `setup.ts:17,50,61,66`), `#setupJoin` (`init --update-tool`; `setup.ts:101`), `#setupHookInstall` (`hooks install`; `hook-install/route.ts:11`), `#setupUpdateTool` (`init --update-tool`; `tool.ts:40`); `agents-runs.json#runsStart` (command runs `gate|scan|analyze|check|status`, `status` inferred; `runs.ts:452`); `overview.json#nextDo` (kind `gate`; `next/route.ts:60`).
+  - **D4, through an agent run** (`startAgentRun` calls `refreshToolIfStale`, which runs `lrep init <ws> --update-tool`; `runs.ts:280`, `tool.ts:51-54`): `agents-runs.json#runsStart` (agent branch), `#runQueueUpdate`, `#reviewsRecord` (follow-up run); `decide-specify.json#decisionAdviseAsk`, `#jobAsk`; `design.json#screensAction` (ask, design-group, redraw-all, pump), `#styleAction` (redesign).
+  - **D4, compares against `lrep/bin`**: `platform.json#healthGet` (`toolStatus`, `health.ts:54`; `tool.ts:25-35`).
+  - **D5**: `overview.json#nextGet` and `#nextDo`; the NextStep element of the [12 start questions](../features/lrep-web-renewal/design/screens/start-questions/spec.md) screen (spec §4.2 and mock).
+  - Screen notes that name CR-002 for D4: [First-run Setup](../features/lrep-web-renewal/design/screens/first-run-setup/spec.md) §9 and [Setup & settings](../features/lrep-web-renewal/design/screens/setup-settings/spec.md).
+  - The renewal-only view operations (AMB-010) are written by another task. Any of them that reads `toolStatus` or `journey` (both compare against `lrep/bin`) should carry CR-002 too.
+- **Re-check rule (HARD CONDITION, before any sprint 1 work)**: (1) refresh the Worklyn reference with a copy made **without the folder filter**; (2) recompute the baseline hash with the method in EGRESS-20261216-01 §5, record it as the new baseline and list every differing file; (3) re-check CR-001 items 1–3 and CR-002 D4 and D5 (legacy-analysis §10.4): read `lrep/bin/lrep.mjs` and replace the `[inferred]` rows of §7 B.5; read `src/components/build/*` and add NextStep's calls to the "12 start questions" page; (4) update the affected contracts and screen specs, removing each CR-002 marker only when its behaviour is read; (5) any other difference is a new change request for the PM (CQ3); (6) re-stamp contracts and parity tables with the new hash only after the PM accepts the change. Recorded as task 0 in [sprint-1-tasks](../design/sprint-1-tasks.md) and in DEV-PLAN S1; risk RISK-021.
+- **Closes**: Q-BASELINE-FILTER (answered by AMB-012).
+
+#### Q-BASELINE-FILTER — the Worklyn copy is missing every folder named `build`, `bin` or `coverage` `[ANSWERED 2026-12-17 — AMB-012 (B), CR-002 raised]` · `CQ3`
+
+- **Answer (PM, 2026-12-17)**: option **(B)** — keep this baseline and raise **CR-002** for D4 and D5 (see AMB-012 and CR-002 above). The record below is kept as raised.
 
 - **Raised by**: Architect, task "Full legacy analysis of the reference (77 routes, 37 pages)", 2026-12-16. Details: [legacy-analysis §10](../features/lrep-web-renewal/mapping/legacy-analysis.md).
 - **Finding**: the baseline has no folder named `build`, `bin`, `dist`, `out`, `target` or `coverage` anywhere. Its own test imports the missing build route (`src/app/api/__tests__/screens-legacy.routes.test.ts:29`), so that route existed at the baseline commit. CR-001 items 1–3 are therefore most likely copy losses, not newer legacy work (item 3, `coverage`, stays "probable": no test proves it).
@@ -262,7 +325,9 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 - **Options**: (A) refresh the Worklyn reference with a copy that keeps these folders, then run the CR-001 re-check (new hash; D4, D5 and CR-001 items 1–3 should resolve together); (B) keep this baseline and raise **CR-002** for D4 and D5, with `x-open-question` on every contract and screen that depends on them.
 - **Until answered**: contracts and screens proceed on the current baseline, and anything that depends on D4 or D5 carries an open question.
 
-#### Q-MVP-CALLS-LATER — MVP screens call 3 later routes `[OPEN — PM]` · `CQ3`
+#### Q-MVP-CALLS-LATER — MVP screens call 3 later routes `[ANSWERED 2026-12-17 — AMB-011 (A)]` · `CQ3`
+
+- **Answer (PM, 2026-12-17)**: option **(A)** — hide the controls in the MVP; `preview`, `pieces` and `pieces/accept` stay later; MVP stays at 65 route files (see AMB-011). The record below is kept as raised.
 
 - **Raised by**: Architect, legacy analysis, 2026-12-16 ([legacy-analysis §9.5](../features/lrep-web-renewal/mapping/legacy-analysis.md)).
 - **Finding**: `GET`/`POST /api/preview` is called from Menu groups & scope and from the Epic detail page (`ComparePopup.tsx:90-91,98`). `POST /api/pieces` and `POST /api/pieces/accept` are called from Gates & signatures (`PiecesPanel.tsx:42,45,83`). All three routes are **later** (PROPOSAL appendix C, REQ-F-LATER-003).
@@ -364,7 +429,9 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
 
 > **Screen designs 1–11 (2026-12-16)**: all 11 specs and mocks are drafted, acceptance pending PM ([screens index](../features/lrep-web-renewal/design/screens/README.md)). Every browser `/api` call in them matches a contract operation, except `/api/preview` (Q-MVP-CALLS-LATER). Q-W3-NEXTSTEP, Q-W3-UPCOMING-CALLER and Q-BASELINE-FILTER D5 are referenced, not changed. The two questions below are new.
 
-#### Q-SCREEN-LOAD — server-rendered screen data with no contract read operation `[OPEN — PM / Architect]` · `CQ3`
+#### Q-SCREEN-LOAD — server-rendered screen data with no contract read operation `[ANSWERED 2026-12-17 — AMB-010 (A)]` · `CQ3`
+
+- **Answer (PM, 2026-12-17)**: option **(A)** — renewal-only, read-only `GET` operations under `/api/views/...` in `design/contracts/renewal-views.json` (see AMB-010). Item 17 needs none: AMB-011 hides the Pieces panel. The record below is kept as raised.
 
 - **Raised by**: Frontend Developer, task "Screen designs 1–11", 2026-12-16.
 - **Finding**: every legacy page is a server component (legacy-analysis §8). The browser never calls an API for the first view, and the 86 contract operations copy only the browser calls. The renewal is a React SPA backed by Spring (ADR-001), so each screen needs a read call for its first view. Many screens have one already: `settingsGet`, `modelsGet`, `healthGet`, `teamGet`, `myWorkGet`, `startGet`, `nextGet`, `securityGet`, `protectGet`, `securityLeadsGet`, `jobGet`, `reviewsGet` and `activityGet`. For the data below, **no contract operation returns it**. The detail is in each spec's §7 and §9.

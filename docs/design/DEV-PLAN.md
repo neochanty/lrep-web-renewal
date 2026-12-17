@@ -83,7 +83,7 @@ The design phase is committed to the PM's G2 target. Build dates are a forecast,
 
 | Sprint | Dates (forecast) | Scope | DoD |
 |--------|------------------|-------|-----|
-| S1 | 2027-01-26 → 02-05 | Foundation + JOB-008 Platform ([sprint-1-tasks.md](sprint-1-tasks.md), confirmed at G2) | CI green on Windows 11 and macOS 14; REQ-NF-SEC-001 tests pass; 6 platform routes (8 operations) at parity |
+| S1 | 2027-01-26 → 02-05 | **HARD CONDITION first (task S1-00, PM AMB-012):** before any sprint 1 work, the Worklyn reference is refreshed without the folder filter, CR-001 and CR-002 are re-checked, a new baseline hash is recorded, and the affected contracts and screen specs are updated; no sprint 1 code before that. Then Foundation + JOB-008 Platform ([sprint-1-tasks.md](sprint-1-tasks.md), confirmed at G2). The build copies `lrep/` from the legacy and needs `lrep/bin` (CR-002 D4, RISK-021) | S1-00 done (new baseline hash recorded; CR-001 and CR-002 re-checked); CI green on Windows 11 and macOS 14; REQ-NF-SEC-001 tests pass; 6 platform routes (8 operations) at parity |
 | S2 | 02-08 → 02-19 | JOB-002 Starting | 12 routes (13 operations) at parity; onboarding rehearsal ≤ 15 min (REQ-NF-USE-001) |
 | S3 | 02-22 → 03-05 | JOB-003 Understand | 10 routes (14 operations) at parity; 5,000-file analysis ≤ 10 min (REQ-NF-SCALE-001) |
 | S4 | 03-08 → 03-19 | JOB-001 Overview + JOB-004 Decide and specify | 16 routes at parity |

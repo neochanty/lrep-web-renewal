@@ -102,6 +102,7 @@
           "notes": "The Claude CLI is spawned by com.kosign.lrep.service.runs.AgentRunService#start (process gateway), mode plan; the HTTP response returns as soon as the run is registered."
         },
         "x-screen": ["src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:29 → DecisionAdvisor.tsx:40"],
+        "x-open-question": ["CR-002 (D4, AMB-012): the advisor run calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": {
           "required": false,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AdviseAsk" } } }
@@ -412,6 +413,7 @@
           "src/app/(app)/business-jobs-explorer/[id]/page.tsx:53 → JobWorkbench.tsx:87 → AskClaude.tsx:56 (whole job, section null)",
           "JobWorkbench.tsx:156 → SectionCard.tsx:104 → AskClaude.tsx:56 (one section)"
         ],
+        "x-open-question": ["CR-002 (D4, AMB-012): the edit run calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), and its prompt tells the agent to run `./.lrep/lrep check` through the workspace wrapper that `lrep init` installs (ask/route.ts:30-31); neither is in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "parameters": [
           { "name": "id", "in": "path", "required": true, "description": "Job id; no format check.", "schema": { "type": "string" } }
         ],

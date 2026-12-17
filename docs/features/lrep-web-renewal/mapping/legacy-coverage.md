@@ -18,7 +18,7 @@
 | Non-route functions: `lrep/lib`, `src/lib/server`, CLI, kit, external interfaces, storage, Next.js behaviour | 9 groups | 9 (§6) | — | **0** |
 | **Total** | | | | **0 uncovered** |
 
-**Open change request**: **CR-001** (§7) — the PM's local legacy is newer by 3 known files; the Legacy coverage screen is accepted only after the re-check.
+**Open change requests**: **CR-001** (§7) — the PM's local legacy is newer by 3 known files; the Legacy coverage screen is accepted only after the re-check. **CR-002** (§7, AMB-012, 2026-12-17) — the baseline copy lost `lrep/bin/` (D4) and `src/components/build/` (D5); every dependent operation and screen element carries `x-open-question` "CR-002"; re-checked with CR-001 as the HARD CONDITION before sprint 1.
 **Not uncovered, but must be answered before G2 is signed**: Q-SCREEN-LOAD (30 first-view loads with no contract read operation; the data is specified in the screen specs, the API to serve it is not chosen) — §8.
 
 "Specified" means the function has a named place in a design document that a developer builds from: a contract operation (with `x-source`, `x-target`, `x-screen`), a screen spec item with its baseline `file:line`, or an ADR / DEV-PLAN row. An open question attached to a specified function (x-open-question) does not make it uncovered: the legacy behaviour is fixed in the contract until the question is answered (contract rule "follow the legacy exactly").
@@ -136,7 +136,7 @@ Each screen has `spec.md` + `mock.html` in [`design/screens/<slug>/`](../design/
 | 4 | Setup & settings | `setup-settings` | `(app)/settings/page.tsx` | 10 | 6 | pending PM | specified |
 | 5 | Team & sharing | `team-sharing` | `(app)/team/page.tsx` | 3 | 7 | pending PM | specified |
 | 6 | Menu groups & scope | `menu-groups-scope` | `(app)/menu-groups/page.tsx`, `menu-groups/[id]/page.tsx` | 9 | 8, 9 | pending PM | specified |
-| 7 | 12 start questions | `start-questions` | `(app)/renewal-start/page.tsx` | 4 | — (NextStep widget: D5, §7) | pending PM | specified |
+| 7 | 12 start questions | `start-questions` | `(app)/renewal-start/page.tsx` | 4 | — (NextStep widget: D5, CR-002, §7) | pending PM | specified |
 | 8 | Routes & call chains | `routes-call-chains` | `(app)/legacy-analysis-results/page.tsx` | 2 | 10 | pending PM | specified |
 | 9 | Risks & security | `risks-security` | `(app)/security-compliance-audit/page.tsx` | 8 | 11 | pending PM | specified |
 | 10 | Owner decisions | `owner-decisions` | `(app)/unknowns-and-decisions/page.tsx`, `[id]/page.tsx` | 9 | 12 | pending PM | specified |
@@ -166,9 +166,9 @@ Not in the baseline: `(app)/build/page.tsx` (later, REQ-F-LATER-002, CR-001 item
 
 | Control (MVP screen) | Later route | Accounted for by |
 |---|---|---|
-| ScreenPreview (Menu groups & scope), ComparePopup (Epics & jobs detail) | `GET`/`POST /api/preview` | control specified in the screen spec with a note; route deferred by REQ-F-LATER-003; whether the control is hidden, disabled or the route moves to MVP is **Q-MVP-CALLS-LATER** (§8) |
-| PiecesPanel (Gates & signatures) | `POST /api/pieces`, `POST /api/pieces/accept` | same |
-| Screen designs `legacyUrl` | `GET /api/preview` settings | same |
+| ScreenPreview Live screen tab (Menu groups & scope), ComparePopup (Epics & jobs detail) | `GET`/`POST /api/preview` | **hidden in MVP — AMB-011** (answers Q-MVP-CALLS-LATER): "Hidden in MVP (AMB-011)" note in both specs and mocks; route deferred by REQ-F-LATER-003 |
+| PiecesPanel (Gates & signatures) | `POST /api/pieces`, `POST /api/pieces/accept` | **hidden in MVP — AMB-011**; note in the spec and mock; routes later |
+| Screen designs `legacyUrl` | `GET /api/preview` settings | not a call from the MVP screen (it only reads the value inside `screensGet`); the settings are written only through the later route |
 
 ## 4. Shell and client-side data (shared by every `(app)` screen)
 
@@ -209,7 +209,7 @@ No MVP function is dropped. "Later" means out of this release's scope by a decis
 |---|---|---|
 | `lrep/lib` (73 modules) | legacy-analysis §7 A.1 | **kept as is**: ADR-001 (CLI "carried over from lrep-web `lrep/`"); called by Spring through the CLI or ported per contract `x-target`; RISK-012 |
 | `src/lib/server` (52 files) and `src/lib/data/get-dashboard.ts` | §7 A.2 | ported to Spring services behind the contracts (`x-target` of each operation); ADR-001 "Cost" (RISK-012) |
-| `lrep` CLI (41 subcommands, 10 inferred) | §7 B.5 | kept (ADR-001); entry `lrep/bin/lrep.mjs` missing from the baseline — **D4**, Q-BASELINE-FILTER (§7) |
+| `lrep` CLI (41 subcommands, 10 inferred) | §7 B.5 | kept (ADR-001); entry `lrep/bin/lrep.mjs` missing from the baseline — **D4**, **CR-002** (open, §7) |
 | Agent kit (`kit/claude/**`: hooks, agents, skills, settings; `kit/evolve`, `kit/templates`) | §7 B.1–B.4 | kept and copied into each workspace — **C2** (FINAL; accepted 07 WARN) |
 | External interface: Claude Code CLI child process (stream-json, per-run budget) | ADR-001 F-06 | ADR-001; contract `agents-runs` (`runsStart`, `runGet`, `runCancel`); Q-W3-CANCELTREE |
 | External interface: git (team sharing, identities, hooks) | `lrep/lib/identity.mjs`, `piececommit.mjs`; setup routes | contracts `starting` (`setupGit`, `setupGitInit`, `setupHookInstall`), `agents-runs` (`runShare`, `runCopyAction`); ADR-002 (limited PII) |
@@ -217,7 +217,7 @@ No MVP function is dropped. "Later" means out of this release's scope by a decis
 | Storage: SQL / database | none — files + git (ADR-001 F-10) | **none to cover**: no SQL in the baseline; ADR-001 "no DB" |
 | Next.js behaviour (layouts, redirects, guard, non-JSON responses, in-process state, polling, process spawning) | §7 C.1–C.9 | contracts `x-guard` / `x-target` (guard filter 403/403/415, interceptor 409; content types; no cache); screen specs' Rebuild notes; DEV-PLAN |
 
-## 7. Open change request: CR-001
+## 7. Open change requests: CR-001 and CR-002
 
 **CR-001 `[OPEN — re-check on refresh]`** ([questions-log](../../../requirements/questions-log.md), [EGRESS-20261216-01 §5](../../../security/EGRESS-20261216-01.md)). The baseline is the Worklyn copy (hash above, recomputed and unchanged). The PM's local legacy has 3 known extra files:
 
@@ -227,17 +227,24 @@ No MVP function is dropped. "Later" means out of this release's scope by a decis
 | 2 | `src/app/(app)/build/page.tsx` | later screen | none (REQ-F-LATER-002) |
 | 3 | `src/app/(app)/coverage/page.tsx` | **MVP Legacy coverage screen** | screen 12 is specified from the baseline `[slug]` placeholder and carries the CR-001 note; **the PM accepts it only after the re-check** against this page; its API calls (if any) may add contract operations |
 
-Related, also open: **Q-BASELINE-FILTER** (CQ3) — the copy step probably skipped folders named `build`, `bin`, `coverage`; it also explains **D4** (`lrep/bin/`) and **D5** (`src/components/build/`, the NextStep widget on screen 7). Option A (refresh the reference, then re-check) would resolve CR-001 items 1–3, D4 and D5 together.
+**CR-002 `[OPEN — re-check on refresh; HARD CONDITION before sprint 1]`** ([questions-log CR-002](../../../requirements/questions-log.md); PM decision AMB-012, 2026-12-17, which answers Q-BASELINE-FILTER with option B: keep the baseline). The copy step most likely skipped every folder named `build`, `bin`, `dist`, `out`, `target` or `coverage`. Two more differences:
+
+| # | Missing from the baseline | Impact | Effect on coverage |
+|---|---|---|---|
+| D4 | `lrep/bin/` — the CLI entry `lrep/bin/lrep.mjs` (41 subcommands rebuilt from callers, 10 inferred) | high | covered by citation of the callers (§6); 13 D4-dependent operations carry `x-open-question` "CR-002": `setupCreate`, `setupJoin`, `setupHookInstall`, `setupUpdateTool`, `runsStart`, `runQueueUpdate`, `reviewsRecord`, `decisionAdviseAsk`, `jobAsk`, `screensAction`, `styleAction`, `healthGet`, `nextDo` (with D5 on `nextGet` and `nextDo`: 14 operations in all) |
+| D5 | `src/components/build/` (NextStep, GateSteps) | medium | the NextStep element of screen 7 (12 start questions) carries `x-open-question` "CR-002"; GateSteps is on a later screen |
+
+Neither difference makes a function uncovered: each is specified from its callers and marked open. **HARD CONDITION** (sprint-1-tasks task S1-00, DEV-PLAN S1, RISK-021): before any sprint 1 work the reference is refreshed without the folder filter, CR-001 and CR-002 are re-checked, a new baseline hash is recorded, and the affected contracts and specs are updated.
 
 ## 8. Open questions that do not make a function uncovered
 
-Must be answered **before G2 is signed** (the questions-log says so, or the answer changes the MVP scope):
+Answered on 2026-12-17 (they had to be answered before G2 is signed):
 
-| Question | Why it matters for G2 |
+| Question | Answer |
 |---|---|
-| **Q-SCREEN-LOAD** (CQ3, items 1–30) | the first-view data of 18 screens has no contract read operation; "without it these screens cannot be built" (questions-log). Recommendation on record: option A (renewal-only read GETs, listed separately in the parity table) |
-| **Q-MVP-CALLS-LATER** (CQ3) | option B would move `preview`, `pieces`, `pieces/accept` to MVP (68 routes, 3 more contracts and parity rows) |
-| **Q-BASELINE-FILTER** (CQ3) | decides whether the baseline is refreshed (and re-stamped) before or after G2 |
+| **Q-SCREEN-LOAD** (CQ3, items 1–30) | **AMB-010 (A)**: renewal-only read-only GETs under `/api/views/...` in `renewal-views.json`, listed separately in the parity summary; item 17 needs none (AMB-011) |
+| **Q-MVP-CALLS-LATER** (CQ3) | **AMB-011 (A)**: the controls are hidden in the MVP; `preview`, `pieces`, `pieces/accept` stay later; MVP stays at 65 route files |
+| **Q-BASELINE-FILTER** (CQ3) | **AMB-012 (B)**: the baseline is kept; **CR-002** is raised and stays open (§7) |
 
 Not blocking G2 (recorded on the operations as `x-open-question`; the legacy behaviour is kept until answered): Q-EPIC-MAP, Q-W2-500, Q-W2-WINPATH, Q-W3-NEXTSTEP, Q-W3-UPCOMING-CALLER, Q-W3-MANIFEST, Q-W3-CANCELTREE, Q-W3-CMDNAME, Q-W3-COSTSUM, Q-W3-REFDECODE, Q-W3-GROUPPROBE, Q-W3-BODYSIZE, Q-W3-DESIGNWRITES, Q-SCREEN-XSCREEN, Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD.
 

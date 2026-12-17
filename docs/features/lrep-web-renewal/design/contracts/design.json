@@ -328,7 +328,7 @@
           "src/app/(app)/screens/view/page.tsx:27 → ScreenWorkbench.tsx:96 (screen-level actions, path added)",
           "pump: none in baseline (the Screens page calls resumeScreenQueue on the server: src/app/(app)/screens/page.tsx:30)"
         ],
-        "x-open-question": ["Q-BASELINE-FILTER (existing): compare/signin need playwright-core and a Chromium on the machine; their failure texts (screencompare.mjs:500,524) are part of the contract, the browser behaviour is not reproducible in a contract test."],
+        "x-open-question": ["Q-BASELINE-FILTER (existing): compare/signin need playwright-core and a Chromium on the machine; their failure texts (screencompare.mjs:500,524) are part of the contract, the browser behaviour is not reproducible in a contract test.", "CR-002 (D4, AMB-012): ask, design-group, redraw-all and pump start agent runs (screen-queue.ts:31), and each calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ScreensAction" } } } },
         "responses": {
           "200": {
@@ -685,7 +685,8 @@
           "src/app/(app)/screens/style/page.tsx:19 → StyleStudio.tsx:68 → StyleReferences.tsx:65 (reference-add, reference-remove)"
         ],
         "x-open-question": [
-          "Q-W3-BODYSIZE: reference-add carries up to 300 files as base64/text inside one JSON body (importReference caps 2 MB per file and 15 MB in total, stylekit.mjs:229-230). The Next.js route handler applies no explicit body limit; Spring's default request size limits must be set so that the same bodies are accepted."
+          "Q-W3-BODYSIZE: reference-add carries up to 300 files as base64/text inside one JSON body (importReference caps 2 MB per file and 15 MB in total, stylekit.mjs:229-230). The Next.js route handler applies no explicit body limit; Spring's default request size limits must be set so that the same bodies are accepted.",
+          "CR-002 (D4, AMB-012): redesign starts an agent run (style-run.ts:21) that calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."
         ],
         "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StyleAction" } } } },
         "responses": {

@@ -202,22 +202,21 @@
   </header>
   <div class="flex flex-wrap items-end gap-xs border-b border-border bg-surface px-md">
     <div role="tablist" aria-label="Screen views" class="flex gap-xs overflow-x-auto relative">
-      <button role="tab" type="button" aria-selected="false" class="-mb-px whitespace-nowrap border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Screen</button>
-      <button role="tab" type="button" aria-selected="true" class="-mb-px whitespace-nowrap border-b-2 border-brand px-md py-sm text-body-md font-semibold text-text">Live screen</button>
+      <button role="tab" type="button" aria-selected="true" class="-mb-px whitespace-nowrap border-b-2 border-brand px-md py-sm text-body-md font-semibold text-text">Screen</button>
+      <!-- Live screen tab (ScreenPreview.tsx:86): Hidden in MVP (AMB-011) — not rendered. -->
       <button role="tab" type="button" aria-selected="false" class="-mb-px whitespace-nowrap border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Source code (3 files)</button>
       <button role="tab" type="button" aria-selected="false" class="-mb-px whitespace-nowrap border-b-2 border-transparent px-md py-sm text-body-md text-text-muted hover:text-text">Actions (4)</button>
     </div>
     <span class="self-center py-xs text-body-sm text-text-muted md:ml-auto">Declared at <code class="font-mono">WEB-INF/order-servlet.xml:42</code> · in this group because: URL prefix /order</span>
   </div>
-  <!-- Live screen tab: ScreenPreview.tsx:105-118. /api/preview is a LATER route (Q-MVP-CALLS-LATER): shown with a note, disabled. -->
+  <!-- Screen tab: ScreenPreview.tsx:93-103. The Live screen tab (ScreenPreview.tsx:105-118, later route /api/preview) is Hidden in MVP (AMB-011): not rendered, no /api/preview call. -->
+  <p class="mock-bar mx-md mt-xs rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary" role="note">Mock note (not part of the screen): <strong>Hidden in MVP (AMB-011)</strong> — the legacy's <em>Live screen</em> tab is not rendered and the dialog does not call <code class="font-mono">/api/preview</code> (a later route). It returns with the later Preview service.</p>
   <div class="flex min-h-0 flex-1 flex-col">
     <div class="flex flex-wrap items-center gap-sm border-b border-border bg-surface-subtle px-md py-1.5 text-body-sm">
-      <label for="pv-url" class="text-text-muted">Legacy app address</label>
-      <input id="pv-url" disabled placeholder="http://localhost:8080" spellcheck="false" class="h-7 w-full max-w-[18rem] rounded border border-border bg-surface px-xs font-mono text-mono-sm text-text disabled:opacity-50">
-      <button type="button" disabled class="inline-flex h-control-compact items-center rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50">Save</button>
+      <span class="text-text-muted">Drawn from the view file and its includes. Values the server fills in show as placeholders.</span>
+      <button type="button" class="ml-auto inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Reload</button>
     </div>
-    <p class="m-md rounded border border-info-border bg-info-surface p-md text-body-sm text-info-text"><span class="icon text-[16px] align-text-bottom" aria-hidden="true">info</span> Design note (Q-MVP-CALLS-LATER, pending PM): the Live screen tab saves the legacy app address with <code class="font-mono">/api/preview</code>, a later route. In the MVP the tab is shown with this note and its controls are disabled; the Screen, Source code and Actions tabs work.</p>
-    <p class="p-md text-body-sm text-text-muted">Start the legacy app the way you normally do and paste its address above (for a JEX app, the server where <code class="font-mono">*.act</code> pages open). LREP never starts the legacy. Meanwhile the View page and Actions tabs show the source.</p>
+    <div class="m-md flex min-h-[12rem] flex-1 items-center justify-center rounded border border-border bg-surface text-body-sm text-text-muted">sandboxed iframe — <code class="font-mono">GET /api/legacy/render?path=/order/list.do</code></div>
   </div>
 </div>
 

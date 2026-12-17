@@ -209,9 +209,12 @@
     </section>
   </div>
 
-  <!-- ===== PiecesPanel: src/components/design/PiecesPanel.tsx:48-92 (gates/page.tsx:22, only when groups are confirmed). Drawn in loaded and pieces-current only, to keep the other states short. ===== -->
+  <!-- ===== PiecesPanel: src/components/design/PiecesPanel.tsx:48-92 (gates/page.tsx:22). Hidden in MVP (AMB-011): not rendered. Legacy markup kept below as a comment for the later release. ===== -->
   <div class="mt-lg" data-state="loaded pieces-current">
-    <p class="mock-bar mb-xs rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary" role="note">Mock note (not part of the screen): <code class="font-mono">POST /api/pieces</code> and <code class="font-mono">POST /api/pieces/accept</code> are later routes with no MVP contract (Q-MVP-CALLS-LATER); the panel's data has no MVP read operation (Q-SCREEN-GATES-SIGNATURES-1).</p>
+    <p class="mock-bar mb-xs rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary" role="note">Mock note (not part of the screen): <strong>Hidden in MVP (AMB-011)</strong> — the legacy's Pieces panel is not rendered. It uses the later routes <code class="font-mono">POST /api/pieces</code> and <code class="font-mono">POST /api/pieces/accept</code> (and the later <code class="font-mono">GET /api/pieces</code> for its data). It returns with the later Build piece-by-piece feature.</p>
+  </div>
+  <!-- Legacy Pieces panel, kept for the later release (not rendered in the MVP):
+  <div class="mt-lg">
     <section aria-labelledby="pieces-h" class="mb-lg rounded-lg border border-border bg-surface p-lg">
       <div class="flex flex-wrap items-start justify-between gap-md">
         <div class="max-w-3xl">
@@ -240,7 +243,7 @@
               <button type="button" title="Build together with the piece above" disabled class="inline-flex h-control-compact items-center rounded border border-transparent bg-transparent px-3 text-body-sm font-semibold text-text-secondary disabled:cursor-not-allowed disabled:opacity-50">Join above</button>
             </span>
           </div>
-          <!-- current piece, order unchanged: PiecesPanel.tsx:75-86 -->
+          [current piece, order unchanged: PiecesPanel.tsx:75-86]
           <div class="mt-xs space-y-xs">
             <ul class="list-disc pl-md text-body-sm text-text-secondary" data-state="loaded"><li>JOB-001 is not verified yet.</li><li>Parity has not run on the Orders contract.</li></ul>
             <p class="text-body-sm text-success-text" data-state="pieces-current">Built, tested and verified: test it yourself, then accept it.</p>
@@ -269,6 +272,7 @@
       <p class="mt-sm text-body-sm text-text-secondary">G1 and G2 below are for <strong>P2</strong>.</p>
     </section>
   </div>
+  end of the legacy Pieces panel -->
 </div>
 
 <!-- ===== Confirm: native window.confirm, GatesBoard.tsx:41 (drawn for the mock; the rebuild keeps the native dialog, spec §7.4) ===== -->

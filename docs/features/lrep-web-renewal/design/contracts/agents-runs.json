@@ -134,7 +134,8 @@
           "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:26 (command analyze)"
         ],
         "x-open-question": [
-          "Q-W3-CMDNAME: startCommandRun tests the name with the JS 'in' operator (runs.ts:438), so inherited names such as 'constructor' or 'toString' pass the check and then fail with a JS TypeError (→ 400 with the engine's message) instead of 'unknown command'. The contract keeps 400; the exact message for these names cannot be reproduced in Java."
+          "Q-W3-CMDNAME: startCommandRun tests the name with the JS 'in' operator (runs.ts:438), so inherited names such as 'constructor' or 'toString' pass the check and then fail with a JS TypeError (→ 400 with the engine's message) instead of 'unknown command'. The contract keeps 400; the exact message for these names cannot be reproduced in Java.",
+          "CR-002 (D4, AMB-012): the command branch spawns lrep/bin/lrep.mjs (runs.ts:452; tool.ts:14), which is not in the baseline; `status` is an [inferred] subcommand (legacy-analysis §7 B.5) and the output lines of gate, scan, analyze, check and status cannot be read. The agent branch calls refreshToolIfStale, which runs `lrep init <ws> --update-tool` (runs.ts:280; tool.ts:51-54). Re-check on the reference refresh (sprint-1-tasks task 0)."
         ],
         "requestBody": {
           "required": true,
@@ -563,6 +564,7 @@
           "notes": "clear uses JS truthiness (true, non-empty string, non-zero number, object). prompts used only when an array; items coerced with String(p || '')."
         },
         "x-screen": ["src/app/(app)/my-work/page.tsx:30 → RunAllSteps.tsx:17"],
+        "x-open-question": ["CR-002 (D4, AMB-012): every agent run it starts calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": {
           "required": false,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunQueueRequest" } } }
@@ -654,6 +656,7 @@
           "src/app/(app)/business-jobs-explorer/[id]/page.tsx:42,46,47 → ReviewPanel.tsx:34 (kind/target)",
           "src/app/(app)/runs/[id]/page.tsx:46 → RunReview.tsx:29 (run)"
         ],
+        "x-open-question": ["CR-002 (D4, AMB-012): the follow-up edit run (reviews/route.ts:46; reviews.ts:53) calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": {
           "required": false,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewRequest" } } }

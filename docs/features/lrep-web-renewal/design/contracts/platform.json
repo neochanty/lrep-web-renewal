@@ -307,7 +307,7 @@
           "notes": "Path /api/health is the legacy route, distinct from Spring Actuator /actuator/health."
         },
         "x-screen": ["none in baseline (server-rendered: src/app/(app)/layout.tsx:19 computeHealth(ws) → TopBar StatusChip; src/app/(app)/settings/page.tsx:23)"],
-        "x-open-question": ["Q-W2-500: exceptions outside computeHealthNow's local try blocks become an unhandled Next.js 500; the 500 body shape is not fixed by the legacy."],
+        "x-open-question": ["Q-W2-500: exceptions outside computeHealthNow's local try blocks become an unhandled Next.js 500; the 500 body shape is not fixed by the legacy.", "CR-002 (D4, AMB-012): the tool check toolStatus (health.ts:54; tool.ts:25-35) compares the workspace's .lrep/tool copy with the app's lrep/bin/lrep.mjs, lib and kit; lrep/bin is not in the baseline, so the 'outdated' list cannot be checked against a real CLI entry. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "responses": {
           "200": { "description": "health.ts:27,171", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } },
           "403": { "$ref": "#/components/responses/Forbidden" },
