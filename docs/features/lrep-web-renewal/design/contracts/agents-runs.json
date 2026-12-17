@@ -74,6 +74,7 @@
           "src/app/(app)/runs/page.tsx:5 → RunsTable.tsx:50 (list)",
           "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:70 (list)",
           "AgentStepButton.tsx:16 (?latest=1; rendered on business-jobs-explorer/page.tsx:106-107, my-work/page.tsx:38, contracts/page.tsx:47, contracts/[group]/page.tsx:29, design/page.tsx:17, security-compliance-audit/page.tsx:35, NextStepBar.tsx:26, GatesBoard.tsx:79, JobWorkbench.tsx:80-82 and others)",
+          "AgentStepButton.tsx:16 (?latest=1; nested callers named by Q-SCREEN-XSCREEN: ScreenPreview.tsx:81, InventoryExplorer.tsx:61, RoutesExplorer.tsx:53, SecurityLeads.tsx:38, RaiseDecision.tsx:21, src/app/(app)/target-architecture-draft/page.tsx:25)",
           "src/app/(app)/layout.tsx:30 → RunNotices.tsx:29 (?finished)"
         ],
         "x-open-question": ["Q-W2-500: a corrupt .lrep/runs/<id>.json makes JSON.parse throw in readMeta (runs.ts:120) outside any try/catch → unhandled Next.js 500; the 500 body shape is not fixed by the legacy."],
@@ -128,13 +129,15 @@
         "x-screen": [
           "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:95 (agent run)",
           "AgentStepButton.tsx:50 (agent run; rendered on the pages listed under GET ?latest)",
+          "AgentStepButton.tsx:50 (agent run; nested callers named by Q-SCREEN-XSCREEN: ScreenPreview.tsx:81, InventoryExplorer.tsx:61, RoutesExplorer.tsx:53, SecurityLeads.tsx:38, RaiseDecision.tsx:21, src/app/(app)/target-architecture-draft/page.tsx:25)",
           "src/app/(app)/runs/page.tsx:5 → RunsTable.tsx:57 (command run)",
           "RunCommandButton.tsx:16 (command run; ci-cd-pipelines/page.tsx:26, legacy-analysis-results/page.tsx:49, menu-groups/page.tsx:31,83, security-compliance-audit/page.tsx:80)",
           "src/app/(app)/start-here/page.tsx:72,144 → StartAction.tsx:57 (command analyze)",
           "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:26 (command analyze)"
         ],
         "x-open-question": [
-          "Q-W3-CMDNAME: startCommandRun tests the name with the JS 'in' operator (runs.ts:438), so inherited names such as 'constructor' or 'toString' pass the check and then fail with a JS TypeError (→ 400 with the engine's message) instead of 'unknown command'. The contract keeps 400; the exact message for these names cannot be reproduced in Java."
+          "Q-W3-CMDNAME: startCommandRun tests the name with the JS 'in' operator (runs.ts:438), so inherited names such as 'constructor' or 'toString' pass the check and then fail with a JS TypeError (→ 400 with the engine's message) instead of 'unknown command'. The contract keeps 400; the exact message for these names cannot be reproduced in Java.",
+          "CR-002 (D4, AMB-012): the command branch spawns lrep/bin/lrep.mjs (runs.ts:452; tool.ts:14), which is not in the baseline; `status` is an [inferred] subcommand (legacy-analysis §7 B.5) and the output lines of gate, scan, analyze, check and status cannot be read. The agent branch calls refreshToolIfStale, which runs `lrep init <ws> --update-tool` (runs.ts:280; tool.ts:51-54). Re-check on the reference refresh (sprint-1-tasks task 0)."
         ],
         "requestBody": {
           "required": true,
@@ -358,7 +361,11 @@
           "cache": "force-dynamic → no cache",
           "notes": "git commands with argument lists, stderr ignored, 4 MiB output cap, any failure → null (diff.ts:8-10). The LCS line diff falls back to full -/+ blocks when the line-count product exceeds 4 000 000, 3 lines of context (snapshots.mjs:170,183-185)."
         },
-        "x-screen": ["src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:130 → DiffView.tsx:19 (components/agents)"],
+        "x-screen": [
+          "src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:130 → DiffView.tsx:19 (components/agents)",
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:29 → DecisionAdvisor.tsx:63 → RunTranscript.tsx:130 → DiffView.tsx:19 (Q-SCREEN-XSCREEN, Q-SCREEN-OWNER-DECISIONS-2)",
+          "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:169 → RunTranscript.tsx:130 → DiffView.tsx:19 (Q-SCREEN-AGENT-CONSOLE-3)"
+        ],
         "x-open-question": ["Q-W2-500: readMeta on a corrupt meta file (runs.ts:120), or statSync/readFileSync on a file removed between existsSync and the read (diff.ts:26,37-38), throw outside any try/catch → unhandled Next.js 500."],
         "parameters": [
           { "name": "id", "in": "path", "required": true, "description": "Run id; must match ^[\\w-]{1,80}$.", "schema": { "type": "string" } }
@@ -395,7 +402,11 @@
           "contentType": "application/json",
           "cache": "force-dynamic → no cache"
         },
-        "x-screen": ["src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:130 → DiffView.tsx:23 (components/agents)"],
+        "x-screen": [
+          "src/app/(app)/runs/[id]/page.tsx:37 → RunTranscript.tsx:130 → DiffView.tsx:23 (components/agents)",
+          "src/app/(app)/unknowns-and-decisions/[id]/page.tsx:34 → DecisionWorkbench.tsx:29 → DecisionAdvisor.tsx:63 → RunTranscript.tsx:130 → DiffView.tsx:23 (Q-SCREEN-XSCREEN, Q-SCREEN-OWNER-DECISIONS-2)",
+          "src/app/(app)/console/page.tsx:16 → AgentConsole.tsx:169 → RunTranscript.tsx:130 → DiffView.tsx:23 (Q-SCREEN-AGENT-CONSOLE-3)"
+        ],
         "requestBody": {
           "required": false,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunRevertRequest" } } }
@@ -563,6 +574,7 @@
           "notes": "clear uses JS truthiness (true, non-empty string, non-zero number, object). prompts used only when an array; items coerced with String(p || '')."
         },
         "x-screen": ["src/app/(app)/my-work/page.tsx:30 → RunAllSteps.tsx:17"],
+        "x-open-question": ["CR-002 (D4, AMB-012): every agent run it starts calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": {
           "required": false,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunQueueRequest" } } }
@@ -654,6 +666,7 @@
           "src/app/(app)/business-jobs-explorer/[id]/page.tsx:42,46,47 → ReviewPanel.tsx:34 (kind/target)",
           "src/app/(app)/runs/[id]/page.tsx:46 → RunReview.tsx:29 (run)"
         ],
+        "x-open-question": ["CR-002 (D4, AMB-012): the follow-up edit run (reviews/route.ts:46; reviews.ts:53) calls refreshToolIfStale, which spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (runs.ts:280; tool.ts:51-54), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": {
           "required": false,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewRequest" } } }

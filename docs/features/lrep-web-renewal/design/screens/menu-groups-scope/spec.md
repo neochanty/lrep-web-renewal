@@ -6,6 +6,8 @@
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). All paths are relative to the reference root.
 > **Mock**: [mock.html](mock.html) (states: loaded, empty, loading, error, no-workspace, preview, detail)
 
+> **Hidden in MVP (AMB-011)** — the **Live screen** tab of the legacy screen preview dialog (ScreenPreview, `src/components/pages/ScreenPreview.tsx:86,105-118`) is **not rendered** in the MVP. It is the only part of this screen that reads and writes the later route `/api/preview` (`GET` at `ScreenPreview.tsx:58,62`; `POST` at `:68`). The MVP does not call `/api/preview` at all, and the dialog never switches to that tab on open (`:58`). The Screen, Source code and Actions tabs are unchanged. **Returns** with the later Preview service, when `GET`/`POST /api/preview` (REQ-F-LATER-003) are built in a later release; the route stays later and the MVP stays at 65 route files. Decision: PM, AMB-011 ([questions-log](../../../../../requirements/questions-log.md)). Note: the PM's quote names the Compare popup (`ComparePopup.tsx:90-91,98`) for this screen; in the baseline the Compare popup sits only on the Epic detail (`JobWorkbench.tsx:110`), and the `/api/preview` caller on this screen is the Live screen tab, so that is the control hidden here.
+
 ## 1. Purpose and persona
 
 - **Purpose**: turn the analysis of the legacy into the renewal's unit of work. `lrep analyze` proposes menu groups (one group = one Epic, one branch, one sprint; `src/app/(app)/menu-groups/page.tsx:50`). People confirm, rename, split, merge or move screens, and choose which groups this renewal covers. The page also shows how far each group in scope has got.
@@ -115,10 +117,10 @@ Full-screen `role="dialog" aria-modal="true" aria-label="Screen {path}"`; Escape
 | Header | "LEGACY" tag, H2 component name, path (mono), group badge, guard badges | `ScreenPreview.tsx:74-79` |
 | "Explain with agent" (AgentStepButton, `/trace-legacy {path}`, plan, compact, secondary) | see §4.9 | `ScreenPreview.tsx:81` |
 | "Close" (`close`) | closes the dialog | `ScreenPreview.tsx:82` |
-| Tabs (`role="tablist"`) | Screen · Live screen · Source code ({n} files) · Actions ({n}); "Declared at file:line · in this group because: …" | `ScreenPreview.tsx:85-90` |
+| Tabs (`role="tablist"`) | MVP: Screen · Source code ({n} files) · Actions ({n}); "Declared at file:line · in this group because: …". The legacy's Live screen tab is **hidden in MVP (AMB-011)** | `ScreenPreview.tsx:85-90` |
 | Error bar | `role="alert"` danger strip | `ScreenPreview.tsx:91` |
 | Tab Screen | info strip (drawn from file + includes, "Values the server fills in show as …", or the reason it cannot be drawn / "Drawing the screen…"); "Reload"; sandboxed iframe `GET /api/legacy/render?path=` (`sandbox=""`, no referrer) | `ScreenPreview.tsx:93-103` |
-| Tab Live screen | "Legacy app address" input (placeholder `http://localhost:8080`) + "Save" (`POST /api/preview {legacyUrl}`, **later route**); reachable / not reachable dot; "Reload"; "Open in new tab"; hint when no address; warning when not answering; iframe of the legacy app | `ScreenPreview.tsx:105-118` |
+| Tab Live screen — **Hidden in MVP (AMB-011)**: not rendered; returns with the later `/api/preview` | Legacy behaviour, kept for the later release: "Legacy app address" input (placeholder `http://localhost:8080`) + "Save" (`POST /api/preview {legacyUrl}`, **later route**); reachable / not reachable dot; "Reload"; "Open in new tab"; hint when no address; warning when not answering; iframe of the legacy app | `ScreenPreview.tsx:105-118` |
 | Tab Source code | file list nav ("Files of this screen"), "Opens screens" list, code viewer with line numbers (`GET /api/legacy/file?file=`), "Loading {file}…", error text, "Showing the first n of m lines." | `ScreenPreview.tsx:16-39,120-132` |
 | Tab Actions | "This screen calls no server action…" when none; nav of actions (tables count, read-only); detail strip (read-only badge, DB ops, declared in, tables, SQL buttons, guards, "Called at" buttons that jump to the Source tab line); code viewer of the action or SQL with "Back to the action" | `ScreenPreview.tsx:134-161` |
 
@@ -163,23 +165,30 @@ On mount it reads `GET /api/runs?latest=1` (shared 3 s cache). States: running �
 | GET /api/legacy/render?path= (iframe) | `understand.json#legacyRender` | `ScreenPreview.tsx:101` | yes |
 | GET /api/legacy/asset (from the rendered HTML) | `understand.json#legacyAsset` | indirect, via the render iframe | yes ("none in baseline… shown in ScreenPreview.tsx:101") |
 | GET /api/legacy/file?file= | `understand.json#legacyFile` | `ScreenPreview.tsx:22` | yes |
-| GET /api/preview | **none — later route** | `ScreenPreview.tsx:58` | n/a — Q-MVP-CALLS-LATER |
-| POST /api/preview | **none — later route** | `ScreenPreview.tsx:68` | n/a — Q-MVP-CALLS-LATER |
+| GET /api/preview | **none — later route; not called in the MVP (AMB-011)** | `ScreenPreview.tsx:58` | n/a — hidden in MVP (AMB-011) |
+| POST /api/preview | **none — later route; not called in the MVP (AMB-011)** | `ScreenPreview.tsx:68` | n/a — hidden in MVP (AMB-011) |
 
 Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthList POSTs) come from the `(app)` layout and are not repeated here.
 
-The detail page `/menu-groups/{id}` makes no API call (server `readFileSync`).
+The detail page `/menu-groups/{id}` makes no API call in the legacy (server `readFileSync`).
+
+First-view load calls in the rebuild (renewal-only, no legacy route; AMB-010, `design/contracts/renewal-views.json`):
+
+| Method path | Contract file#operationId | Trigger | matches x-screen? |
+|---|---|---|---|
+| GET /api/views/menu-groups | `renewal-views.json#viewsMenuGroups` | page load of `/menu-groups`; again after `router.refresh()` and every 5 s while live work exists | yes |
+| GET /api/views/menu-groups/{id}/measure | `renewal-views.json#viewsMenuGroupMeasure` | page load of `/menu-groups/{id}` | yes |
 
 ## 7. Rebuild notes (React 19 + Vite SPA, Spring Boot API; what the user sees does not change)
 
-1. **Server-rendered page data → load call. GAP: no contract operation.** The page renders `loadMapAnalysis` (groups, inventory counts, profile frameworks, confirmed groups, scope), `scopePage` (ScopePicker rows and state), `groupStatus` + `liveWork` (Work by group). No contract operation returns any of these. `GET /api/scope` only returns the shared preview for a candidate scope; `GET /api/my-work`, `GET /api/health` do not carry them. → Q-SCREEN-MENU-GROUPS-SCOPE-1.
-2. **Measurement document → load call. GAP: no contract operation.** `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` on the server. `GET /api/files` does not allow that path (its allow-list has only `mapping/analysis/*.json`; `src/app/api/files/route.ts:7`). → Q-SCREEN-MENU-GROUPS-SCOPE-2.
-3. **`router.refresh()`** after a confirm or scope save (`GroupEditor.tsx:71,82`, `ScopePicker.tsx:51`) → re-run the page load call. **AutoRefresh** (`page.tsx:72`) → poll the same load call every 5 s while live work exists.
+1. **Server-rendered page data → load call: `viewsMenuGroups` (`GET /api/views/menu-groups`, renewal-only, AMB-010).** The page renders `loadMapAnalysis` (groups, inventory counts, profile frameworks, confirmed groups, scope), `scopePage` (ScopePicker rows and state), `groupStatus` + `liveWork` (Work by group); the view returns these as the page derives them. None of the 86 legacy operations returns them: `GET /api/scope` only returns the shared preview for a candidate scope; `GET /api/my-work`, `GET /api/health` do not carry them. → Q-SCREEN-MENU-GROUPS-SCOPE-1.
+2. **Measurement document → load call: `viewsMenuGroupMeasure` (`GET /api/views/menu-groups/{id}/measure`, renewal-only, AMB-010).** `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` on the server. `GET /api/files` does not allow that path (its allow-list has only `mapping/analysis/*.json`; `src/app/api/files/route.ts:7`). → Q-SCREEN-MENU-GROUPS-SCOPE-2.
+3. **`router.refresh()`** after a confirm or scope save (`GroupEditor.tsx:71,82`, `ScopePicker.tsx:51`) → re-run the page load call (`viewsMenuGroups`). **AutoRefresh** (`page.tsx:72`) → poll the same load call every 5 s while live work exists.
 4. **`router.push('/runs/{id}')`** → React Router navigation to the Runs detail route.
 5. **`force-dynamic`** → the load call sends `Cache-Control: no-store`; the SPA never caches it.
 6. **`notFound()`** on the detail page → the SPA shows the same "Page not found" view when the load call returns 404 or the id fails `^[a-z0-9-]{1,41}$` (check client-side too, same regex).
 7. **`(app)/loading.tsx` / `error.tsx`** → a route-level Suspense skeleton and an error boundary with the same text.
-8. **Later route `/api/preview`** (Live screen tab) → per Q-MVP-CALLS-LATER option A the tab is shown but its address field and Save are disabled with a note "Live screen comes with a later release" until the PM answers; the mock shows this note. No contract is added.
+8. **Later route `/api/preview`** (Live screen tab) → **hidden in MVP (AMB-011)**: the tab is not rendered, the dialog makes no `/api/preview` call on open (drop `loadPreview`, `ScreenPreview.tsx:58,62`) and never auto-switches to the live tab. No contract is added; the route stays later.
 9. **`window` Escape listener** (`ScreenPreview.tsx:66`) → same behaviour in React; also move focus into the dialog on open and back to the Component button on close (the legacy does not; see §8).
 
 ## 8. Accessibility and responsive
@@ -194,7 +203,7 @@ The detail page `/menu-groups/{id}` makes no API call (server `readFileSync`).
 
 ## 9. Gaps and open questions
 
-- **Q-MVP-CALLS-LATER** (existing): `GET`/`POST /api/preview` from the Live screen tab (`ScreenPreview.tsx:58,68`). No contract; the control is shown with a note.
-- **Q-SCREEN-MENU-GROUPS-SCOPE-1** (new) — *no load operation for the Menu groups page.* The page is server-rendered from `loadMapAnalysis`, `scopePage`, `groupStatus` and `liveWork` (`page.tsx:23,63,68`). None of the 86 contract operations returns this data, so the SPA has no way to load the groups, inventory counts, frameworks, scope rows or work-by-group table. Options: (A) add an MVP read operation (e.g. `GET /api/menu-groups`) — a new route not in the legacy, listed in parity as a deliberate addition; (B) render the page from Spring as a server view. Needs the Architect/PM.
-- **Q-SCREEN-MENU-GROUPS-SCOPE-2** (new) — *no load operation for the measurement document.* `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` (`[id]/page.tsx:18-23`); `GET /api/files` does not allow this path (`src/app/api/files/route.ts:7`). Same options as -1 (new read operation, or widen the files allow-list — a deliberate difference).
+- **Q-MVP-CALLS-LATER** — **answered by AMB-011 (2026-12-17)**: `GET`/`POST /api/preview` from the Live screen tab (`ScreenPreview.tsx:58,68`). The tab is hidden in the MVP (see the note at the top); no contract; the route stays later.
+- **Q-SCREEN-MENU-GROUPS-SCOPE-1** (new) — *no load operation for the Menu groups page.* The page is server-rendered from `loadMapAnalysis`, `scopePage`, `groupStatus` and `liveWork` (`page.tsx:23,63,68`). None of the 86 contract operations returns this data, so the SPA has no way to load the groups, inventory counts, frameworks, scope rows or work-by-group table. Options: (A) add an MVP read operation (e.g. `GET /api/menu-groups`) — a new route not in the legacy, listed in parity as a deliberate addition; (B) render the page from Spring as a server view. Needs the Architect/PM. — **Answered (AMB-010, 2026-12-17)**: `viewsMenuGroups` (`GET /api/views/menu-groups`) in `design/contracts/renewal-views.json`.
+- **Q-SCREEN-MENU-GROUPS-SCOPE-2** (new) — *no load operation for the measurement document.* `/menu-groups/{id}` reads `mapping/analysis/measure/{id}.md` (`[id]/page.tsx:18-23`); `GET /api/files` does not allow this path (`src/app/api/files/route.ts:7`). Same options as -1 (new read operation, or widen the files allow-list — a deliberate difference). — **Answered (AMB-010, 2026-12-17)**: `viewsMenuGroupMeasure` (`GET /api/views/menu-groups/{id}/measure`) in `design/contracts/renewal-views.json`.
 - **Q-SCREEN-MENU-GROUPS-SCOPE-3** (new, minor) — `agents-runs.json#runsList` x-screen names AgentStepButton pages "and others" but not `ScreenPreview.tsx:81` (nor `InventoryExplorer`/`RoutesExplorer`/`SecurityLeads`). The operation matches; only the x-screen list is incomplete. Proposal: add these callers at the next contract revision.

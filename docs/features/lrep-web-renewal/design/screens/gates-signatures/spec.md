@@ -5,6 +5,7 @@
 > **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). Paths are relative to the reference root.
 > **Mock**: [mock.html](mock.html) (states: `loaded`, `ready-to-sign`, `confirm`, `sign-error`, `changed`, `not-role-holder`, `no-name`, `all-signed`, `pieces-current`, `loading`, `error`, `no-workspace`)
+> **Hidden in MVP (AMB-011)** — the **Pieces panel** (`src/components/design/PiecesPanel.tsx`, rendered at `src/app/(app)/gates/page.tsx:22`) is **not rendered** in the MVP. It writes through the later routes `POST /api/pieces` (`PiecesPanel.tsx:42,45`) and `POST /api/pieces/accept` (`PiecesPanel.tsx:42,83`), and its data comes only from the later `GET /api/pieces`. The MVP calls none of them, and no view endpoint is added for the panel's data (Q-SCREEN-LOAD item 17 is resolved by this hiding). The gate cards are unchanged: a piece plan saved outside the MVP still shows in the gate names that `gatesGet` returns. **Returns** with the later Build piece-by-piece feature, when `/api/pieces` and `/api/pieces/accept` (REQ-F-LATER-003) are built in a later release; the routes stay later and the MVP stays at 65 route files. Decision: PM, AMB-011 ([questions-log](../../../../../requirements/questions-log.md)).
 > **Human only**: a **person** signs. The mock shows the signing UI exactly as the legacy; no agent signs, accepts or approves anything (REQ-F-GATE-002 "LREP never signs", `lrep/lib/signoff.mjs:4`).
 
 ## 1. Purpose and persona
@@ -30,7 +31,7 @@
 - `pageState()` (:14); `null` → `<NoWorkspace />` (:15).
 - `gatesView(p.ws)` (:21; `src/lib/server/gates.ts:17-29`) → `GatesBoard initial`. Per gate: `gateState` (`signoff.mjs:343-367`: `hash`, `roles[{role, signature, valid}]`, `state`, `samePerson`, `piece`), `approves` (once-mode text `gates.ts:21`), `mine` (roles still open that I hold), `preconditions` (`signoff.mjs:192`), `artifacts`, `links` (`gates.ts:10-14,21`), `todo` (each precondition resolved to `{title, href, action}`, `gates.ts:23`; `lrep/lib/nextstep.mjs:35-115`), `holders` (roster names per role, `gates.ts:25`); plus `me` (`whoAmI`, `src/lib/server/who.ts:9-11`) and `next` (first gate not approved, `gates.ts:27`).
 - **Side effect on load**: `writeDesignDocs(ws)` when the menu groups are confirmed (`gates.ts:18`).
-- `loadMapAnalysis(p.ws)?.confirmed` (:22) → only then `PiecesPanel initial={piecesOverview(p.ws)}` (:22; `lrep/lib/pieces.mjs`).
+- `loadMapAnalysis(p.ws)?.confirmed` (:22) → only then `PiecesPanel initial={piecesOverview(p.ws)}` (:22; `lrep/lib/pieces.mjs`). **Hidden in MVP (AMB-011)**: the MVP loads neither.
 - No searchParams, no redirect.
 
 ## 4. Elements
@@ -43,7 +44,7 @@
 | H1 "Gates & signatures" | static | `:19` |
 | Intro | "Three approvals only people give: finish what each needs, check it, sign. If a signed document changes, that sign-off is signed again." | `:20` |
 | GatesBoard | §4.2–4.5 | `:21` |
-| PiecesPanel | §4.7; only when the menu groups are confirmed | `:22` |
+| PiecesPanel — **Hidden in MVP (AMB-011)**: not rendered | legacy: §4.7; only when the menu groups are confirmed. Returns with the later `/api/pieces` | `:22` |
 
 ### 4.2 Board messages (`GatesBoard.tsx`)
 
@@ -96,7 +97,9 @@ Each step: a numbered circle (green "✓" when done, brand number otherwise), a 
 
 Toggle button (`aria-expanded`) loads `GET /api/changes?kind=gate&target={gate}&role={role}` on first open (`:17-22,25`). Then: error `role="alert"` (`:28`); "Loading…" (`:29`); `null` → "The approved content was not kept (it was approved before LREP kept a copy). Only the fact that it changed is known; the next approval keeps a copy." (`:30`); empty → "Nothing changed in the approved text." (`:31`); per file: path (mono), badge added/modified/deleted, unified diff with green/red lines (first 1500 lines, max-h 24rem, scroll) (`:32-41`).
 
-### 4.7 Pieces panel (`src/components/design/PiecesPanel.tsx`) — only when the menu groups are confirmed
+### 4.7 Pieces panel (`src/components/design/PiecesPanel.tsx`) — only when the menu groups are confirmed — **Hidden in MVP (AMB-011)**
+
+**Not rendered in the MVP**; the table records the legacy behaviour for the later release that brings back `/api/pieces` and `/api/pieces/accept`.
 
 | Element | Behaviour | Source |
 |---|---|---|
@@ -113,7 +116,7 @@ Toggle button (`aria-expanded`) loads `GET /api/changes?kind=gate&target={gate}&
 
 | State | What the user sees | Source |
 |---|---|---|
-| Loaded | heading, three gate cards; the `next` gate open with its three steps; pieces panel when groups are confirmed | `page.tsx:16-24`; `GatesBoard.tsx:34,53-119` |
+| Loaded | heading, three gate cards; the `next` gate open with its three steps (the legacy's pieces panel is hidden in MVP, AMB-011) | `page.tsx:16-24`; `GatesBoard.tsx:34,53-119` |
 | Not ready | step 1 lists to-dos; step 3 "The Sign button appears when step 1 is done." | `:73-86,104` |
 | Ready to sign | step 1 done; note input + **Sign as …**; "Still to sign after you" when others remain | `:105-112` |
 | Confirm | native confirm with the gate, roles, name and what is approved | `:41` |
@@ -124,7 +127,7 @@ Toggle button (`aria-expanded`) loads `GET /api/changes?kind=gate&target={gate}&
 | Not a role holder | "You (…) hold none of the roles still to sign. Ask …" | `:110` |
 | No name | warning box; step 3 reads "You (unknown) hold none of the roles still to sign. Ask …", because `mine` is matched by name and `unknown` holds no role (`gates.ts:21`; `who.ts:10`). The **Sign** button's `me === 'unknown'` guard (`:108`) is a second safety the user does not normally see | `:55,108,110` |
 | All signed | every card green "signed", none "sign this next", all collapsed (`next` null) | `gates.ts:27`; `GatesBoard.tsx:34,63` |
-| Pieces: current piece | piece row "working on it" with problems or verified text, note + **Accept P2** | `PiecesPanel.tsx:75-86` |
+| Pieces: current piece — **later release** (hidden in MVP, AMB-011) | legacy: piece row "working on it" with problems or verified text, note + **Accept P2**; the mock state shows only the hide note | `PiecesPanel.tsx:75-86` |
 | Loading | route-level skeleton of `(app)/loading.tsx` | `src/app/(app)/loading.tsx:4-21` |
 | Error | "This page couldn't load" + Reference + **Try again** | `src/app/(app)/error.tsx:5-14` |
 | No workspace | "No workspace is open" + **Open Setup** | `src/components/common/NoWorkspace.tsx:5-14`; `page.tsx:15` |
@@ -140,15 +143,15 @@ Toggle button (`aria-expanded`) loads `GET /api/changes?kind=gate&target={gate}&
 | GET `/api/runs?latest=1` | `agents-runs.json#runsList` | `AgentStepButton.tsx:16` via `GatesBoard.tsx:79` | yes (names `GatesBoard.tsx:79`) |
 | POST `/api/runs` | `agents-runs.json#runsStart` | `AgentStepButton.tsx:50` via `GatesBoard.tsx:79` | yes ("rendered on the pages listed under GET ?latest") |
 
-- **Later routes (no MVP contract; not invented)**: `POST /api/pieces` (`PiecesPanel.tsx:42,45`) and `POST /api/pieces/accept` (`PiecesPanel.tsx:42,83`). The later `GET /api/pieces` (`src/app/api/pieces/route.ts:9-13`) returns `piecesOverview` but is not called by the page. See **Q-MVP-CALLS-LATER**; the mock shows the controls with a note.
+- **Later routes (no MVP contract; not invented)**: `POST /api/pieces` (`PiecesPanel.tsx:42,45`) and `POST /api/pieces/accept` (`PiecesPanel.tsx:42,83`). The later `GET /api/pieces` (`src/app/api/pieces/route.ts:9-13`) returns `piecesOverview` but is not called by the page. **Not called in the MVP**: the Pieces panel is hidden (AMB-011, answers Q-MVP-CALLS-LATER).
 - AgentStepButton opens a run with a client navigation to `/runs/{id}` (`AgentStepButton.tsx:45`); no extra call.
 - Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`, HealthList POSTs (legacy-analysis §8 conventions).
 
 ## 7. Rebuild notes (React 19 + Vite + Spring Boot; what the user sees stays the same)
 
 1. **Server component → load call.** The board's first view is `gatesView(p.ws)` (`page.tsx:21`), exactly what `GET /api/gates` returns (`gates/route.ts:13`). The SPA loads the board with **`gatesGet`**; no gap. Keep its side effect (`writeDesignDocs`, `gates.ts:18`; contract `gatesGet` description).
-2. **Pieces panel**: its data (`piecesOverview`) and its visibility condition (`loadMapAnalysis(ws)?.confirmed`, `page.tsx:22`) are server-rendered. **GAP: no contract operation** returns either (only the later `GET /api/pieces`). See Q-SCREEN-GATES-SIGNATURES-1.
-3. **`router.refresh()`** after a signature or to-do action (`GatesBoard.tsx:43,49`; `PiecesPanel.tsx:42`) → re-run the screen's load calls and invalidate the shell's dashboard read, so the sidebar, top bar and My work counts update as in the legacy.
+2. **Pieces panel — Hidden in MVP (AMB-011)**: do not render it and load nothing for it. Its data (`piecesOverview`) and its visibility condition (`loadMapAnalysis(ws)?.confirmed`, `page.tsx:22`) come back with the later `GET /api/pieces`; no view endpoint is added (Q-SCREEN-GATES-SIGNATURES-1 / Q-SCREEN-LOAD item 17 resolved by the hiding).
+3. **`router.refresh()`** after a signature or to-do action (`GatesBoard.tsx:43,49`) → re-run the screen's load calls and invalidate the shell's dashboard read, so the sidebar, top bar and My work counts update as in the legacy.
 4. **`window.confirm`** (`GatesBoard.tsx:41`) → keep the native confirm with the same text (the user sees the same dialog). If a styled dialog is ever used, it must be `role="alertdialog"` with the same text and OK/Cancel; the mock draws the text in such a box only to show it.
 5. **force-dynamic** → `Cache-Control: no-store` on `gatesGet`.
 6. **`NoWorkspace` / `(app)/loading.tsx` / `error.tsx`** → same views as a route-level fallback and error boundary.
@@ -166,8 +169,8 @@ Toggle button (`aria-expanded`) loads `GET /api/changes?kind=gate&target={gate}&
 
 ## 9. Gaps and open questions
 
-- **Q-SCREEN-GATES-SIGNATURES-1 (new)** — *no contract operation returns the pieces panel data or when to show it.* `piecesOverview(p.ws)` and `loadMapAnalysis(p.ws)?.confirmed` are server-rendered (`src/app/(app)/gates/page.tsx:22`). `gatesGet` has neither. The later `GET /api/pieces` (`src/app/api/pieces/route.ts:9-13`) returns `piecesOverview`, and its POSTs are later too. Depends on **Q-MVP-CALLS-LATER**: (A) the panel stays hidden/disabled in the MVP; (B) move `pieces` to MVP, and add the "groups confirmed" flag to a read operation.
-- **Q-MVP-CALLS-LATER** (existing): `POST /api/pieces` and `POST /api/pieces/accept` from this screen. The mock shows the controls with a note.
+- **Q-SCREEN-GATES-SIGNATURES-1** — **resolved by AMB-011 (2026-12-17)**: the panel is hidden in the MVP, so no view endpoint is needed (Q-SCREEN-LOAD item 17). Original finding: *no contract operation returns the pieces panel data or when to show it.* `piecesOverview(p.ws)` and `loadMapAnalysis(p.ws)?.confirmed` are server-rendered (`src/app/(app)/gates/page.tsx:22`). `gatesGet` has neither. The later `GET /api/pieces` (`src/app/api/pieces/route.ts:9-13`) returns `piecesOverview`, and its POSTs are later too. Depends on **Q-MVP-CALLS-LATER**: (A) the panel stays hidden/disabled in the MVP; (B) move `pieces` to MVP, and add the "groups confirmed" flag to a read operation.
+- **Q-MVP-CALLS-LATER** — **answered by AMB-011 (2026-12-17)**: `POST /api/pieces` and `POST /api/pieces/accept` from this screen. The Pieces panel is hidden in the MVP (see the note at the top); the routes stay later.
 - **Q-W3-NEXTSTEP** (existing): `GatesBoard.tsx:49` is the only baseline caller of `POST /api/next`; this spec uses it as the contract describes.
 - **`samePerson`** (REQ-F-GATE-003): returned by `gatesGet` (`signoff.mjs:366`) but not drawn here; the WARN is on the Standard check screen. Not a question; recorded so nobody adds it here.
 - **x-screen**: all six operations name this caller; no x-screen gap.

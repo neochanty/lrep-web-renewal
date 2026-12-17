@@ -141,7 +141,7 @@
           "cache": "force-dynamic → no HTTP cache; the in-process memo keyed 'next:<ws>:<by>' is reproduced in com.kosign.lrep.service.platform.WorkspaceViews"
         },
         "x-screen": ["none in baseline (server-rendered: src/app/(app)/renewal-start/page.tsx:21 shownNextStep(p.ws, whoAmI(p.ws)) → NextStep initial; the component src/components/build/NextStep is not in the baseline, legacy-analysis D5)"],
-        "x-open-question": ["Q-W3-NEXTSTEP: src/components/build/NextStep (imported at renewal-start/page.tsx:6) is missing from the baseline (D5); whether it polls GET /api/next or posts kinds such as pick, parity, save-pieces or accept-piece is unknown. The route shape is fixed by nextstep.mjs regardless."],
+        "x-open-question": ["Q-W3-NEXTSTEP: src/components/build/NextStep (imported at renewal-start/page.tsx:6) is missing from the baseline (D5); whether it polls GET /api/next or posts kinds such as pick, parity, save-pieces or accept-piece is unknown. The route shape is fixed by nextstep.mjs regardless.", "CR-002 (D5, AMB-012): the NextStep component (src/components/build/, renewal-start/page.tsx:6) is not in the baseline, so the browser calls of the MVP '12 start questions' screen cannot be read. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "responses": {
           "200": { "description": "nextstep.mjs:196,199,227,304; releaseStep :159-190", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NextStep" } } } },
           "403": { "$ref": "#/components/responses/Forbidden" },
@@ -187,7 +187,7 @@
           "src/app/(app)/gates/page.tsx:21 → GatesBoard.tsx:46-49 (body = a gate todo's action; link and agent kinds are not posted; labels GatesBoard.tsx:16: accept-review, accept-contract, accept-screens, compare, gate, status, fill-drafts, sign)",
           "src/app/(app)/renewal-start/page.tsx:21 → NextStep (component missing in baseline, D5; see x-open-question)"
         ],
-        "x-open-question": ["Q-W3-NEXTSTEP: the NextStep component (D5) is not in the baseline, so callers of the kinds pick, parity, save-pieces and accept-piece cannot be cited."],
+        "x-open-question": ["Q-W3-NEXTSTEP: the NextStep component (D5) is not in the baseline, so callers of the kinds pick, parity, save-pieces and accept-piece cannot be cited.", "CR-002 (D4 + D5, AMB-012): kind `gate` spawns `lrep gate --ws <ws>` from lrep/bin/lrep.mjs (next/route.ts:60; runs.ts:452; tool.ts:14), which is not in the baseline (D4); the NextStep caller on the '12 start questions' screen is missing (D5). Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NextDo" } } } },
         "responses": {
           "200": { "description": "nextStep(ws, by) (next/route.ts:70), or with compared (:57), run (:60) or done (:62,66).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NextStepResult" } } } },
@@ -238,7 +238,10 @@
           "contentType": "application/json",
           "cache": "force-dynamic → no cache (the caller also fetches with cache: 'no-store')"
         },
-        "x-screen": ["src/app/(app)/layout.tsx:25 → TopBar.tsx:48 → ActivityIndicator.tsx:31 (polled every 5 s, :33)"],
+        "x-screen": [
+          "src/app/(app)/layout.tsx:25 → TopBar.tsx:48 → ActivityIndicator.tsx:31 (polled every 5 s, :33)",
+          "src/app/(app)/contracts/page.tsx:29,46 (AutoRefresh + LiveChips; server-side liveIndex/liveWork in the legacy, the same live items as activity/route.ts:13; Q-SCREEN-API-CONTRACTS-3)"
+        ],
         "responses": {
           "200": { "description": "activity/route.ts:13", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Activity" } } } },
           "403": { "$ref": "#/components/responses/Forbidden" },

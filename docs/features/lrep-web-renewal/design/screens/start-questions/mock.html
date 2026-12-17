@@ -43,10 +43,10 @@
   <h1 class="mt-xs text-headline-xl text-text">Start: 12 questions, then build</h1>
   <p class="mt-xs max-w-3xl text-body-md text-text-secondary">Answer the 12 questions (LREP suggests most answers from the analysis), sign the Scope sign-off (G1) and the Design sign-off (G2) once, then build sign-in, the menu, and one menu at a time.</p>
 
-  <!-- NextStep: renewal-start/page.tsx:21. Component src/components/build/NextStep is missing in the baseline (Q-BASELINE-FILTER D5, Q-W3-NEXTSTEP). Placeholder only. -->
-  <div class="mt-lg rounded-lg border-2 border-dashed border-border-strong bg-surface-muted p-md">
-    <p class="text-label-md uppercase text-text-muted">Next step (NextStep) — not designed</p>
-    <p class="mt-xs text-body-sm text-text-secondary">The component is not in the legacy baseline, so its look and actions cannot be cited. Data: <code class="font-mono text-mono-sm">GET /api/next</code>; actions: <code class="font-mono text-mono-sm">POST /api/next</code>. Open question Q-W3-NEXTSTEP.</p>
+  <!-- NextStep: renewal-start/page.tsx:21. Component src/components/build/NextStep is missing in the baseline (D5). x-open-question: CR-002 (AMB-012); also Q-W3-NEXTSTEP. Placeholder only. -->
+  <div class="mt-lg rounded-lg border-2 border-dashed border-border-strong bg-surface-muted p-md" data-open-question="CR-002">
+    <p class="text-label-md uppercase text-text-muted">Next step (NextStep) — not designed · open question CR-002</p>
+    <p class="mt-xs text-body-sm text-text-secondary">The component is not in the legacy baseline (CR-002, D5), so its look and actions cannot be cited. Data: <code class="font-mono text-mono-sm">GET /api/next</code>; actions: <code class="font-mono text-mono-sm">POST /api/next</code>. Designed after the reference refresh (sprint-1-tasks task 0). Also Q-W3-NEXTSTEP.</p>
   </div>
 
   <!-- StartQuestions: src/components/start/StartQuestions.tsx:27-79 -->

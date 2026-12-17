@@ -37,8 +37,8 @@
 ### 4.1 Header (`renewal-start/page.tsx:18-20`)
 Eyebrow "Understand"; `h1` "Start: 12 questions, then build"; intro "Answer the 12 questions (LREP suggests most answers from the analysis), sign the Scope sign-off (G1) and the Design sign-off (G2) once, then build sign-in, the menu, and one menu at a time."
 
-### 4.2 Next step (`NextStep`, `renewal-start/page.tsx:21`)
-- **Open**: `src/components/build/NextStep` is not in the baseline (Q-BASELINE-FILTER D5, Q-W3-NEXTSTEP). Its markup, text and actions cannot be cited.
+### 4.2 Next step (`NextStep`, `renewal-start/page.tsx:21`) — x-open-question: **CR-002**
+- **x-open-question: CR-002** (D5, AMB-012). `src/components/build/NextStep` is not in the baseline (also Q-W3-NEXTSTEP). Its markup, text and actions cannot be cited. It is designed after the reference is refreshed without the folder filter and CR-002 is re-checked (sprint-1-tasks task 0; DEV-PLAN S1 hard condition).
 - What is fixed: it receives `shownNextStep(ws, whoAmI(ws))` (`:21`), the same data `GET /api/next` returns (`overview.json#nextGet`); any action it takes would go through `POST /api/next` (`overview.json#nextDo`, kinds fixed by the route).
 - The mock draws a placeholder box with this note only. It is not designed until the component is available (CR-001 re-check).
 
@@ -105,7 +105,8 @@ All POSTs disable the buttons while busy (`:20-24`), replace the data with the r
 | Method path | Contract `file#operationId` | Trigger (component:line) | Matches `x-screen`? |
 |---|---|---|---|
 | `POST /api/start` (`answers`, `useSuggested`, `mode`) | `overview.json#startUpdate` | `StartQuestions.tsx:22` via `:25` (save), `:35` (mode), `:40` (suggestions), `:59,68,70` | yes (`StartQuestions.tsx:22,25,35,40,59,68,70`) |
-| `POST /api/next` (NextStep actions) | `overview.json#nextDo` | NextStep — **component missing**, no line | listed in `x-screen` as missing (Q-W3-NEXTSTEP) |
+| `POST /api/next` (NextStep actions) | `overview.json#nextDo` | NextStep — **component missing**, no line | listed in `x-screen` as missing (Q-W3-NEXTSTEP); x-open-question **CR-002** |
+| `GET /api/next` (NextStep load, §7) | `overview.json#nextGet` | server render `renewal-start/page.tsx:21` | `x-screen` "none in baseline"; x-open-question **CR-002** |
 
 Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`, top-bar HealthList POSTs.
 
@@ -130,6 +131,6 @@ Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`
 
 ## 9. Gaps and open questions
 
-- **Q-W3-NEXTSTEP / Q-BASELINE-FILTER D5 (existing)** — the NextStep block (`renewal-start/page.tsx:6,21`) cannot be designed: the component is missing from the baseline. Load data is covered by `GET /api/next`; its actions by `POST /api/next`. The screen stays partly open until the CR-001 refresh.
+- **CR-002 (D5) / Q-W3-NEXTSTEP** — the NextStep block (`renewal-start/page.tsx:6,21`) cannot be designed: the component is missing from the baseline. Q-BASELINE-FILTER was answered by AMB-012 (keep the baseline, raise CR-002), so this element carries x-open-question CR-002. Load data is covered by `GET /api/next`; its actions by `POST /api/next` (both carry CR-002 in the contract). The screen stays partly open until the reference refresh and the CR-002 re-check (sprint-1-tasks task 0).
 - **Q-W3-UPCOMING-CALLER (existing)** — `GET /api/decisions/upcoming` may be called by NextStep; not shown here until D5 is resolved.
 - No new gap: every citable call matches a contract operation.

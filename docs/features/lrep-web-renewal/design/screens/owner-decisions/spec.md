@@ -153,14 +153,16 @@ Input "Why answer it again" + **Answer again** (secondary, compact; enabled at �
 | GET `/api/runs/{id}?after=n` | `agents-runs.json#runGet` | `RunTranscript.tsx:53` via `DecisionAdvisor.tsx:63` | yes |
 | GET `/api/runs/{id}/diff` | `agents-runs.json#runDiff` | `DiffView.tsx:19` via `RunTranscript.tsx:130` | operation exists; x-screen names only `runs/[id]` — this screen's path is missing (Q-SCREEN-OWNER-DECISIONS-2) |
 | POST `/api/runs/{id}/revert` | `agents-runs.json#runRevert` | `DiffView.tsx:23` | as above |
+| GET `/api/views/decisions` (rebuild first view; renewal-only, no legacy route, AMB-010) | `renewal-views.json#viewsDecisions` | list page load | yes |
+| GET `/api/views/decisions/{id}` (rebuild first view; renewal-only, no legacy route, AMB-010) | `renewal-views.json#viewsDecision` | detail page load; again after resolve / defer / reopen (`router.refresh()`) | yes |
 
-- The list page makes **no** API call; "Raise a decision" is a link to `/console`.
+- In the legacy the list page makes **no** API call; "Raise a decision" is a link to `/console`. The rebuild loads it with `viewsDecisions` (row above).
 - `GET /api/decisions/upcoming` (`decide-specify.json#decisionsUpcoming`) is **not** called by this screen in the baseline; see **Q-W3-UPCOMING-CALLER**. No caller is added here.
 - Shell-owned calls (not repeated): `GET /api/activity`, `GET /api/runs?finished=`, HealthList POSTs (legacy-analysis §8 conventions).
 
 ## 7. Rebuild notes (React 19 + Vite + Spring Boot; what the user sees stays the same)
 
-1. **Server components → load calls.** The list (`p.st.decisions`, out-of-scope set, `answerProblem`) and the detail header/workbench data (`decisionImpact`, `suggestedAnswer`, `answerProblem`, the markdown body, the file path) are server-rendered. **GAP: no contract operation** returns the decision list or one decision with impact, suggestion and body. `decisionsUpcoming` returns only upcoming decisions and is not a substitute. See Q-SCREEN-OWNER-DECISIONS-1.
+1. **Server components → load calls.** The list (`p.st.decisions`, out-of-scope set, `answerProblem`) and the detail header/workbench data (`decisionImpact`, `suggestedAnswer`, `answerProblem`, the markdown body, the file path) are server-rendered. Load calls: `viewsDecisions` (`GET /api/views/decisions`, renewal-only, AMB-010) returns the list split into open / resolved / outside; `viewsDecision` (`GET /api/views/decisions/{id}`, renewal-only, AMB-010) returns one decision with impact, suggestion, answer check, body and file path. `decisionsUpcoming` returns only upcoming decisions and is not a substitute. See Q-SCREEN-OWNER-DECISIONS-1.
 2. **`router.refresh()`** after resolve/defer/reopen (`ResolveDecisionForm.tsx:29`, `ReopenDecision.tsx:19`) → re-run the screen's load call (TanStack-style invalidate) so the form turns into the outcome box and the badges update.
 3. **`notFound()`** (`[id]/page.tsx:18`) → the SPA shows the same "Page not found" view when the load call returns 404 or no workspace.
 4. **force-dynamic** → no caching of the load call (`Cache-Control: no-store`).
@@ -181,7 +183,7 @@ Input "Why answer it again" + **Answer again** (secondary, compact; enabled at �
 
 ## 9. Gaps and open questions
 
-- **Q-SCREEN-OWNER-DECISIONS-1 (new) — no load operation for decisions.** The list and detail data are computed on the server (`page.tsx:14-19`, `[id]/page.tsx:17-21,36-37`). None of the 86 contract operations returns the decision list, a decision's markdown body, `decisionImpact`, `suggestedAnswer` or `answerProblem`. The SPA cannot render this screen from the contracts alone. Options: (A) add read operations (e.g. a list and a one-decision view) as a documented renewal-only addition outside the legacy parity set; (B) serve the data some other agreed way. Needs a PM/Architect answer before S4.
+- **Q-SCREEN-OWNER-DECISIONS-1 (new) — no load operation for decisions.** The list and detail data are computed on the server (`page.tsx:14-19`, `[id]/page.tsx:17-21,36-37`). None of the 86 contract operations returns the decision list, a decision's markdown body, `decisionImpact`, `suggestedAnswer` or `answerProblem`. The SPA cannot render this screen from the contracts alone. Options: (A) add read operations (e.g. a list and a one-decision view) as a documented renewal-only addition outside the legacy parity set; (B) serve the data some other agreed way. Needs a PM/Architect answer before S4. — **Answered (AMB-010, 2026-12-17)**: `viewsDecisions` (`GET /api/views/decisions`) and `viewsDecision` (`GET /api/views/decisions/{id}`) in `design/contracts/renewal-views.json`.
 - **Q-SCREEN-OWNER-DECISIONS-2 (new, minor) — x-screen incomplete for run diff/revert.** `runDiff` and `runRevert` list only `runs/[id]`, but the advisor's RunTranscript also renders DiffView (`DecisionAdvisor.tsx:63` → `RunTranscript.tsx:130`). Add this screen (and the console) to their `x-screen`; the operations themselves are correct.
 - **Q-W3-UPCOMING-CALLER** (existing): `GET /api/decisions/upcoming` has no baseline caller; this spec adds none.
 - **Accessible names** (§8): placeholder-only inputs in the legacy; the rebuild adds labels without visual change. Not a question, recorded for skill 05.

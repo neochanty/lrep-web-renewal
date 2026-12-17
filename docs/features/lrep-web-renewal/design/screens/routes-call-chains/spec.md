@@ -96,12 +96,13 @@ Reads `GET /api/runs?latest=1` once per page (3 s shared cache), so dozens of Ex
 | GET /api/runs?latest=1 | `agents-runs.json#runsList` | `AgentStepButton.tsx:16` via `InventoryExplorer.tsx:61`, `RoutesExplorer.tsx:53` | yes — covered by "and others"; the two explorers are not named (Q-SCREEN-MENU-GROUPS-SCOPE-3) |
 | POST /api/runs (agent) | `agents-runs.json#runsStart` | `AgentStepButton.tsx:50` (Explain) | yes ("pages listed under GET ?latest") |
 | POST /api/runs (command analyze) | `agents-runs.json#runsStart` | `RunCommandButton.tsx:16` via `page.tsx:49` | yes (`legacy-analysis-results/page.tsx:49`) |
+| GET /api/views/legacy-analysis (rebuild first view; renewal-only, no legacy route, AMB-010) | `renewal-views.json#viewsLegacyAnalysis` | page load | yes |
 
 Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthList POSTs) come from the `(app)` layout and are not repeated here. The "Menu groups" button is a plain link (no API).
 
 ## 7. Rebuild notes (React 19 + Vite SPA, Spring Boot API; what the user sees does not change)
 
-1. **Server-rendered page data → load call. GAP: no contract operation.** The page renders `inventoryView(p.ws)`, `legacyArchitecture(p.ws)` and the scan fallback `p.st.analysis` (+ jobs for the Job column, risks per file). No contract operation returns them. `GET /api/files?path=.lrep/analysis/<x>.json` or `mapping/analysis/<x>.json` can download raw analysis JSON (`src/app/api/files/route.ts:7`), but that is a download (`content-disposition: attachment`), not the computed view (scoping, group titles, read-only proofs, counts). → Q-SCREEN-ROUTES-CALL-CHAINS-1.
+1. **Server-rendered page data → load call: `viewsLegacyAnalysis` (`GET /api/views/legacy-analysis`, renewal-only, AMB-010).** The page renders `inventoryView(p.ws)`, `legacyArchitecture(p.ws)` and the scan fallback `p.st.analysis` (+ jobs for the Job column, risks per file); the view returns all three paths with `mode` = analyze / scan / none. None of the 86 legacy operations returns them. `GET /api/files?path=.lrep/analysis/<x>.json` or `mapping/analysis/<x>.json` can download raw analysis JSON (`src/app/api/files/route.ts:7`), but that is a download (`content-disposition: attachment`), not the computed view (scoping, group titles, read-only proofs, counts). → Q-SCREEN-ROUTES-CALL-CHAINS-1.
 2. **Mermaid** is loaded client-side with a dynamic `import('mermaid')` (`src/components/common/MermaidBlock.tsx:13`); keep it a lazy chunk in Vite.
 3. **`router.push('/runs/{id}')`** → React Router navigation.
 4. **`force-dynamic`** → the load call is `no-store`.
@@ -120,5 +121,5 @@ Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthLis
 
 ## 9. Gaps and open questions
 
-- **Q-SCREEN-ROUTES-CALL-CHAINS-1** (new) — *no load operation for the Routes page.* The page is server-rendered from `inventoryView`, `legacyArchitecture` and `p.st.analysis` (`page.tsx:18-22`). No contract operation returns this view; `GET /api/files` serves only raw JSON downloads. Options: (A) add an MVP read operation (e.g. `GET /api/inventory`) as a deliberate addition listed in parity; (B) render this page as a Spring server view. Same family as Q-SCREEN-MENU-GROUPS-SCOPE-1.
+- **Q-SCREEN-ROUTES-CALL-CHAINS-1** (new) — *no load operation for the Routes page.* The page is server-rendered from `inventoryView`, `legacyArchitecture` and `p.st.analysis` (`page.tsx:18-22`). No contract operation returns this view; `GET /api/files` serves only raw JSON downloads. Options: (A) add an MVP read operation (e.g. `GET /api/inventory`) as a deliberate addition listed in parity; (B) render this page as a Spring server view. Same family as Q-SCREEN-MENU-GROUPS-SCOPE-1. — **Answered (AMB-010, 2026-12-17)**: `viewsLegacyAnalysis` (`GET /api/views/legacy-analysis`) in `design/contracts/renewal-views.json`.
 - **Q-SCREEN-MENU-GROUPS-SCOPE-3** (shared, minor) — `runsList` x-screen does not name `InventoryExplorer.tsx:61` / `RoutesExplorer.tsx:53`; the operation matches.
