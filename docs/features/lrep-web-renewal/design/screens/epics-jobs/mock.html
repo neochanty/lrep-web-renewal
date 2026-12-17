@@ -245,14 +245,8 @@ Writing the acceptance criteria with REQ-IDs.</pre>
       <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted">Back to discovered</button>
     </div>
 
-    <!-- Screens of this job: JobWorkbench.tsx:99-109; ComparePopup uses the later /api/preview (Q-MVP-CALLS-LATER) -->
-    <div class="flex flex-wrap items-center gap-sm rounded-lg border border-border bg-surface p-md">
-      <span class="flex items-center gap-xs text-body-sm font-semibold text-text"><span class="icon text-[18px] text-brand" aria-hidden="true">devices</span> Screens of this job</span>
-      <button type="button" class="inline-flex items-center gap-1 rounded border border-border bg-surface px-sm py-1 font-mono text-mono-sm text-text hover:border-brand hover:bg-brand-tint/40">/orders <span class="icon text-[16px] text-text-muted" aria-hidden="true">difference</span></button>
-      <button type="button" class="inline-flex items-center gap-1 rounded border border-border bg-surface px-sm py-1 font-mono text-mono-sm text-text hover:border-brand hover:bg-brand-tint/40">/orders/:id <span class="icon text-[16px] text-text-muted" aria-hidden="true">difference</span></button>
-      <span class="text-body-sm text-text-muted">Click a screen to compare the running legacy page with the new one.</span>
-      <p role="note" class="w-full rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary"><strong>Design note:</strong> Compare needs the later Preview service (<code class="font-mono text-mono-sm">/api/preview</code>, no MVP contract). Kept visible pending Q-MVP-CALLS-LATER.</p>
-    </div>
+    <!-- Screens of this job (JobWorkbench.tsx:99-110) and its ComparePopup: Hidden in MVP (AMB-011) — not rendered; they use the later /api/preview. -->
+    <p role="note" class="mock-bar rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary">Mock note (not part of the screen): <strong>Hidden in MVP (AMB-011)</strong> — the "Screens of this job" card and the Compare popup it opens are not rendered; they read and write <code class="font-mono text-mono-sm">/api/preview</code>, a later route. They return with the later Preview service.</p>
 
     <!-- Flash: JobWorkbench.tsx:113 -->
     <p role="status" class="text-body-sm text-success" data-state="detail">Saved "Acceptance criteria".</p>
@@ -412,8 +406,12 @@ Writing the acceptance criteria with REQ-IDs.</pre>
   </div>
 </div>
 
-<!-- ============ DIALOG: ComparePopup.tsx:104-134 (later route /api/preview) ============ -->
-<div data-state="detail-compare" role="dialog" aria-modal="true" aria-labelledby="cmp-title" class="fixed inset-0 z-modal flex flex-col overflow-y-auto bg-canvas">
+<!-- ============ DIALOG: ComparePopup.tsx:104-134 (later route /api/preview) — Hidden in MVP (AMB-011) ============ -->
+<div data-state="detail-compare" class="p-margin">
+  <p role="note" class="mock-bar rounded border border-dashed border-border-strong bg-surface-muted px-sm py-xs text-body-sm text-text-secondary">Mock note (not part of the screen): <strong>Hidden in MVP (AMB-011)</strong> — the Compare screen dialog (ComparePopup) is not rendered in the MVP and no <code class="font-mono text-mono-sm">/api/preview</code> call is made. The legacy dialog is kept below as a commented-out reference for the later release.</p>
+</div>
+<!-- Legacy Compare dialog, kept for the later release (not rendered in the MVP):
+<div role="dialog" aria-modal="true" aria-labelledby="cmp-title" class="fixed inset-0 z-modal flex flex-col overflow-y-auto bg-canvas">
   <header class="flex flex-wrap items-center gap-sm border-b border-border bg-surface px-md py-sm">
     <h2 id="cmp-title" class="text-headline-sm text-text">Compare screen</h2>
     <select aria-label="Screen" class="h-control-compact rounded border border-border bg-surface px-sm font-mono text-mono-sm text-text"><option>/orders</option><option>/orders/:id</option></select>
@@ -425,7 +423,6 @@ Writing the acceptance criteria with REQ-IDs.</pre>
     <button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-transparent px-3 text-body-sm font-semibold text-text-secondary hover:bg-surface-muted hover:text-text"><span class="icon text-[16px]" aria-hidden="true">refresh</span>Check apps</button>
     <div class="ml-auto"><button type="button" class="inline-flex h-control-compact items-center gap-1.5 rounded border border-border-strong bg-surface px-3 text-body-sm font-semibold text-text hover:bg-surface-muted"><span class="icon text-[16px]" aria-hidden="true">close</span>Close</button></div>
   </header>
-  <p role="note" class="border-b border-dashed border-border-strong bg-surface-muted px-md py-xs text-body-sm text-text-secondary"><strong>Design note:</strong> this dialog reads and writes <code class="font-mono text-mono-sm">/api/preview</code>, a later route with no MVP contract (Q-MVP-CALLS-LATER).</p>
   <div class="flex flex-wrap items-center gap-md border-b border-border bg-surface-subtle px-md py-1.5 text-body-sm">
     <label class="flex min-w-0 items-center gap-xs"><span class="text-text-muted">Old path</span><input value="/orders" spellcheck="false" class="h-7 w-48 min-w-0 rounded border border-border bg-surface px-xs font-mono text-mono-sm text-text md:w-64"></label>
     <label class="flex min-w-0 items-center gap-xs"><span class="text-text-muted">New path</span><input value="/orders" spellcheck="false" class="h-7 w-48 min-w-0 rounded border border-border bg-surface px-xs font-mono text-mono-sm text-text md:w-64"></label>
@@ -458,6 +455,7 @@ Writing the acceptance criteria with REQ-IDs.</pre>
     </section>
   </div>
 </div>
+end of the legacy Compare dialog -->
 
 </main>
 <script src="../_shared/shell.js"></script>

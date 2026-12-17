@@ -175,4 +175,4 @@ Shell-owned calls (not repeated here): `GET /api/activity`, `GET /api/runs?finis
 ## 9. Gaps and open questions
 
 - **Q-SCREEN-SETTINGS-1 (new, proposed)** — the Settings page server-renders four values no contract operation returns: the names from `authVarsPresent()` (`settings/page.tsx:26`, shown in `SettingsForm.tsx:63,67`), the settings file path `settingsFile()` (`:66`), `canCopy(ws)` (`:79`, `IsolateBuilds.tsx:19`), and the effective workspace path when fixed by `LREP_WORKSPACE` (`:21,48`). In the SPA these need a source. Options: (A) add read-only fields to `GET /api/settings` (a deliberate addition to the legacy JSON, listed in parity), or (B) a new `GET` for page view data. No field is guessed until the PM / Architect decides.
-- The `analyze` health action and the HealthList POSTs depend on `lrep/bin` (Q-BASELINE-FILTER D4) for their output text; the screen shows only success/error.
+- The `analyze` health action and the HealthList POSTs depend on `lrep/bin` (x-open-question **CR-002**, D4; Q-BASELINE-FILTER answered by AMB-012) for their output text; the screen shows only success/error.

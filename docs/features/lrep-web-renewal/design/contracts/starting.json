@@ -64,7 +64,7 @@
           "notes": "RunConflictError ('lrep analyze is already running.', runs.ts:440) is mapped to 400 here, not 409 — kept as in the legacy."
         },
         "x-screen": ["src/app/setup/page.tsx:22 → SetupWizard.tsx:101"],
-        "x-open-question": ["Q-BASELINE-FILTER (D4): lrep/bin/lrep.mjs is not in the baseline, so the files written by `lrep init` and the exact init error texts cannot be read; the contract keeps only the route-level shape."],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): lrep/bin/lrep.mjs is not in the baseline, so the files written by `lrep init` and the exact init error texts cannot be read; the contract keeps only the route-level shape.", "CR-002 (D4, AMB-012): spawns `lrep init` (setup.ts:17,50,61) and then `lrep analyze --ws <ws>` as a tracked run (setup.ts:66; runs.ts:452) from lrep/bin/lrep.mjs, not in the baseline; the init evolve gate detection is [inferred] (legacy-analysis §7 B.5). Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": { "required": false, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateRequest" } } } },
         "responses": {
           "201": { "description": "create/route.ts:12", "content": { "application/json": { "schema": { "type": "object", "required": ["ws", "name", "runId"], "properties": { "ws": { "type": "string" }, "name": { "type": "string" }, "runId": { "type": "string" } } } } } },
@@ -226,7 +226,7 @@
           "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:30",
           "src/app/(app)/layout.tsx:25 → TopBar.tsx:49 → StatusChip.tsx:42 → HealthList.tsx:30"
         ],
-        "x-open-question": ["Q-BASELINE-FILTER (D4): the stdout text and the files written by `lrep hooks install` come from lrep/bin/lrep.mjs, which is not in the baseline; `output` stays an opaque string."],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): the stdout text and the files written by `lrep hooks install` come from lrep/bin/lrep.mjs, which is not in the baseline; `output` stays an opaque string.", "CR-002 (D4, AMB-012): spawns `lrep hooks install --ws <ws>` from lrep/bin/lrep.mjs (hook-install/route.ts:11; tool.ts:14), not in the baseline; the `hooks` subcommand has no lib module (legacy-analysis §7 B.5, OI-21). Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "responses": {
           "200": { "description": "hook-install/route.ts:12", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Output" } } } },
           "400": { "description": "Last line of trimmed stderr, or the error message (hook-install/route.ts:13).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
@@ -258,7 +258,7 @@
           "cache": "no segment config; no cache"
         },
         "x-screen": ["src/app/setup/page.tsx:22 → SetupWizard.tsx:83"],
-        "x-open-question": ["Q-BASELINE-FILTER (D4): the files written by `lrep init --update-tool` and its error texts come from lrep/bin/lrep.mjs, which is not in the baseline."],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): the files written by `lrep init --update-tool` and its error texts come from lrep/bin/lrep.mjs, which is not in the baseline.", "CR-002 (D4, AMB-012): spawns `lrep init <target> --update-tool` from lrep/bin/lrep.mjs (setup.ts:101; tool.ts:40), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "url": { "type": "string" }, "target": { "type": "string", "description": "Absolute path of a new or empty folder." }, "userName": { "type": "string" } } } } } },
         "responses": {
           "201": { "description": "setup.ts:107", "content": { "application/json": { "schema": { "type": "object", "required": ["ws", "name", "legacyMissing"], "properties": { "ws": { "type": "string" }, "name": { "type": "string" }, "legacyMissing": { "type": ["string", "null"] } } } } } },
@@ -457,7 +457,7 @@
           "src/app/(app)/settings/page.tsx:52,87 → HealthList.tsx:28",
           "src/app/(app)/layout.tsx:25 → TopBar.tsx:49 → StatusChip.tsx:42 → HealthList.tsx:28"
         ],
-        "x-open-question": ["Q-BASELINE-FILTER (D4): the stdout text and the files written by `lrep init --update-tool` come from lrep/bin/lrep.mjs, which is not in the baseline; `output` stays an opaque string."],
+        "x-open-question": ["Q-BASELINE-FILTER (D4): the stdout text and the files written by `lrep init --update-tool` come from lrep/bin/lrep.mjs, which is not in the baseline; `output` stays an opaque string.", "CR-002 (D4, AMB-012): spawns `lrep init <ws> --update-tool` from lrep/bin/lrep.mjs (update-tool/route.ts:11; tool.ts:40), not in the baseline. Re-check on the reference refresh (sprint-1-tasks task 0)."],
         "responses": {
           "200": { "description": "update-tool/route.ts:11", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Output" } } } },
           "400": { "description": "Update failure (last 2 stderr lines, 'error:' removed, tool.ts:43) or the trust failure message (claude-trust.ts:30).", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },

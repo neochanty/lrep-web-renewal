@@ -4,7 +4,9 @@
 > **URL**: `/business-jobs-explorer` (list) and `/business-jobs-explorer/{id}` (Epic workbench)
 > **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). This spec cites `file:line` only (AMB-009). All paths are relative to the reference root.
-> **Mock**: [mock.html](mock.html) — mock states `loaded`, `empty`, `no-workspace`, `detail`, `detail-edit`, `detail-rule`, `detail-ask`, `detail-compare`.
+> **Mock**: [mock.html](mock.html) — mock states `loaded`, `empty`, `no-workspace`, `detail`, `detail-edit`, `detail-rule`, `detail-ask`, `detail-compare` (`detail-compare` shows only the hide note: the dialog is not rendered in the MVP).
+
+> **Hidden in MVP (AMB-011)** — on the Epic detail, the **Compare popup** (`src/components/jobs/ComparePopup.tsx`, which calls the later route `GET /api/preview` at `:90-91` and `POST /api/preview` at `:98`) is **not rendered**, and neither is its only entry point, the "Screens of this job" card whose chip buttons open it (`src/components/jobs/JobWorkbench.tsx:99-110`). The MVP does not call `/api/preview`. **Returns** with the later Preview service, when `GET`/`POST /api/preview` (REQ-F-LATER-003) are built in a later release; the route stays later and the MVP stays at 65 route files. Decision: PM, AMB-011 ([questions-log](../../../../../requirements/questions-log.md)).
 
 ## 1. Purpose and persona
 
@@ -114,7 +116,7 @@
 | Readiness card | left border success/warning; text "This job is <status>." / "Ready to be specified." / "Before it can be specified (n)" + reason list; decision badges `DEC-x · status` (warning open, success otherwise) linking to the decision | `JobWorkbench.tsx:89-94` |
 | **Mark as specified** | primary, discovered only, disabled until ready | `JobWorkbench.tsx:95` |
 | **Back to discovered** | secondary, specified only | `JobWorkbench.tsx:96` |
-| Screens of this job | chip buttons per screen (mono + `difference` icon) open ComparePopup; hint text | `JobWorkbench.tsx:99-109` |
+| Screens of this job — **Hidden in MVP (AMB-011)**: card not rendered | legacy: chip buttons per screen (mono + `difference` icon) open ComparePopup; hint text. Returns with the later `/api/preview` | `JobWorkbench.tsx:99-109` |
 | Error alert | `role="alert"`; **Reload** button when the message says "changed on disk" | `JobWorkbench.tsx:112` |
 | Flash | `role="status"` success text ("Saved …", "Status: …", "Reloaded from disk.") | `JobWorkbench.tsx:113` |
 | Unsaved guard | browser "leave page?" prompt while any section is dirty or a new section is open | `JobWorkbench.tsx:28-35` |
@@ -141,13 +143,15 @@ Two columns from `xl` (5fr / 7fr), stacked below (`JobWorkbench.tsx:115`).
 
 **AskClaude** (`src/components/jobs/AskClaude.tsx`; whole job `JobWorkbench.tsx:87`, one section `SectionCard.tsx:104`): agents off → warning card "Agent runs are off. Turn them on in Settings or the Agent Console…" + **Close** (`:40-44`); else title "Ask Claude · <section>", textarea with placeholder, explanation, **Ask Claude** (disabled when empty) → `POST /api/jobs/{id}/ask {section, instruction}` (`:48-60`); running: pulsing dot "Claude is working…", **Full transcript** link → `/runs/{id}`, last 8 log lines; done "Done. Changes are highlighted below." or "Run <status>"; **Close** (`:61-69`); polling `GET /api/runs/{id}?after=n` every 1.2 s (`:21-38`), then `GET /api/jobs/{id}` to show Claude's changes (`JobWorkbench.tsx:55`); error alert (`:70`).
 
-### 4.7 Dialog — Compare screen (ComparePopup)
+### 4.7 Dialog — Compare screen (ComparePopup) — **Hidden in MVP (AMB-011)**
+
+**Not rendered in the MVP**; the description below records the legacy behaviour for the later release that brings back `/api/preview`.
 
 `src/components/jobs/ComparePopup.tsx`: full-screen `role="dialog" aria-modal="true"` "Compare old and new screen", Escape closes (`:92,105`).
 - Header: h2 "Compare screen", **Screen** select, **Viewport** radiogroup Desktop 1280 / Tablet 820 / Mobile 390, **Check apps**, **Close** (`:10,106-116`).
 - Path bar: **Old path**, **New path** inputs, **Remember new path**, badge "new path saved", ":params" warning, error alert (`:117-126`).
 - Two panes OLD "Legacy app" / NEW "Renewed app": reachability dot, address, **Reload**, **Open in new tab**, **Change address**; address form "Where the legacy/renewed app runs" + guidance + **Save** / **Cancel**; "not answering" warning; framed page scaled to fit with "<w>px · n%" (`:14-78,127-132`); "Checking both apps…" while loading (`:131`).
-- **Later route**: it reads and writes `/api/preview` (`:90-91,98`), which is not an MVP route and has no contract (Q-MVP-CALLS-LATER). The mock shows the control with a note; see §9.
+- **Later route**: it reads and writes `/api/preview` (`:90-91,98`), which is not an MVP route and has no contract. Per AMB-011 the dialog and its entry card are hidden in the MVP; see §9.
 
 ## 5. States
 
@@ -188,10 +192,10 @@ Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthLis
 | POST `/api/jobs/{id}/ask` | decide-specify.json#jobAsk | `AskClaude.tsx:56` | yes |
 | POST `/api/jobs/{id}/check` | decide-specify.json#jobCheckEvidence | `SectionCard.tsx:60`, `RuleBuilder.tsx:31` | yes |
 | GET `/api/legacy/search?q=` | understand.json#legacySearch | `RuleBuilder.tsx:39` | yes |
-| GET `/api/preview` | **none — later route** | `ComparePopup.tsx:90-91` | n/a — Q-MVP-CALLS-LATER |
-| POST `/api/preview` | **none — later route** | `ComparePopup.tsx:98` | n/a — Q-MVP-CALLS-LATER |
+| GET `/api/preview` | **none — later route; not called in the MVP (AMB-011)** | `ComparePopup.tsx:90-91` | n/a — hidden in MVP (AMB-011) |
+| POST `/api/preview` | **none — later route; not called in the MVP (AMB-011)** | `ComparePopup.tsx:98` | n/a — hidden in MVP (AMB-011) |
 
-15 contract operations; the 2 `/api/preview` calls have no MVP contract by decision of the brief (later route) and stay open in Q-MVP-CALLS-LATER.
+15 contract operations; the 2 `/api/preview` calls are not made in the MVP because the Compare popup is hidden (AMB-011). The route stays later, with no MVP contract.
 
 ## 7. Rebuild notes (React 19 + Vite + Spring Boot; same user-visible result)
 
@@ -209,20 +213,20 @@ Shell-owned calls (`GET /api/activity`, `GET /api/runs?finished=`, the HealthLis
 - **force-dynamic** → no HTTP caching of the load calls (`Cache-Control: no-store`); keep AgentStepButton's 3 s in-memory share of `?latest=1` (`AgentStepButton.tsx:12-19`).
 - **`window.confirm`** (delete section, discard edit) and **`beforeunload`** stay as browser dialogs; the SPA adds the same prompt on in-app navigation (React Router blocker) so leaving a dirty section behaves as a full page leave did.
 - **`consoleHref`** (server helper) → build the same `/console?…` URL on the client.
-- **Later route**: ComparePopup depends on `/api/preview` (later). Until Q-MVP-CALLS-LATER is answered, the screen chips stay visible with the note "Compare needs the later Preview service" (option A) — the mock shows this.
+- **Later route**: ComparePopup depends on `/api/preview` (later). **Hidden in MVP (AMB-011)**: do not render the "Screens of this job" card or the dialog, and make no `/api/preview` call. Both return with the later Preview service.
 
 ## 8. Accessibility and responsive
 
 - One H1 per view (list: "Renewal jobs"; detail: job title; NoWorkspace: "No workspace is open"); h2 for OLD/NEW, review, leads, runs; h3 per section card.
 - Breadcrumb `<nav aria-label="Breadcrumb">`; list is a `<ul>`; progress bars have `role="progressbar"` with label and value text; status is text in badges (never colour only); "Blocked by", "Waits on" are words.
 - Every input has a visible label or `aria-label` (review note, change reason, decision question, lead reason, section heading/text, rule fields, compare paths/select); tabs use `role="tablist"/"tab"` with `aria-selected`; toggles use `aria-expanded`; errors `role="alert"`, results `role="status"`.
-- Compare dialog: `role="dialog" aria-modal="true"`, labelled, Escape closes, focus moves into it and returns to the chip; viewport choice is a `radiogroup`.
+- Compare dialog (later release; hidden in MVP, AMB-011): `role="dialog" aria-modal="true"`, labelled, Escape closes, focus moves into it and returns to the chip; viewport choice is a `radiogroup`.
 - Focus ring: `:focus-visible` 2 px action outline (`src/styles/globals.css:29-33`). Contrast via tokens (text-muted ≥ 4.5:1, `design/tokens.json` note on `text-muted`).
 - **1280**: sidebar + one column; workbench columns stack (two columns from `xl` 1536 as in the legacy). **768**: same, actions wrap. **375**: sidebar drawer; row actions wrap under the text; the legacy's `min-w-[16rem]`/`min-w-[20rem]` (lead reason input, `SecurityLeads.tsx:67`) become `min-w-0` below `md` so nothing scrolls horizontally; code snippets and diffs scroll inside their own box.
 
 ## 9. Gaps and open questions
 
-- **Q-MVP-CALLS-LATER** (existing): ComparePopup calls `GET`/`POST /api/preview` (later). No contract; control shown with a note.
+- **Q-MVP-CALLS-LATER** — **answered by AMB-011 (2026-12-17)**: ComparePopup calls `GET`/`POST /api/preview` (later). The popup and its entry card are hidden in the MVP (see the note at the top); no contract; the route stays later.
 - **Q-W3-MANIFEST** (existing): `POST /api/jobs/{id}/status` side effect (menu manifest) — no visible change on this screen.
 - **Q-SCREEN-EPICS-JOBS-1 (new)** — *No contract operation returns the Epics list.* The list page is server-rendered from `pageState().st.jobs`, `outOfScopeJobs`, `blocking`, `decisions`, `groupStatus(ws)`, `liveWork(ws)`, `loadMapAnalysis(ws)` and `jobEvidence(ws,j)` (`src/app/(app)/business-jobs-explorer/page.tsx:31-48,76-82`). None of the 86 operations returns this list (there is no `GET /api/jobs`); `GET /api/runs/by-group` gives only agent work per group. The SPA cannot draw the list without a new read operation (e.g. `GET /api/jobs` returning the same derived rows), which would be an addition to the 65-route parity set. Needs a PM/Architect decision.
 - **Q-SCREEN-EPICS-JOBS-2 (new)** — *No contract operation returns the per-group legacy coverage summary.* The Epic page banner uses `coverage(ws, group).groups[0].summary` (`[id]/page.tsx:30,36-40`) server-side; there is no coverage route in the baseline (same root as the Legacy coverage screen, CR-001 item 3). Options: a read operation shared with the Legacy coverage screen, or hide the banner.
