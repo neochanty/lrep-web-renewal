@@ -83,7 +83,7 @@
 - Never commit directly to `main`.
 
 ### Commands
-None yet — code comes after G2; this phase is docs only.
+- Backend build + tests (JDK 21): `cd backend; .\gradlew.bat build` (Windows) or `cd backend && ./gradlew build` (macOS). Includes ArchUnit rules and the workspace-store 95 % line-coverage gate (S1-07). Start scripts and the frontend commands follow in S1-03 / S1-11.
 
 ### Docs
 - [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); §1–§12, appendices A–C (C = API inventory, 77 routes) and 결재 이력 filled; PM approved v1.0 on 2026-12-14 (step D)
