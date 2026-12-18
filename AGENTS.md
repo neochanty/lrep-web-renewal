@@ -83,7 +83,7 @@
 - Never commit directly to `main`.
 
 ### Commands
-None yet — code comes after G2; this phase is docs only.
+- Backend build + tests (JDK 21): `cd backend; .\gradlew.bat build` (Windows) or `cd backend && ./gradlew build` (macOS). Includes ArchUnit rules and the workspace-store 95 % line-coverage gate (S1-07). Start scripts and the frontend commands follow in S1-03 / S1-11.
 
 ### Docs
 - [docs/planning/PROJECT-PROPOSAL.md](docs/planning/PROJECT-PROPOSAL.md) — 기획서 (skill 01); §1–§12, appendices A–C (C = API inventory, 77 routes) and 결재 이력 filled; PM approved v1.0 on 2026-12-14 (step D)
@@ -105,6 +105,7 @@ None yet — code comes after G2; this phase is docs only.
 - [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w2.md) — W2 contract ↔ legacy parity: 28 route files, 35 operations, 0 missing, 0 extra
 - [docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md](docs/features/lrep-web-renewal/mapping/contract-legacy-parity-w3.md) — W3 contract ↔ legacy parity: 37 route files, 51 operations, 0 missing, 0 extra
 - [docs/design/sprint-1-tasks.md](docs/design/sprint-1-tasks.md) — sprint 1 task list (after G2)
+- [docs/design/version-pins.md](docs/design/version-pins.md) — S1-01 version pins (`backend/gradle/libs.versions.toml`, `frontend/package.json`, `.nvmrc`) with evidence; RISK-014 found (Spring Boot 3.5 OSS support ended 2026-06-30), line decision open for the PM
 - [docs/features/lrep-web-renewal/design/screens/README.md](docs/features/lrep-web-renewal/design/screens/README.md) — index of the 21 MVP screen designs; 21/21 drafted (spec.md + mock.html each, shared mock base in `_shared/`), acceptance pending PM; Legacy coverage carries a CR-001 note (re-check against the newer `coverage/page.tsx` before acceptance); data-load gaps in questions-log Q-SCREEN-LOAD (items 1–30)
 - [docs/features/lrep-web-renewal/mapping/legacy-coverage.md](docs/features/lrep-web-renewal/mapping/legacy-coverage.md) — legacy coverage (REQ-F-COV-001): 0 uncovered across 65 MVP routes (86 operations), 21 screens, 37 pages, shell and non-route functions; CR-001 open; baseline hash recomputed 2026-12-17, identical
 - [docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md](docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md) — 07 standard check 2026-12-17: FAIL 0, WARN 12 (4 accepted; 8 from the pending AMB-006 migration, G1 hash drift and TEST-PLAN attribution)
