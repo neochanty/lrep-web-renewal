@@ -2,7 +2,7 @@
 
 > **Slug**: `agent-console` (nav slug `console`) · **REQ-IDs**: REQ-F-RUN-001, REQ-F-RUN-002, REQ-F-RUN-003
 > **URL**: `/console`, with optional query `?thread=<run id>` (open one conversation) or `?prompt=<text>&agent=<name>&mode=plan|edit` (start with a pre-filled composer, built by `consoleHref`, `src/lib/server/page-data.ts:21-22`)
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). Paths are relative to the reference root.
 > **Mock**: [mock.html](mock.html) (states: `new`, `prefilled`, `thread`, `running`, `diff-revert`, `agents-off`, `claude-missing`, `send-error`, `run-loading`, `loading`, `error`, `no-workspace`)
 

@@ -2,7 +2,7 @@
 
 > - **Slug**: `workflow` · **REQ-IDs**: REQ-F-NAV-001, REQ-F-OVW-001
 > - **URL**: `/start-here` (also the target of `/`, which redirects here: `src/app/(app)/page.tsx:4`)
-> - **Status**: drafted · **Acceptance**: **pending PM**
+> - **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > - **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). This spec cites `file:line` only (AMB-009).
 > - **Mock**: [mock.html](mock.html) · shared tokens/preset/shell: [../_shared/](../_shared/)
 

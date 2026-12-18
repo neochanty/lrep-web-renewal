@@ -1,7 +1,7 @@
 # 12 start questions — screen spec
 
 > **Slug**: `start-questions` · **REQ-IDs**: REQ-F-START-001, REQ-F-NAV-002 · **URL**: `/renewal-start`
-> **Status**: drafted (partly open: the NextStep block, see §9) · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted (partly open: the NextStep block, see §9) · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words); the NextStep block keeps its CR-002 open question
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009); no flagged or secret-looking value is copied.
 > All paths are relative to the reference root. Mock: [mock.html](mock.html).
 

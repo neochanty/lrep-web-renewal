@@ -2,7 +2,7 @@
 
 > **Slug**: `runs-monitor` (nav slug `runs`) · **REQ-IDs**: REQ-F-RUN-002, REQ-F-RUN-004
 > **URL**: `/runs` (list) and `/runs/{id}` (one run)
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). Paths are relative to the reference root.
 > **Mock**: [mock.html](mock.html) (states: `loaded`, `by-group`, `by-group-empty`, `empty`, `list-loading`, `list-error`, `loading`, `error`, `detail`, `detail-running`, `detail-reviewed`, `detail-command`, `detail-copy`, `not-found`)
 

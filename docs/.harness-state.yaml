@@ -8,6 +8,10 @@
 # Layout: this repository follows §5.3.1 (AMB-006, PM 2026-12-16). This file moves to
 # docs/features/lrep-web-renewal/.harness-state.yaml in the migration commit (git mv);
 # the migration task removes the old option D `sources` block and comment there.
+# Not moved yet (2026-12-17): agent runs cannot run git mv — see docs/features/lrep-web-renewal/MIGRATION-PLAN.md.
+# DEFERRED (AMB-013, PM 2026-12-17, "PM picks A"): the file migration runs in skill 08
+# (structure migration) after the build — moving files after G2 is signed would void G2 (BR-051).
+# Until 08 runs, the current paths (this file at docs/.harness-state.yaml included) are binding.
 # Approved exception still in force: the product copies its agent kit into each user
 # workspace (§5.3.1 rule 4; questions-log C2) — the 07 WARN for it is accepted (not FAIL).
 
@@ -15,7 +19,7 @@ harness_version: "1.20.7"       # applied standard version — same notation as 
 project: "lrep-web-renewal"
 feature: "lrep-web-renewal"
 title: "LREP renewal on coach v1.20"
-updated: "2026-12-17"
+updated: "2026-12-18"
 
 # Scale and profile are different axes (STANDARD §4.8.1)
 scale: L                        # confirmed by a person at 01 [A0]; 02 pre-check (§5.9) found no upward signal
@@ -49,14 +53,14 @@ budget:
 steps:
   "01": { status: done, outputs_verified: true, at: 2026-12-14, note: "PROPOSAL v1.0 approved by PM Neo Chanthy; at that time G1 still needed PM signature + InfoSec AI egress approval" }
   "02": { status: done, outputs_verified: true, at: 2026-12-14 }
-  "03": { status: G2-ready, at: 2026-12-17, note: "2026-12-17 G2-ready (not approved): legacy coverage 0 uncovered with CR-001 open (docs/features/lrep-web-renewal/mapping/legacy-coverage.md); baseline hash recomputed, identical; 07 FAIL 0 (WARN 12: 4 accepted + 8 not accepted, AMB-006 migration and G1 hash drift); unsigned G2 record docs/features/lrep-web-renewal/reviews/gates/G2-draft.md; signing waits for the PM (21 screens accepted, PROPOSAL v1.1, G1 re-confirm, EGRESS-20261216-01, Q-SCREEN-LOAD / Q-MVP-CALLS-LATER / Q-BASELINE-FILTER). Earlier: ADR-001, DEV-PLAN, TEST-PLAN, architecture-overview, threat-model, risk-register, sprint-1-tasks drafted; ADR-002 (security) required (AMB-008); W2 contracts = 35 operations (platform, starting, understand); 65 contracts in total and 21 screen designs due before G2 (target 2027-01-25); 2026-12-16: W2 and W3 contracts BLOCKED, 0/65 route files contracted, because the agent session cannot read the masked copy lrep-web-scan/.lrep/legacy-safe (only the unmasked lrep-web is mounted, forbidden by EGRESS S1); screen designs 1-11 BLOCKED too, 0/21 designed: lrep-web-scan does not exist on disk, so lrep protect must run first (questions-log Q-SCREEN-ACCESS); index at docs/design/screens/README.md; screen designs 12-21 also BLOCKED for the same cause, so 0/21 drafted (not 21/21), acceptance pending PM; 2026-12-16 later: AMB-009 (S1 exception) closed Q-SCREEN-ACCESS and Q-CONTRACT-ACCESS, but screens 1-11 and 12-21 were re-run and stopped again because the Worklyn reference copy of lrep-web is stale (77 routes, 37 pages; current legacy 78/39): questions-log Q-REFERENCE-STALE; still 0/21 drafted, acceptance pending PM; 2026-12-16 last: CR-001 makes the Worklyn copy the legacy baseline (77 routes, 37 pages; all 65 MVP route files present), closing Q-REFERENCE-STALE; S1 exception recorded in EGRESS-20261216-01; contracts and screens unblocked; 2026-12-16 W2 contracts done (28 route files, 35 operations); 2026-12-16 W3 contracts done: overview 7, decide-specify 12, design 17, agents-runs 13, standard-check 2 (37 route files, 51 operations); contracts complete 65/65 MVP route files, 86/86 operations, 0 missing, 0 extra, 0 differences (mapping/contract-legacy-parity-summary.md; draft for G2, not accepted); 10 new open questions Q-W3-* (none blocking a contract); screen designs and the G2 record still due; 2026-12-16 screen designs 1-11 drafted (11 spec.md + mock.html in docs/features/lrep-web-renewal/design/screens/, index moved there by git mv; every browser API call matches a contract operation except the later /api/preview, Q-MVP-CALLS-LATER; 15 server-rendered data loads have no contract read operation, questions-log Q-SCREEN-LOAD, must be answered before G2); acceptance pending PM; 2026-12-16 screen designs 12-21 drafted: 21/21 drafted (spec.md + mock.html each), acceptance pending PM, none accepted by an agent; Legacy coverage carries a CR-001 note (designed from the reference [slug] rendering; re-check against the newer (app)/coverage/page.tsx before the PM accepts it); all 65 /api rows of screens 12-21 match a contract operation; 15 more server-rendered loads with no contract read operation (Q-SCREEN-LOAD items 16-30), 6 more x-screen gaps (Q-SCREEN-XSCREEN), 3 non-blocking questions (Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD); G2 record still due" }
+  "03": { status: G2-ready, at: 2026-12-18, note: "2026-12-18 (AMB-014) approvals 1-4 (commit 5ed053b) and the final G2 record (commit 8edf4d8) had stayed on unmerged task branches; re-applied onto dev by file edits; S1-01, S1-02, S1-05..07 were merged into dev after the PM's chat signature of G2 (2026-12-18) but before it was on file; G2 record hashes recomputed on dev; G2 still ready, NOT signed on file. 2026-12-17 (last) AMB-013 (PM, 'PM picks A'): the AMB-006 file migration is deferred to skill 08 (structure migration) after the build; current paths are binding until then; 07 WARNs VS-STATE, VS-MIG x4, VS-DRIFT-01 accepted under AMB-013; G2 record hashes recomputed over every bound document; G2 waits only for the PM + Architect signature. 2026-12-17 (later) PM approvals 1-4 recorded from the PM's chat words: PROPOSAL v1.1 with the line 14 fix; G1 re-confirmed (G1 record §6, fresh hashes); EGRESS-20261216-01 confirmed with both fixes (§4 file list, §5 CR-002 + sprint 1 task 0 condition); 21/21 screens accepted (Legacy coverage conditional on CR-001). 07 re-run FAIL 0 (standard-validation-20261217-rerun.md); G2 record regenerated, preconditions met, NOT signed. PM pushes dev to GitHub (repository must be private). Earlier: 2026-12-17 G2-ready (not approved): legacy coverage 0 uncovered with CR-001 open (docs/features/lrep-web-renewal/mapping/legacy-coverage.md); baseline hash recomputed, identical; 07 FAIL 0 (WARN 12: 4 accepted + 8 not accepted, AMB-006 migration and G1 hash drift); unsigned G2 record docs/features/lrep-web-renewal/reviews/gates/G2-draft.md; signing waits for the PM (21 screens accepted, PROPOSAL v1.1, G1 re-confirm, EGRESS-20261216-01, Q-SCREEN-LOAD / Q-MVP-CALLS-LATER / Q-BASELINE-FILTER). Earlier: ADR-001, DEV-PLAN, TEST-PLAN, architecture-overview, threat-model, risk-register, sprint-1-tasks drafted; ADR-002 (security) required (AMB-008); W2 contracts = 35 operations (platform, starting, understand); 65 contracts in total and 21 screen designs due before G2 (target 2027-01-25); 2026-12-16: W2 and W3 contracts BLOCKED, 0/65 route files contracted, because the agent session cannot read the masked copy lrep-web-scan/.lrep/legacy-safe (only the unmasked lrep-web is mounted, forbidden by EGRESS S1); screen designs 1-11 BLOCKED too, 0/21 designed: lrep-web-scan does not exist on disk, so lrep protect must run first (questions-log Q-SCREEN-ACCESS); index at docs/design/screens/README.md; screen designs 12-21 also BLOCKED for the same cause, so 0/21 drafted (not 21/21), acceptance pending PM; 2026-12-16 later: AMB-009 (S1 exception) closed Q-SCREEN-ACCESS and Q-CONTRACT-ACCESS, but screens 1-11 and 12-21 were re-run and stopped again because the Worklyn reference copy of lrep-web is stale (77 routes, 37 pages; current legacy 78/39): questions-log Q-REFERENCE-STALE; still 0/21 drafted, acceptance pending PM; 2026-12-16 last: CR-001 makes the Worklyn copy the legacy baseline (77 routes, 37 pages; all 65 MVP route files present), closing Q-REFERENCE-STALE; S1 exception recorded in EGRESS-20261216-01; contracts and screens unblocked; 2026-12-16 W2 contracts done (28 route files, 35 operations); 2026-12-16 W3 contracts done: overview 7, decide-specify 12, design 17, agents-runs 13, standard-check 2 (37 route files, 51 operations); contracts complete 65/65 MVP route files, 86/86 operations, 0 missing, 0 extra, 0 differences (mapping/contract-legacy-parity-summary.md; draft for G2, not accepted); 10 new open questions Q-W3-* (none blocking a contract); screen designs and the G2 record still due; 2026-12-16 screen designs 1-11 drafted (11 spec.md + mock.html in docs/features/lrep-web-renewal/design/screens/, index moved there by git mv; every browser API call matches a contract operation except the later /api/preview, Q-MVP-CALLS-LATER; 15 server-rendered data loads have no contract read operation, questions-log Q-SCREEN-LOAD, must be answered before G2); acceptance pending PM; 2026-12-16 screen designs 12-21 drafted: 21/21 drafted (spec.md + mock.html each), acceptance pending PM, none accepted by an agent; Legacy coverage carries a CR-001 note (designed from the reference [slug] rendering; re-check against the newer (app)/coverage/page.tsx before the PM accepts it); all 65 /api rows of screens 12-21 match a contract operation; 15 more server-rendered loads with no contract read operation (Q-SCREEN-LOAD items 16-30), 6 more x-screen gaps (Q-SCREEN-XSCREEN), 3 non-blocking questions (Q-SCREEN-STANDARD-CHECK-1, Q-SCREEN-FIRST-RUN-SETUP-4, Q-SCREEN-FLOW-KEYBOARD); G2 record still due" }
   "04": { status: not_started }
   "05": { status: not_started }
   "06": { status: not_started }
 
 gates:
-  G1: { status: approved, approver: "짠티 (Neo Chanthy)", at: 2026-12-14, record: docs/gates/G1-2026-12-14.md, warn: samePerson }   # approved: approver/at are recorded by a person
-  G2: { status: ready, approver: null, at: null, record: docs/features/lrep-web-renewal/reviews/gates/G2-draft.md }   # ready = record prepared by an agent; approved + approver are recorded by a person only
+  G1: { status: approved, approver: "짠티 (Neo Chanthy)", at: 2026-12-14, record: docs/gates/G1-2026-12-14.md, warn: samePerson }   # approved: approver/at are recorded by a person; re-confirmed by the PM 2026-12-17 ("Re-confirm G1"), record §6
+  G2: { status: ready, approver: null, at: null, record: docs/features/lrep-web-renewal/reviews/gates/G2-draft.md }   # ready = record regenerated 2026-12-17, re-applied on dev and re-hashed 2026-12-18 (AMB-014), preconditions met (AMB-013 migration deferral included), NOT signed; approved + approver are recorded by a person only
   G3: { status: not_reached }
 
 backlog:
@@ -72,10 +76,11 @@ legacy_baseline:
   route_files: 77               # src/app/api/**/route.ts — 65 MVP (all present) + 12 later; api/build absent
   page_files: 37                # src/app/**/page.tsx — no (app)/build, no (app)/coverage
   egress_record: docs/security/EGRESS-20261216-01.md
-  change_request: CR-001        # local legacy is newer: api/build route, (app)/build page, (app)/coverage page — re-check on refresh
+  change_request: CR-001, CR-002  # CR-001: api/build route, (app)/build page, (app)/coverage page; CR-002: lrep/bin, src/components/build missing (AMB-012) — both re-checked at sprint 1 task 0 (reference refresh, new baseline hash)
 
 # Output locations — option D declaration of the lrep-web layout. Superseded by AMB-006;
 # the migration task removes this block when it moves the documents to §5.3.1.
+# Kept until skill 08 runs the structure migration (AMB-013); 08 rewrites it in the same commit (else VS-SRC).
 sources:
   planning: docs/planning/
   requirements: docs/requirements/
@@ -85,9 +90,10 @@ sources:
 
 last_audit:
   date: 2026-12-17
-  score: 82                     # layer 3 reference figure, not a blocking basis
-  verdict: WARN                 # FAIL 0 · WARN 12 (4 accepted: C2, AMB-007, AMB-009, samePerson; 8 not accepted: VS-STATE, VS-MIG x4, VS-DRIFT-01, VS-G1-HASH, VS-ATTR-01)
-  report: docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md
+  score: 85                     # layer 3 reference figure, not a blocking basis
+  verdict: WARN                 # re-run: FAIL 0 · WARN 9, all accepted (C2, AMB-007, AMB-009, samePerson; VS-STATE, VS-MIG x4 under AMB-013 — migration deferred to 08); cleared: VS-G1-HASH, VS-ATTR-01, VS-DRIFT-01 (also covered by AMB-013 if it recurs before 08)
+  report: docs/features/lrep-web-renewal/reviews/standard-validation-20261217-rerun.md
+  # migration: deferred to skill 08 after the build — AMB-013 (PM 2026-12-17, "PM picks A"); plan docs/features/lrep-web-renewal/MIGRATION-PLAN.md
 
 archived: false
 archive:

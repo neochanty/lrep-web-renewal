@@ -4,14 +4,14 @@
 > **Written**: 2026-12-14 (v1.0); revised 2026-12-16 (v1.1)
 > **Author**: Neo Chanthy (neochanty) / PM
 > **Approver**: Neo Chanthy / PM (PM self-approval)
-> **Status**: v1.0 APPROVED (2026-12-14, PM). v1.1 DRAFT, waiting for PM approval (see the revision history at the end).
+> **Status**: v1.1 APPROVED (2026-12-17, PM, "Approve v1.1, with the line 14 fix"); v1.0 approved 2026-12-14 (see the approval history at the end).
 > **Scale**: L (12 questions), confirmed by the PM
 > **Project name**: lrep-web-renewal
 
 Sources and how this file was made:
 
 - Template: coach v1.20 `templates/planning/PROJECT-PROPOSAL.template.md`; process: skill `01-plan-project`, steps C/E/F.
-- Legacy reference (read-only): lrep-web. Citations below are `file:line` inside that repository. From v1.1, the legacy source for counts is the local legacy as counted on 2026-12-16 (78 route files, 39 page files); the agents read it only through the masked copy (EGRESS-20261214-01).
+- Legacy reference (read-only): lrep-web. Citations below are `file:line` inside that repository. From v1.1, the legacy source for counts is the legacy baseline (CR-001): the Worklyn reference copy of lrep-web, counted on 2026-12-16 at **77 route files and 37 page files**. Agents read the original legacy only through that Worklyn reference, under the written S1 exception AMB-009 (EGRESS-20261216-01): `file:line` citations only, no flagged value copied, gitleaks on. The PM's local legacy (78 / 39) is newer; the differences are tracked as CR-001 and CR-002.
 - Document layout: this repository's documents follow coach HARNESS-PROCESS-STANDARD §5.3.1 under `docs/features/lrep-web-renewal/` (AMB-006). The product the renewal builds keeps lrep-web's output layout in user workspaces (§2.4).
 - Pass 1 filled the header and §1–§7 (this template puts NFR/security in §7, not §6). Pass 2 filled §8–§12, appendices A–C and the approval history, from the PM's answers to Q8–Q12.
 - v1.1 (2026-12-16) applies PM answer set A (the 12 start questions as answered on 2026-12-16, `start.json`) and the final AMB-001..008 (questions-log). The whole document is now in English, headings included (AMB-007).
@@ -470,10 +470,11 @@ Counted in the local legacy on 2026-12-16: **78** files match `src/app/api/**/ro
 |------|----------|---------|--------|
 | 2026-12-14 | Neo Chanthy / PM | Step D review | PENDING |
 | 2026-12-14 | Neo Chanthy / PM | Approved in Worklyn chat: "I approve PROJECT-PROPOSAL v1.0" | APPROVED |
+| 2026-12-17 | Neo Chanthy / PM | v1.1 approved in the planning chat: "Approve v1.1, with the line 14 fix" (line 14 = legacy reference and baseline counts, fixed before this entry) | APPROVED |
 
 **Revision history**
 
 | Version | Date | Change | PM approval |
 |---------|------|--------|-------------|
 | 1.0 | 2026-12-14 | First approved version | Approved 2026-12-14 (see approval history) |
-| 1.1 | 2026-12-16 | PM answer set A applied (Q1, Q2, Q5, Q7–Q12; Q3, Q4, Q6 unchanged); routes 78 = 65 MVP + 13 later (AMB-001, AMB-004); C1 revised by AMB-006 (repository documents follow §5.3.1); limited PII and ADR-002 required (AMB-008); legacy baseline assumption; RISK-001..020; G2 additions; whole document translated to English, headings included (AMB-007) | |
+| 1.1 | 2026-12-16 | PM answer set A applied (Q1, Q2, Q5, Q7–Q12; Q3, Q4, Q6 unchanged); routes 78 = 65 MVP + 13 later (AMB-001, AMB-004); C1 revised by AMB-006 (repository documents follow §5.3.1); limited PII and ADR-002 required (AMB-008); legacy baseline assumption; RISK-001..020; G2 additions; whole document translated to English, headings included (AMB-007); 2026-12-17 line 14 fix (Worklyn reference under AMB-009; baseline 77 routes / 37 pages, CR-001) | Approved 2026-12-17 (see approval history) |

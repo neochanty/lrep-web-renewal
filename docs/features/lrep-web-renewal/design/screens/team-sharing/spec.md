@@ -1,7 +1,7 @@
 # Team & sharing — screen spec
 
 > **Slug**: `team-sharing` · **REQ-IDs**: REQ-F-TEAM-001 · **URL**: `/team`
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009); no flagged or secret-looking value is copied.
 > All paths are relative to the reference root. Mock: [mock.html](mock.html). Personal data on this screen (member names and e-mails, run authors) is the limited team-identity PII of ADR-002 (AMB-008); the mock uses invented names only.
 

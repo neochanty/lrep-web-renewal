@@ -2,7 +2,7 @@
 
 > **Slug**: `first-run-setup` · **REQ-IDs**: REQ-F-SETUP-001, REQ-F-SETUP-002, REQ-F-SETUP-003
 > **URL**: `/setup` (outside the `(app)` shell)
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). Paths are relative to the reference root. Legacy placeholders that look like a real person's name or a company host (`SetupWizard.tsx:115,154,157`) are **not** copied; the mock uses `example.test` / sample values.
 > **Mock**: [mock.html](mock.html) (states: `renew`, `renew-picked`, `evolve-picked`, `create-error`, `picker-empty`, `open`, `join`, `join-legacy-missing`, `analyzing`, `analyzed`, `analyze-failed`, `env-locked`). The mock does **not** load `_shared/shell.js`, because this page has no app shell (§2); it carries its own "Mock state" switcher, marked "not part of the screen", written from the same code paths as `shell.js` (`stateBar`, `setState`).
 

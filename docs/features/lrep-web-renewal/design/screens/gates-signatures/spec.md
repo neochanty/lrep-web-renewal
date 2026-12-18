@@ -2,7 +2,7 @@
 
 > **Slug**: `gates-signatures` · **REQ-IDs**: REQ-F-GATE-001, REQ-F-GATE-002, REQ-F-GATE-003
 > **URL**: `/gates`
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). Paths are relative to the reference root.
 > **Mock**: [mock.html](mock.html) (states: `loaded`, `ready-to-sign`, `confirm`, `sign-error`, `changed`, `not-role-holder`, `no-name`, `all-signed`, `pieces-current`, `loading`, `error`, `no-workspace`)
 > **Hidden in MVP (AMB-011)** — the **Pieces panel** (`src/components/design/PiecesPanel.tsx`, rendered at `src/app/(app)/gates/page.tsx:22`) is **not rendered** in the MVP. It writes through the later routes `POST /api/pieces` (`PiecesPanel.tsx:42,45`) and `POST /api/pieces/accept` (`PiecesPanel.tsx:42,83`), and its data comes only from the later `GET /api/pieces`. The MVP calls none of them, and no view endpoint is added for the panel's data (Q-SCREEN-LOAD item 17 is resolved by this hiding). The gate cards are unchanged: a piece plan saved outside the MVP still shows in the gate names that `gatesGet` returns. **Returns** with the later Build piece-by-piece feature, when `/api/pieces` and `/api/pieces/accept` (REQ-F-LATER-003) are built in a later release; the routes stay later and the MVP stays at 65 route files. Decision: PM, AMB-011 ([questions-log](../../../../../requirements/questions-log.md)).

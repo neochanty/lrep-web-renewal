@@ -1,8 +1,8 @@
 # Questions log — lrep-web-renewal
 
 > **Purpose**: the questions log of coach v1.20 skill 02 §1 [C]: `[UNKNOWN]` / `[AMBIGUOUS]` items and the PM's answers (HARNESS-PROCESS-STANDARD §5; CQ rules in §4.8).
-> **Location**: this repository's documents follow §5.3.1 under `docs/features/lrep-web-renewal/` (AMB-006). Until the migration commit lands, this file may still sit at `docs/requirements/`; it moves to `docs/features/lrep-web-renewal/requirements/` with `git mv`.
-> **Status (2026-12-16)**: **all items are final.** A1–A5, C1–C5 and AMB-001..009 were confirmed by PM Neo Chanthy on 2026-12-16 (answer sets A–G). The PM answer sets D, E, F and G are recorded at the end. **2026-12-17**: AMB-010..012 answer Q-SCREEN-LOAD, Q-MVP-CALLS-LATER and Q-BASELINE-FILTER; CR-002 is raised (open until the reference refresh). Skill 02 outputs: [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/).
+> **Location**: this repository's documents follow §5.3.1 under `docs/features/lrep-web-renewal/` (AMB-006). This file stays at `docs/requirements/` until skill 08 runs the structure migration after the build (AMB-013); then it moves to `docs/features/lrep-web-renewal/requirements/` with `git mv`.
+> **Status (2026-12-16)**: **all items are final.** A1–A5, C1–C5 and AMB-001..009 were confirmed by PM Neo Chanthy on 2026-12-16 (answer sets A–G). The PM answer sets D, E, F and G are recorded at the end. **2026-12-17**: AMB-010..012 answer Q-SCREEN-LOAD, Q-MVP-CALLS-LATER and Q-BASELINE-FILTER; CR-002 is raised (open until the reference refresh). PM approvals 1–4 are recorded. AMB-013 defers the AMB-006 file migration to skill 08 (after the build); until then the current paths are binding. **2026-12-18**: AMB-014 records that approvals 1–4 and the final G2 record were re-applied onto `dev`. Skill 02 outputs: [REQUIREMENTS-SPEC.md](REQUIREMENTS-SPEC.md), [requirements-matrix.csv](requirements-matrix.csv), [use-cases/](use-cases/).
 
 ## Pre-answered by the PM before skill 02 (2026-12-14)
 
@@ -170,6 +170,7 @@ All five were decided by the PM within decision D. They are CQ3 items, so the AI
 
 - **PM decision**: this repository's documents follow coach §5.3.1 under `docs/features/lrep-web-renewal/` (planning, requirements with `epics/`, design with `adr/` and `contracts/`, mapping, reviews/gates, state file). The **product** keeps following the legacy (the outputs it creates in user workspaces are unchanged). Contracts go in `design/contracts/`.
 - **Effect**: revises C1 and supersedes AMB-005. The migration is a separate PM-approved step (see "Migration approval" below).
+- **Timing (2026-12-17, AMB-013)**: the file migration is deferred to skill 08 (structure migration), after the build; until then the current paths are binding.
 
 #### AMB-007 — Document language `[AMBIGUOUS→RESOLVED]` · **FINAL (2026-12-16)**
 
@@ -238,6 +239,39 @@ Answered by PM Neo Chanthy on 2026-12-17. These are decisions, not gate approval
 - **Decision as given**: the baseline stays as it is: Worklyn reference lrep-web `main` @ `5e92767`, hash `64e9c36b…d3c8`, 77 routes, 37 pages. The cause is most likely an ignore filter that dropped folders named `build`, `bin`, `dist`, `out`, `target` and `coverage`, so the CR-001 items are probably copy losses. **CR-002** covers D4 (`lrep/bin/lrep.mjs`, the CLI entry; 41 subcommands rebuilt from callers, 10 inferred; high impact) and D5 (`src/components/build/` NextStep and GateSteps; medium). Every contract operation and screen element that depends on D4 or D5 gets `x-open-question` "CR-002". **HARD CONDITION** in sprint-1-tasks and DEV-PLAN S1: before any sprint 1 work, the reference is refreshed without the folder filter, CR-001 and CR-002 are re-checked, and a new baseline hash is recorded. The build copies `lrep/` from the legacy and needs `lrep/bin`.
 - **Effect**: closes **Q-BASELINE-FILTER**; raises **CR-002** (below); RISK-021 in the risk register.
 
+#### AMB-013 — When to do the AMB-006 structure migration `[AMBIGUOUS→RESOLVED]` · `CQ3` · **FINAL (2026-12-17)**
+
+| Candidate | Content |
+|-----------|---------|
+| **A** | **Defer the migration to skill 08 (structure migration), after the build** |
+| B | A person runs the migration now, before G2 is signed, and the G1 §6 and G2 hashes are regenerated |
+
+- **PM choice: A** — "PM picks A" (PM Neo Chanthy, planning chat, 2026-12-17).
+- **Decision as given**: the AMB-006 migration of the flat documents (`docs/planning/`, `docs/requirements/`, `docs/design/`, `docs/security/`, `docs/renewal/`, `docs/gates/` and the state file `docs/.harness-state.yaml`) into `docs/features/lrep-web-renewal/` is **deferred to skill 08 (structure migration), after the build**. AMB-006 itself stays in force; only its timing changes. The move plan stays [MIGRATION-PLAN.md](../features/lrep-web-renewal/MIGRATION-PLAN.md).
+- **Reason**: (1) Worklyn agent runs cannot move files (`git mv`, `mkdir`, `Move-Item` and `node` are refused; commit `2385ca3` and task 3ecb7f92 both hit this). (2) Moving the files after G2 is signed would change the paths and hashes of G2-bound documents, and by BR-051 that would void the G2 signature.
+- **Binding paths**: until 08 runs, the **current paths are the binding paths** — for the G1 §6 re-confirmation, the G2 record, the state file and every link. 08 moves the files and then redoes the G1 and G2 hash tables over the new paths (a re-signature by the same signers, recorded as such).
+- **Effect on 07**: VS-STATE, VS-MIG ×4 and VS-DRIFT-01 become **accepted WARNs** (cited as AMB-013) until 08 runs. They are not FAIL: the state file keeps its option D `sources` block until the same 08 commit rewrites it (moving it as it is would raise VS-SRC).
+
+## G2-prep approvals 1–4 (PM, planning chat, 2026-12-17)
+
+Recorded from the PM's own words in the planning chat; an agent only wrote them down. **These are not the G2 signature**: G2 waits for the PM + Architect signature in the G2 record.
+
+| # | Approval | PM's words | Where it is recorded |
+|---|----------|-----------|----------------------|
+| 1 | PROJECT-PROPOSAL v1.1, with the line 14 fix (agents read the legacy only through the Worklyn reference under AMB-009; baseline 77 routes / 37 pages, CR-001) | "Approve v1.1, with the line 14 fix" | PROPOSAL approval history |
+| 2 | G1 re-confirmed over the current hashes of its 16 documents | "Re-confirm G1" | G1 record §6 |
+| 3 | EGRESS-20261216-01 confirmed with both fixes (§4 file list; §5 CR-002 and the sprint 1 task 0 condition) | "Confirm, with both fixes" | EGRESS-20261216-01 §6, §7 |
+| 4 | All 21 screen designs accepted (screens option A); Legacy coverage accepted while CR-001 is open, re-checked at sprint 1 task 0, back to pending on a difference | "PM confirms Yes (approval 4 + push choice)" | screens README, each spec, G2 record §4 |
+
+The "push choice" in approval 4: the PM pushes `dev` to GitHub themselves; the repository must be **private**. Agents never push.
+
+#### AMB-014 — Approvals and the G2 record re-applied onto `dev` (process note) · **RECORDED (2026-12-18)**
+
+- **What happened**: approvals 1–4 (commit `5ed053b`, branch `worklyn/task-3ecb7f92`) and the final G2 record with AMB-013 (commit `8edf4d8`, branch `worklyn/task-e9e9cf04`) stayed on unmerged task branches; `dev` kept the earlier, stale G2 draft.
+- **Fix**: on **2026-12-18** both commits were re-applied onto `dev` by file edits (agent runs cannot merge): `8edf4d8` was built on the same base as `5ed053b` and contains all of it, so its content was taken, keeping the S1 lines `dev` had added since (CLAUDE.md / AGENTS.md Commands and Docs). The G2 record hash table was then recomputed over the files on `dev`.
+- **Order of events**: S1-01, S1-02 and S1-05..07 (version pins, `backend/` skeleton and platform services) were merged into `dev` **after the PM's chat signature of G2 (2026-12-18) but before that signature was on file**. The G2 record stays **READY**, its §8 signature table empty and the state file G2 `approver: null`, until a person records the signature.
+- **Not a decision**: an agent wrote this note; it approves nothing. The PM decides whether the S1 work stands as merged.
+
 ### Scale re-check result (skill 02 §5.9)
 
 - 66 REQs (F 41 · NF 13 · C 12), no outside service, no DB, no regulatory requirement → **scale L kept**.
@@ -289,7 +323,7 @@ Confirmed by PM Neo Chanthy on 2026-12-16. These are decisions, not gate approva
   | 3 | `src/app/(app)/coverage/page.tsx` | The MVP **Legacy coverage** screen | In the baseline it is probably served by `src/app/(app)/[slug]/page.tsx`; the screen is designed from that and carries a CR-001 note |
 
 - **Re-check rule**: when the Worklyn reference is refreshed, (1) recompute the baseline hash with the method in EGRESS-20261216-01 §5 and list every differing file; (2) re-check the 3 items above, the Legacy coverage screen design first; (3) any other difference is a new change request for the PM (CQ3); (4) re-stamp contracts and parity tables with the new hash only after the PM accepts the change.
-- **Acceptance**: the **Legacy coverage** screen design carries a CR-001 note, and the PM accepts it only after that re-check. All other screens and contracts proceed on the baseline.
+- **Acceptance**: the **Legacy coverage** screen design carries a CR-001 note. **2026-12-17 (approval 4)**: the PM accepted it while CR-001 is open; it is re-checked at sprint 1 task 0 and goes back to pending if the re-check finds a difference. All other screens and contracts proceed on the baseline.
 - **Closes**: Q-REFERENCE-STALE (the stale copy is now the chosen baseline, not a blocker).
 - **Re-check note (2026-12-16, legacy analysis)**: the analysis found evidence that the 3 differences come from how the Worklyn copy was made, not from a newer legacy. See Q-BASELINE-FILTER below and [legacy-analysis §10](../features/lrep-web-renewal/mapping/legacy-analysis.md).
 - **2026-12-17 (AMB-012)**: the baseline is kept; CR-001 is re-checked together with CR-002 as the HARD CONDITION before sprint 1 (sprint-1-tasks task 0).

@@ -2,7 +2,7 @@
 
 > **Slug**: `risks-security` · **REQ-IDs**: REQ-F-SEC-001, REQ-F-SEC-002
 > **URL**: `/security-compliance-audit`
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words)
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). All paths are relative to the reference root. No secret or personal value is shown here or in the mock: the screen itself never shows values, only kinds, files and lines (`src/components/security/DataProtection.tsx:19-22`).
 > **Mock**: [mock.html](mock.html) (states: loaded, empty, loading, error, no-workspace, protection-off)
 

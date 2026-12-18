@@ -1,10 +1,10 @@
 # Legacy coverage — screen spec
 
-> **CR-001 — read first.** Designed from the reference's `[slug]` rendering; to be re-checked against the newer `src/app/(app)/coverage/page.tsx` in the PM's local lrep-web before acceptance. The PM accepts this screen only after that re-check. (CR-001 item 3; [questions-log CR-001](../../../../../requirements/questions-log.md); Q-BASELINE-FILTER; same root as **Q-SCREEN-EPICS-JOBS-2**.)
+> **CR-001 — read first.** Designed from the reference's `[slug]` rendering. Accepted by the PM on 2026-12-17 **while CR-001 is open**: it is re-checked against the newer `src/app/(app)/coverage/page.tsx` at **sprint 1 task 0**, and it goes **back to pending** if that re-check finds a difference. (CR-001 item 3; [questions-log CR-001](../../../../../requirements/questions-log.md); Q-BASELINE-FILTER; same root as **Q-SCREEN-EPICS-JOBS-2**.)
 
 > **Slug**: `legacy-coverage` · **REQ-IDs**: REQ-F-COV-001, REQ-F-NAV-002
 > **URL**: `/coverage` (also reached as `/coverage?group={id}`; the query is ignored in this baseline)
-> **Status**: drafted · **Acceptance**: **pending PM** (no agent accepts a design; this one also waits for the CR-001 re-check above)
+> **Status**: drafted · **Acceptance**: **accepted 2026-12-17 by the PM, conditional** — "PM confirms Yes (approval 4 + push choice)" (screens option A; planning chat; recorded by an agent from the PM's words). Condition: CR-001 open; re-checked at sprint 1 task 0; back to pending if the re-check finds a difference
 > **Baseline**: Worklyn reference `lrep-web` commit `5e92767`, SHA-256 `64e9c36b31844f5e7b7fc6ec41bc0cdba0fd9f7a92754c4134920e525242d3c8` (CR-001). Cites `file:line` only (AMB-009). Paths are relative to the reference root.
 > **Mock**: [mock.html](mock.html) (states: `loaded`, `function-coverage`, `loading`, `error`)
 
