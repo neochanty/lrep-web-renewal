@@ -75,8 +75,9 @@
 - Approved exception still in force: the product copies its agent kit into each user workspace (§5.3.1 rule 4; questions-log C2).
 
 ### Branches
-- `dev` is the default branch (GitHub: neochanty/lrep-web-renewal). All Worklyn goal/task branches merge into `dev`.
-- `main` only receives a `--no-ff` merge from `dev` after PM 짠티 (Neo Chanthy) confirms: skill 07 has no FAIL, tests are green and the stage gate is signed.
+- GitHub (neochanty/lrep-web-renewal) has two branches: `dev` (default) and `main`.
+- `dev` is the default branch. All Worklyn goal/task branches merge into `dev`.
+- `main` was created 2026-12-18 at the first commit `f43d919` and is protected. It only receives a `--no-ff` merge from `dev` after PM 짠티 (Neo Chanthy) approves: skill 07 has no FAIL, tests are green and the stage gate is signed.
 - Never commit directly to `main`.
 
 ### Commands
@@ -109,7 +110,7 @@
 - [docs/features/lrep-web-renewal/mapping/legacy-coverage.md](docs/features/lrep-web-renewal/mapping/legacy-coverage.md) — legacy coverage (REQ-F-COV-001): 0 uncovered across 65 MVP routes (86 operations), 21 screens, 37 pages, shell and non-route functions; CR-001 open; baseline hash recomputed 2026-12-17, identical
 - [docs/features/lrep-web-renewal/reviews/standard-validation-20261217-rerun.md](docs/features/lrep-web-renewal/reviews/standard-validation-20261217-rerun.md) — **current** 07 standard check (re-run 2026-12-17, amended for AMB-013): FAIL 0; WARN 9, all accepted (VS-STATE, VS-MIG ×4 and VS-DRIFT-01 under AMB-013); VS-G1-HASH and VS-ATTR-01 cleared
 - [docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md](docs/features/lrep-web-renewal/reviews/standard-validation-20261217.md) — first 07 run 2026-12-17 (superseded): FAIL 0, WARN 12
-- [docs/features/lrep-web-renewal/reviews/gates/G2-draft.md](docs/features/lrep-web-renewal/reviews/gates/G2-draft.md) — G2 record, **final for signature** 2026-12-17, re-applied onto `dev` 2026-12-18 (AMB-014): SHA-256 of every bound document (incl. `renewal-views.json`) recomputed last on `dev`, PM approvals 1–4 quoted, all preconditions met (AMB-013 by deferral); **NOT signed on file** — waits only for the PM + Architect signature
+- [docs/features/lrep-web-renewal/reviews/gates/G2-draft.md](docs/features/lrep-web-renewal/reviews/gates/G2-draft.md) — G2 record, **signed 2026-12-18** by the PM + Architect (Neo Chanthy, samePerson WARN; §8, from the planning chat); finalised 2026-12-17, re-applied onto `dev` 2026-12-18 (AMB-014), 75/75 bound hashes re-checked before recording; step 04 in progress
 - [docs/features/lrep-web-renewal/MIGRATION-PLAN.md](docs/features/lrep-web-renewal/MIGRATION-PLAN.md) — AMB-006 migration plan: the `git mv` list, link-fix rules (product paths stay); **deferred to skill 08 after the build** (AMB-013)
 - [docs/.harness-state.yaml](docs/.harness-state.yaml) — 상태파일 (scale, profile, current step, gates)
 - [README.md](README.md)

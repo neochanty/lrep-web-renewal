@@ -1,10 +1,10 @@
-# G2 design gate — record (FINAL FOR SIGNATURE, NOT SIGNED)
+# G2 design gate — record (SIGNED 2026-12-18)
 
 > **Gate**: G2 Design — "ADR-001, ADR-002 (security), DEV-PLAN, TEST-PLAN, the API contracts and the accepted screen designs; added in PROPOSAL v1.1: the legacy-vs-contract check table with 0 differences for all 65 MVP routes, and the legacy baseline" (PROJECT-PROPOSAL §12 gate mapping; legacy `lrep/lib/signoff.mjs:30`)
 > **Signers**: **PM** and **Architect** (samePerson WARN expected: one person holds both roles)
 > **Finalised**: 2026-12-17 by the Architect agent, task "Record AMB-013 (migration deferred to 08) and finalise the G2 record for signature". Regenerated earlier the same day by task "Record PM approvals 1–4, apply the fixes, re-run 07, regenerate the G2 record"; first prepared by the QA / Reviewer agent.
 > **Re-applied onto `dev`**: 2026-12-18 by the Architect agent (AMB-014). Commits `5ed053b` (approvals 1–4) and `8edf4d8` (this record, final) had stayed on unmerged task branches; their changes were re-applied onto `dev` by file edits, keeping the S1-01/02/05..07 lines `dev` had added since. Every hash below was then **recomputed on `dev`, last**: 74 / 75 equal the 2026-12-17 values; only `docs/requirements/questions-log.md` changed (AMB-014 process note).
-> **Status**: **READY FOR SIGNATURE — NOT APPROVED.** No agent has signed or approved G2. The PM decisions quoted in §6 are the PM's own words from the planning chat, written down by an agent; they are preconditions, not the G2 signature. The signature table (§8) is empty on purpose. G2 now waits **only** for the PM + Architect signature to be recorded.
+> **Status**: **SIGNED 2026-12-18** — PM + Architect (Neo Chanthy), signature given in the planning chat and recorded in §8 (samePerson WARN). Hashes re-checked on `dev` before recording: 75 / 75 match.
 
 ## 1. How the hashes bind
 
@@ -138,8 +138,8 @@ Recommended to the signers before signing (not preconditions; the agent session 
 
 | Date | Signer | Role | Decision | Note |
 |------|--------|------|----------|------|
-| | | PM | | |
-| | | Architect | | |
+| 2026-12-18 | Neo Chanthy | PM | Approved | Signature given in the planning chat, quoted word for word: 'I sign G2 as PM and Architect'. samePerson WARN (one person holds both roles) |
+| 2026-12-18 | Neo Chanthy | Architect | Approved | Signature given in the planning chat, quoted word for word: 'I sign G2 as PM and Architect'. samePerson WARN (one person holds both roles) |
 
 The signing act is the signer's own commit of this table to `dev`, after re-checking the hashes above. An agent never fills this table. The state file records G2 as `ready`, `approver: null` until then.
 
