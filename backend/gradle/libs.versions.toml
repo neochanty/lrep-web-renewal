@@ -1,0 +1,24 @@
+# Version catalog — lrep-web-renewal backend (S1-01, RISK-014).
+# 버전 카탈로그 — 백엔드 버전 고정 (S1-01).
+# Policy and evidence: docs/design/version-pins.md. Major/minor lines are fixed by ADR-001;
+# patch versions live here. A change of line (e.g. Spring Boot 3.5 -> 4.x) needs a new ADR
+# decided by the PM (RISK-014) — do not bump the line in this file without it.
+# Tool versions (ArchUnit, Checkstyle, SpotBugs, Dependency Check, JaCoCo) are added by the
+# task that introduces the tool (S1-04, S1-05), in this same file.
+
+[versions]
+java = "21"                                  # LTS; Gradle toolchain languageVersion (ADR-001)
+spring-boot = "3.5.7"                        # line 3.5 fixed by ADR-001; patch: see version-pins.md §3 (raise to the last 3.5.x)
+spring-dependency-management = "1.1.7"       # io.spring.dependency-management plugin, imports the Spring Boot BOM
+gradle = "8.14.3"                            # S1-02 creates the wrapper with: gradle wrapper --gradle-version 8.14.3 (the wrapper properties then bind it)
+
+[libraries]
+# Versions come from the Spring Boot BOM (spring-dependency-management); no version here on purpose.
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
